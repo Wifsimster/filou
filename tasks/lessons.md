@@ -17,5 +17,7 @@
   continuent. Les bloquer à la source, pas à chaque appel.
 - `querySelector('.carte')` attrape aussi l'écran « carte ». Viser
   `button.carte`.
+- La CI dessine à 2 images par seconde. Un robot compte en images, jamais en
+  millisecondes. Pour l'imiter : `FILOU_LENTEUR=22 pnpm e2e`.
 - Playwright donne à chaque `evaluate` la valeur d'un clic : un test sur le son
   bloqué ne doit rien évaluer dans la page.

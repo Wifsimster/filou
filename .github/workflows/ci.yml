@@ -31,6 +31,8 @@ jobs:
 
   jeu:
     name: Client et partie complète
+    # Vingt minutes de calcul : une fois par PR suffit, inutile de recommencer sur main.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -65,6 +67,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         # Un dépassement de temps compte comme une annulation.
         if: failure() || cancelled()
+        continue-on-error: true
         with:
           name: partie
           path: client/test-results
+          retention-days: 3
