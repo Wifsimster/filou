@@ -117,16 +117,18 @@ export class Robot {
   /** `surPage` reçoit le rang de la phrase, puis -1 devant la question. */
   async recit(surPage: (page: number) => Promise<void> = async () => {}): Promise<void> {
     const reponse = this.page.waitForResponse((r) => /\/api\/recits\//.test(r.url()));
-    await this.page.locator('.appel').click();
+    await (this.manette ? this.manette.presser('A') : this.page.locator('.appel').click());
     const r = (await (await reponse).json()) as Recit;
     for (let i = 0; i < r.phrases.length; i++) {
       await expect(this.page.locator('.numero')).toHaveText(`${i + 1} / ${r.phrases.length}`, { timeout: 30_000 });
       await surPage(i);
-      await this.page.getByRole('button', { name: 'Page suivante' }).click({ timeout: 30_000 });
+      const suite = this.page.getByRole('button', { name: 'Page suivante' });
+      await expect(suite).toBeEnabled({ timeout: 30_000 });
+      await (this.manette ? this.manette.presser('A') : suite.click());
     }
     await expect(this.page.locator('.question .carte')).toHaveCount(r.reponses.length);
     await surPage(-1);
-    await this.page.locator('.question .carte').nth(r.reponses.findIndex((x) => x.juste)).click();
+    await this.choisir(this.page.locator('.question .carte').nth(r.reponses.findIndex((x) => x.juste)));
   }
 
   /** Attend la fin de la fête et le retour dans le monde. */

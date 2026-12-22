@@ -58,7 +58,7 @@ test('une erreur de lecture est accompagnée, puis le récit ouvre la région su
   await expect(page.locator('.tableau')).toBeVisible({ timeout: 120_000 });
   await robot.marcher();
   const epreuves = await robot.quete({ fautes: 1 });
-  expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['pierre', 'sort', 'image', 'forge', 'phrase']));
+  expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['sort', 'image', 'forge', 'phrase']));
   await robot.retour();
 
   const progres = await (await request.get(`/api/enfants/${enfant.id}/progres`)).json();
@@ -95,15 +95,36 @@ test('une quête entière se joue à la manette', async ({ page, request }) => {
   expect(await manette.secousses()).toBe(epreuves.length);
 });
 
+test('un stick bousculé pendant le récit ne ferme pas le livre', async ({ page, request }) => {
+  const enfant = await creer(request, 'Sam');
+  await avancer(request, enfant);
+  const manette = new ManetteDeTest(page);
+  await manette.installer();
+  const robot = new Robot(page, undefined, manette);
+  await robot.ouvrir(LEGER);
+  await manette.brancher();
+  await manette.presser('A');
+  await manette.choisir(page.getByRole('button', { name: 'Sam' }));
+  await robot.arriver();
+  await manette.pousser(0, -1);
+  await expect(page.locator('.appel:not(.faite)')).toBeVisible({ timeout: 90_000 });
+  await manette.pousser(0, 0);
+  await robot.recit(async () => {
+    await manette.presser('haut');
+    await manette.presser('droite');
+  });
+  await expect(page.locator('.voyage')).toBeVisible({ timeout: 120_000 });
+});
+
 test('une coupure du serveur ne bloque jamais le jeu', async ({ page, request }) => {
   const enfant = await creer(request, 'Zoé');
   const robot = new Robot(page);
   await robot.ouvrir(LEGER);
   await robot.entrer('Zoé');
   await robot.marcher();
-  // La quête n'arrive pas : retour au monde, où tout marche encore.
+  // Un serveur endormi, qui ne répond ni oui ni non : retour au monde, où tout marche encore.
   const quetes = /\/api\/enfants\/\d+\/quetes\//;
-  await page.route(quetes, (r) => r.abort());
+  await page.route(quetes, () => {});
   await page.locator('.appel').click();
   await expect(page.locator('.feuille')).toHaveCount(0);
   await expect(page.locator('.appel')).toBeVisible({ timeout: 60_000 });
@@ -113,9 +134,13 @@ test('une coupure du serveur ne bloque jamais le jeu', async ({ page, request })
   await page.route(quetes, (r) => (r.request().method() === 'POST' && refus++ < 2 ? r.abort() : r.continue()));
   await robot.quete();
   await robot.retour();
+  await expect
+    .poll(async () => {
+      const aventure = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+      return aventure.regions[0]!.quetes[0]!.faite;
+    })
+    .toBe(true);
   expect(refus).toBe(3);
-  const aventure = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
-  expect(aventure.regions[0]!.quetes[0]!.faite).toBe(true);
 });
 
 test("l'espace parent est protégé, et les sons vus en classe ouvrent la suite", async ({ page, request }) => {

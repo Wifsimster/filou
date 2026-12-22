@@ -71,7 +71,13 @@ export class Moteur {
   async demarrer(): Promise<void> {
     await this.rendu.init();
     // Une tablette peut reprendre sa carte graphique en arrière-plan : on repart de la sauvegarde.
-    this.rendu.onDeviceLost = () => location.reload();
+    this.rendu.onDeviceLost = () => {
+      // Si elle la perd dès le départ, recharger sans fin n'y changerait rien.
+      const avant = Number(sessionStorage.getItem('filou.relance') ?? 0);
+      if (Date.now() - avant < 30_000) return;
+      sessionStorage.setItem('filou.relance', String(Date.now()));
+      location.reload();
+    };
     this.peinture = new Peinture(this.rendu, this.scene, this.camera, this.reglage.echantillons);
     this.ajuster();
     addEventListener('resize', () => this.ajuster());

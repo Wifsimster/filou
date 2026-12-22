@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use filou_lecture::contenu::{Contenu, Sources};
 use filou_lecture::epreuve::Compositeur;
-use filou_lecture::maitrise::Suivi;
+use filou_lecture::maitrise::{Suivi, competence_cgp};
 use filou_lecture::{Carnet, Epreuve, Hasard, contenu_cp};
 
 fn cp() -> Contenu {
@@ -148,4 +148,36 @@ fn les_revisions_reviennent_dans_les_quetes() {
             .any(|e| e.competences().contains(&"cgp:f".to_owned()))
     });
     assert!(revu);
+}
+
+/// Reconnaître un mot qu'on vient d'entendre, ce n'est pas lire.
+#[test]
+fn jamais_lire_un_mot_deja_entendu() {
+    let c = cp();
+    let compositeur = Compositeur::new(&c);
+    // Tout est à revoir : le cas où les révisions sont les plus nombreuses.
+    let carnet = Carnet(
+        c.etapes.iter().flat_map(|e| &e.cgp).map(|g| (competence_cgp(&g.id), Suivi { niveau: 1, ..Suivi::default() })).collect(),
+    );
+    for rang in 0..c.etapes.len() {
+        for graine in 0..60 {
+            for epreuves in [
+                compositeur.quete(rang, &carnet, 100, &mut Hasard::new(graine)),
+                compositeur.promenade(rang, &carnet, 100, &mut Hasard::new(graine)),
+            ] {
+                let mut entendus = HashSet::new();
+                for epreuve in epreuves {
+                    let mot = match &epreuve {
+                        Epreuve::Image { mot, .. } => {
+                            assert!(!entendus.contains(&mot.texte.to_lowercase()), "étape {rang}, graine {graine} : {}", mot.texte);
+                            mot
+                        }
+                        Epreuve::Pierre { mot, .. } | Epreuve::Muette { mot, .. } | Epreuve::Forge { mot, .. } => mot,
+                        _ => continue,
+                    };
+                    entendus.insert(mot.texte.to_lowercase());
+                }
+            }
+        }
+    }
 }

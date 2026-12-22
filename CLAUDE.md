@@ -19,6 +19,8 @@ Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
   joue un seul à la fois et ramène en lieu sûr en cas de panne.
 - Une épreuve parle par `feuille.dire()`, jamais par `audio.dire()` : une
   épreuve refermée doit se taire.
+- Un progrès part par `client/src/envois.ts`, qui le garde sur l'appareil jusqu'à
+  ce que le serveur l'ait reçu. Jamais d'appel direct.
 - Un bouton utile à la manette porte `data-touche` : la touche et la pastille
   suivent toutes seules.
 - Budget : 60 images/s sur tablette, moins de 150 appels de dessin, moins de

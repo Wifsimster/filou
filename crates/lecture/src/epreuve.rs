@@ -151,7 +151,7 @@ impl<'a> Compositeur<'a> {
             epreuves.push(self.image(mot, hasard));
         }
         epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
-        epreuves.extend(self.revision(etape, carnet, maintenant, &sonores, hasard));
+        epreuves.extend(self.revision(etape, carnet, maintenant, &sonores, &mut deja, hasard));
         epreuves.extend(sorts.next().map(|f| self.sort(f, hasard)));
         epreuves.extend(phrases.first().map(|p| self.phrase(p, hasard)));
         epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
@@ -175,8 +175,9 @@ impl<'a> Compositeur<'a> {
             dues.sort_unstable();
             hasard.melanger(&mut dues);
         }
+        let mut deja = HashSet::new();
         let mut epreuves: Vec<Epreuve> =
-            dues.iter().take(5).filter_map(|c| self.revoir(c, etape, hasard)).collect();
+            dues.iter().take(5).filter_map(|c| self.revoir(c, etape, &mut deja, hasard)).collect();
         epreuves.extend(self.phrases_a_lire(etape, 2, hasard).iter().map(|p| self.phrase(p, hasard)));
         epreuves
     }
@@ -323,25 +324,41 @@ impl<'a> Compositeur<'a> {
         }
     }
 
-    fn revision(&self, etape: usize, carnet: &Carnet, maintenant: i64, exclus: &[&str], hasard: &mut Hasard) -> Option<Epreuve> {
+    fn revision(
+        &self,
+        etape: usize,
+        carnet: &Carnet,
+        maintenant: i64,
+        exclus: &[&str],
+        deja: &mut HashSet<String>,
+        hasard: &mut Hasard,
+    ) -> Option<Epreuve> {
         let due = carnet
             .a_revoir(maintenant)
             .into_iter()
             .filter_map(|c| c.strip_prefix("cgp:"))
             .find(|c| !exclus.contains(c) && self.contenu.etape_du_cgp(c).is_some_and(|e| e < etape))?;
-        self.revoir(due, etape, hasard)
+        self.revoir(due, etape, deja, hasard)
     }
 
-    fn revoir(&self, cgp: &str, etape: usize, hasard: &mut Hasard) -> Option<Epreuve> {
+    /// `deja` : les mots que le jeu a dits, ou dira avant cette épreuve.
+    fn revoir(&self, cgp: &str, etape: usize, deja: &mut HashSet<String>, hasard: &mut Hasard) -> Option<Epreuve> {
         if self.contenu.cgp(cgp)?.nature == Nature::Muette {
-            return self.muette(cgp, etape, hasard);
+            let epreuve = self.muette(cgp, etape, hasard);
+            if let Some(Epreuve::Muette { mot, .. }) = &epreuve {
+                deja.insert(mot.texte.to_lowercase());
+            }
+            return epreuve;
         }
         let mots: Vec<&Mot> = self
             .mots_jusqu_a(etape)
-            .filter(|m| m.image.is_some() && m.graphemes().any(|g| g.cgp == cgp))
+            .filter(|m| m.image.is_some() && !deja.contains(&m.cle()) && m.graphemes().any(|g| g.cgp == cgp))
             .collect();
         match hasard.choisir(&mots) {
-            Some(mot) if hasard.indice(3) > 0 => Some(self.image(mot, hasard)),
+            Some(mot) if hasard.indice(3) > 0 => {
+                deja.insert(mot.cle());
+                Some(self.image(mot, hasard))
+            }
             _ => self.chasse(cgp, etape, hasard),
         }
     }

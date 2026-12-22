@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 /**
@@ -20,7 +22,7 @@ export default defineConfig({
   webServer: {
     command: 'cargo run --release -p filou-serveur',
     cwd: '..',
-    env: { FILOU_ADRESSE: '127.0.0.1:3718', FILOU_DONNEES: 'client/test-results-donnees' },
+    env: { FILOU_ADRESSE: '127.0.0.1:3718', FILOU_DONNEES: join(tmpdir(), `filou-e2e-${Date.now()}`) },
     url: 'http://127.0.0.1:3718/api/enfants',
     timeout: 10 * 60_000,
     reuseExistingServer: false,

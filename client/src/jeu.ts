@@ -1,8 +1,9 @@
 /** Le fil du jeu : d'un écran à l'autre, de la carte au monde, du monde aux épreuves. */
 
-import { api, ErreurServeur, type Aventure, type Enfant, type Epreuve, type RegionVue } from './api';
+import { api, type Aventure, type Enfant, type Epreuve, type RegionVue } from './api';
 import { derouler } from './epreuves/deroule';
-import { Feuille } from './epreuves/feuille';
+import { Feuille, type Resultat } from './epreuves/feuille';
+import { Envois } from './envois';
 import { attendre, h } from './interface/dom';
 import * as ecrans from './interface/ecrans';
 import { vibrer } from './interface/manette';
@@ -13,8 +14,8 @@ import type { Audio } from './son/audio';
 
 /** Au-delà, le jeu propose de s'arrêter. */
 const DUREE_SEANCE = 15 * 60_000;
-/** Une coupure de wifi dure rarement plus longtemps. */
-const RELANCES = [400, 1200, 3000];
+/** La fête n'attend pas le serveur plus longtemps. */
+const ATTENTE_FETE = 2000;
 
 export class Jeu {
   private enfant: Enfant | null = null;
@@ -24,8 +25,7 @@ export class Jeu {
   private propose: Lieu | null = null;
   /** Un changement d'écran est en cours : les autres touchers attendent. */
   private occupe = false;
-  /** Ce que le serveur n'a pas encore pu enregistrer. */
-  private readonly enAttente: (() => Promise<void>)[] = [];
+  private readonly envois = new Envois();
 
   constructor(
     private readonly racine: HTMLElement,
@@ -60,33 +60,6 @@ export class Jeu {
       void this.audio.dire('panne');
     } finally {
       this.occupe = false;
-    }
-  }
-
-  /** Enregistre un progrès ; s'il le faut, plus tard, avec le suivant. */
-  private async noter(envoi: () => Promise<void>): Promise<void> {
-    this.enAttente.push(envoi);
-    for (const pause of [0, ...RELANCES]) {
-      await attendre(pause);
-      try {
-        await this.solder();
-        return;
-      } catch (e) {
-        console.warn(e);
-      }
-    }
-  }
-
-  private async solder(): Promise<void> {
-    while (this.enAttente.length) {
-      try {
-        await this.enAttente[0]!();
-      } catch (e) {
-        // Un refus (profil supprimé entre-temps) ne doit pas bloquer la suite.
-        if (!(e instanceof ErreurServeur && e.refus)) throw e;
-        console.warn(e);
-      }
-      this.enAttente.shift();
     }
   }
 
@@ -151,7 +124,7 @@ export class Jeu {
   }
 
   private async actualiser(): Promise<Aventure> {
-    await this.solder();
+    await this.envois.solder();
     this.aventure = await api.aventure(this.enfant!.id);
     return this.aventure;
   }
@@ -173,6 +146,8 @@ export class Jeu {
   }
 
   private parent(retour: () => void): void {
+    // Un écran est en train d'arriver : il remplacerait celui-ci sans prévenir.
+    if (this.occupe) return;
     this.audio.taire();
     const fermer = () => {
       this.moteur.suspendre(false);
@@ -270,7 +245,9 @@ export class Jeu {
       this.enfant!.id,
     );
     this.montrer(feuille.element);
-    const finie = await derouler(this.enfant!.id, epreuves, feuille, abandon, surProgres);
+    const { id } = this.enfant!;
+    const noter = (e: Epreuve, r: Resultat) => this.envois.reponse(id, r.juste ? e.competences : [], r.ecarts);
+    const finie = await derouler(epreuves, feuille, abandon, noter, surProgres);
     feuille.fermer();
     this.audio.taire();
     return finie;
@@ -298,8 +275,7 @@ export class Jeu {
       chuts = liberes;
     });
     if (!finie) return void (await this.revenir());
-    const { id } = this.enfant!;
-    await this.noter(() => api.finirQuete(id, etape));
+    this.envois.quete(this.enfant!.id, etape);
     await this.feter(lieu, 'quete_finie');
     if ((await this.revenir()) && this.monde.prochain()?.genre === 'recit') void this.audio.dire('recit_ouvert');
   }
@@ -328,9 +304,9 @@ export class Jeu {
     // Un récit écouté reste un plaisir, mais ne prouve pas que l'enfant l'a lu.
     if (!lu.ecoute) {
       const acquis = ['comprehension:recit'];
-      api.repondre(id, lu.juste ? acquis : [], lu.juste ? [] : [{ attendu: acquis[0]!, lu: null }]).catch(console.warn);
+      this.envois.reponse(id, lu.juste ? acquis : [], lu.juste ? [] : [{ attendu: acquis[0]!, lu: null }]);
     }
-    await this.noter(() => api.finirRecit(id, r.id));
+    this.envois.recit(id, r.id);
     await this.feter({ genre: 'recit' }, { texte: histoire.fin });
     if (this.aventure!.regions.every((x) => x.finie)) await this.audio.dire('tout_fini');
     if (!(await this.assez())) await this.carte();
@@ -359,7 +335,8 @@ export class Jeu {
 
   /** La vague de couleur. */
   private async feter(lieu: Lieu, parole: Parameters<Audio['dire']>[0]): Promise<void> {
-    const aventure = await this.actualiser().catch(() => this.avancer(lieu));
+    const lent = attendre(ATTENTE_FETE).then(() => Promise.reject(new Error('serveur lent')));
+    const aventure = await Promise.race([this.actualiser(), lent]).catch(() => this.avancer(lieu));
     const region = aventure.regions.find((x) => x.id === this.monde.region.id)!;
     this.montrer();
     this.audio.victoire();

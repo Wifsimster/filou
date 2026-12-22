@@ -22,6 +22,8 @@ export class Feuille {
   private readonly points = h('div.points', { 'aria-hidden': 'true' });
   private bravo = 0;
   private fermee = false;
+  /** La bonne réponse est donnée ; il ne reste que le bravo. */
+  gagnee = false;
 
   constructor(
     readonly audio: Audio,
@@ -63,6 +65,7 @@ export class Feuille {
   }
 
   poser(genre: string, ...contenu: Node[]): void {
+    this.gagnee = false;
     this.corps.className = `corps ${genre}`;
     this.corps.replaceChildren(...contenu);
     this.element.dataset.genre = genre;
@@ -78,6 +81,13 @@ export class Feuille {
     return this.fermee ? new Promise(() => {}) : this.audio.dire(...paroles);
   }
 
+  /** Ce que l'enfant doit entendre en entier : si on le coupe, on recommence. */
+  async direEnEntier(...paroles: Parole[]): Promise<void> {
+    while (!(await this.dire(...paroles))) {
+      if (document.hidden) await new Promise((r) => document.addEventListener('visibilitychange', r, { once: true }));
+    }
+  }
+
   /** Dit la consigne, longue les premières fois, puis courte. */
   consigne(longue: Consigne, courte: Consigne, ...suite: Parole[]): Promise<boolean> {
     const cle = `filou.${this.enfant}.vu.${longue}`;
@@ -88,6 +98,7 @@ export class Feuille {
 
   /** Une bonne réponse, puis ce qu'il faut entendre. */
   async feliciter(...suite: Parole[]): Promise<void> {
+    this.gagnee = true;
     this.audio.reussite();
     this.retours.reussite();
     // Un mot d'encouragement une fois sur deux : il garde sa valeur.

@@ -10,5 +10,4 @@ node_modules
 
 client/*.tmp.mjs
 client/captures/
-client/test-results-donnees/
 __pycache__/

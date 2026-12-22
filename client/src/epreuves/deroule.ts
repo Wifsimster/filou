@@ -1,6 +1,6 @@
 /** Enchaîne les épreuves d'une quête et transmet ce qu'elles apprennent. */
 
-import { api, type Epreuve } from '../api';
+import type { Epreuve } from '../api';
 import type { Feuille, Resultat } from './feuille';
 import { forge, lireImage, phrase, sort } from './lecture';
 import { chasse, muette, pierre } from './lettres';
@@ -29,21 +29,22 @@ export function jouer(e: Epreuve, f: Feuille): Promise<Resultat> {
  * Renvoie `true` si tout a été joué.
  */
 export async function derouler(
-  enfant: number,
   epreuves: Epreuve[],
   f: Feuille,
   abandon: Promise<void>,
+  surResultat: (e: Epreuve, r: Resultat) => void,
   surProgres: (fait: number, total: number) => void,
 ): Promise<boolean> {
+  let parti = false;
+  void abandon.then(() => (parti = true));
   for (const [i, e] of epreuves.entries()) {
     f.avancement(i, epreuves.length);
-    const r = await Promise.race([jouer(e, f), abandon.then(() => null)]);
+    // Partir pendant le bravo n'efface pas la réussite : on le laisse finir.
+    const r = await Promise.race([jouer(e, f), abandon.then(() => (f.gagnee ? new Promise<never>(() => {}) : null))]);
     if (!r) return false;
-    if (r.note) {
-      // Une panne de réseau ne doit pas arrêter la partie d'un enfant.
-      api.repondre(enfant, r.juste ? e.competences : [], r.ecarts).catch(console.warn);
-    }
+    if (r.note) surResultat(e, r);
     surProgres(i + 1, epreuves.length);
+    if (parti && i + 1 < epreuves.length) return false;
   }
   f.avancement(epreuves.length, epreuves.length);
   return true;

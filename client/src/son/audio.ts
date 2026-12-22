@@ -9,6 +9,8 @@ export type Consigne = keyof typeof consignes;
 /** Un morceau de parole : une consigne, un texte, un fichier, un son, un silence. */
 export type Parole = Consigne | { texte: string } | { voix: string } | { son: string } | { silence: number };
 
+/** Au-delà, mieux vaut un silence qu'un jeu arrêté. */
+const PATIENCE = 5000;
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
 export class Audio {
@@ -115,13 +117,15 @@ export class Audio {
     const cle = estSon ? `son:${p.son}` : typeof p === 'object' && 'voix' in p ? p.voix : idVoix(this.texte(p)!);
     let charge = this.cache.get(cle);
     if (!charge) {
+      let coupure = false;
+      const charger = (url: string) => this.charger(url).catch(() => ((coupure = true), null));
       charge = estSon
         ? // La voix du parent d'abord, la voix de synthèse sinon.
-          this.charger(`/api/sons/${p.son}`).then((t) => t ?? this.charger(`/voix/sons/${p.son}.mp3`))
-        : this.charger(`/voix/${cle}.mp3`);
+          charger(`/api/sons/${p.son}`).then((t) => t ?? charger(`/voix/sons/${p.son}.mp3`))
+        : charger(`/voix/${cle}.mp3`);
       this.cache.set(cle, charge);
-      // Une coupure de réseau ne rend pas un son muet pour toute la partie.
-      void charge.then((t) => t || this.cache.delete(cle));
+      // Une coupure ne rend pas un son muet, ni la voix du parent absente, pour toute la partie.
+      void charge.then((t) => (!t || coupure) && this.cache.delete(cle));
       // Une centaine de voix courtes suffit largement ; les plus vieilles partent.
       if (this.cache.size > 120) this.cache.delete(this.cache.keys().next().value!);
     }
@@ -133,14 +137,11 @@ export class Audio {
     return 'texte' in p ? p.texte : null;
   }
 
+  /** `null` si le fichier n'existe pas ; échoue si le serveur ne répond pas. */
   private async charger(url: string): Promise<AudioBuffer | null> {
-    try {
-      const r = await fetch(url);
-      if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio')) return null;
-      return await this.contexte.decodeAudioData(await r.arrayBuffer());
-    } catch {
-      return null;
-    }
+    const r = await fetch(url, { signal: AbortSignal.timeout(PATIENCE) });
+    if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio')) return null;
+    return this.contexte.decodeAudioData(await r.arrayBuffer());
   }
 
   private jouer(tampon: AudioBuffer): Promise<void> {

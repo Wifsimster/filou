@@ -21,7 +21,8 @@ const PREMIERE_REPETITION = 420;
 const REPETITION = 190;
 
 const CHOIX = 'button:enabled:is(.carte, .bulle, .tuile, .profil, .son), .a-toucher .graphe';
-const ACTIFS = 'button:enabled, input:enabled, .a-toucher .graphe';
+/** Un bouton qui a sa propre touche ne se choisit pas au stick : A ne ferme rien par accident. */
+const ACTIFS = "button:enabled:not([data-touche]), button:enabled[data-touche='A'], input:enabled, .a-toucher .graphe";
 
 /** Le stick, zone morte ôtée, entre 0 et 1. */
 export function stick(x: number, y: number): Point {
@@ -106,7 +107,8 @@ export class Manette {
     const ardoise = this.racine.querySelector('.ardoise');
     if (libre || ardoise) {
       this.enfonce = false;
-      ardoise?.dispatchEvent(new CustomEvent<Point>('pinceau', { detail: { x: vers.x * dt, y: vers.y * dt } }));
+      // Une manette posée sur la table ne gêne pas le doigt.
+      if (document.body.classList.contains('manette')) ardoise?.dispatchEvent(new CustomEvent<Point>('pinceau', { detail: { x: vers.x * dt, y: vers.y * dt } }));
       return;
     }
     if (Math.max(Math.abs(vers.x), Math.abs(vers.y)) < 0.45) {

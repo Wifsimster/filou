@@ -126,10 +126,15 @@ export class ErreurServeur extends Error {
   }
 }
 
+/** Un serveur endormi ne répond ni oui ni non : au-delà, on fait sans lui. */
+const PATIENCE = 6000;
+const PATIENCE_FICHIER = 20_000;
+
 async function appeler<T>(methode: string, chemin: string, corps?: unknown): Promise<T> {
   const brut = corps instanceof Blob;
   const reponse = await fetch(`/api${chemin}`, {
     method: methode,
+    signal: AbortSignal.timeout(brut ? PATIENCE_FICHIER : PATIENCE),
     headers: corps === undefined || brut ? undefined : { 'Content-Type': 'application/json' },
     body: corps === undefined ? undefined : brut ? corps : JSON.stringify(corps),
   });
@@ -137,18 +142,17 @@ async function appeler<T>(methode: string, chemin: string, corps?: unknown): Pro
   return (reponse.status === 204 ? undefined : await reponse.json()) as T;
 }
 
+/** Pour les progrès, qui passent par `Envois`. */
+export const poster = (chemin: string, corps?: unknown) => appeler<void>('POST', chemin, corps);
+
 export const api = {
   enfants: () => appeler<Enfant[]>('GET', '/enfants'),
   creerEnfant: (prenom: string, avatar: string) => appeler<Enfant>('POST', '/enfants', { prenom, avatar }),
   supprimerEnfant: (id: number) => appeler<void>('DELETE', `/enfants/${id}`),
   aventure: (id: number) => appeler<Aventure>('GET', `/enfants/${id}/aventure`),
   quete: (id: number, etape: string) => appeler<Epreuve[]>('GET', `/enfants/${id}/quetes/${etape}`),
-  finirQuete: (id: number, etape: string) => appeler<void>('POST', `/enfants/${id}/quetes/${etape}`),
   promenade: (id: number) => appeler<Epreuve[]>('GET', `/enfants/${id}/promenade`),
-  repondre: (id: number, acquis: string[], rates: Ecart[]) =>
-    appeler<void>('POST', `/enfants/${id}/reponses`, { acquis, rates }),
   recit: (region: string) => appeler<Recit>('GET', `/recits/${region}`),
-  finirRecit: (id: number, region: string) => appeler<void>('POST', `/enfants/${id}/recits/${region}`),
   progres: (id: number) => appeler<Progres>('GET', `/enfants/${id}/progres`),
   noterVus: (id: number, cgp: string[]) => appeler<void>('PUT', `/enfants/${id}/vus`, { cgp }),
   fluences: () => appeler<TexteFluence[]>('GET', '/fluences'),

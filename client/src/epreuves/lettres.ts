@@ -18,7 +18,7 @@ export async function pierre(e: Pierre, f: Feuille): Promise<Resultat> {
 
   const plusieurs = [...e.graphie].length > 1;
   const debut: Parole[] = plusieurs ? ['nouvelles_lettres'] : ['nouvelle_lettre', 'elle_fait'];
-  await f.dire(...debut, { silence: 200 }, { son: e.son }, { silence: 500 }, { son: e.son }, { silence: 350 }, 'comme_dans', { voix: e.mot.voix });
+  await f.direEnEntier(...debut, { silence: 200 }, { son: e.son }, { silence: 500 }, { son: e.son }, { silence: 350 }, 'comme_dans', { voix: e.mot.voix });
   await attendre(500);
 
   const trace = new Trace(e.graphie, () => audio.lettre(Math.floor(Math.random() * 6)));
