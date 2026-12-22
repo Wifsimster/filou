@@ -43,21 +43,19 @@ export class ManetteDeTest {
     await this.page.evaluate(() => dispatchEvent(new Event('gamepadconnected')));
   }
 
-  /** Attend que le jeu ait vu l'état : deux images au moins, même sur une machine lente. */
-  private async regler(etat: Partial<Etat>): Promise<void> {
-    await this.page.evaluate(async (e) => {
-      Object.assign(window.manetteDeTest, e);
-      for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
-    }, etat);
-  }
-
+  /** Une pression brève : le jeu la voit une fois, même si une image dure une demi-seconde. */
   async presser(bouton: Bouton): Promise<void> {
-    await this.regler({ presses: [BOUTONS[bouton]] });
-    await this.regler({ presses: [] });
+    await this.page.evaluate(async (numero) => {
+      const image = () => new Promise((r) => requestAnimationFrame(r));
+      window.manetteDeTest.presses = [numero];
+      await image();
+      window.manetteDeTest.presses = [];
+      await image();
+    }, BOUTONS[bouton]);
   }
 
-  pousser(x: number, y: number): Promise<void> {
-    return this.regler({ axes: [x, y, 0, 0] });
+  async pousser(x: number, y: number): Promise<void> {
+    await this.page.evaluate(([x, y]) => void (window.manetteDeTest.axes = [x, y, 0, 0]), [x, y] as const);
   }
 
   /** Déplace le choix à la croix jusqu'à l'élément, puis le valide. */

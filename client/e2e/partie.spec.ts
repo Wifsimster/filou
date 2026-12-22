@@ -19,7 +19,10 @@ async function avancer(request: APIRequestContext, enfant: Enfant, nombre?: numb
   }
 }
 
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
+  // `FILOU_LENTEUR=12 pnpm e2e` imite la machine de la CI, ou une vieille tablette.
+  const rate = Number(process.env.FILOU_LENTEUR ?? 1);
+  if (rate > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate });
   // Une seule erreur dans la page, et la partie n'est pas réussie.
   page.on('pageerror', (e) => {
     throw e;
