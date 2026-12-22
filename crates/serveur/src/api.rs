@@ -1,0 +1,461 @@
+//! L'API du jeu.
+
+use std::path::{Path as Chemin, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use axum::body::Bytes;
+use axum::extract::{Path, State};
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{delete, get, post, put};
+use axum::{Json, Router};
+use filou_lecture::contenu::Fluence;
+use filou_lecture::epreuve::{Compositeur, MotVu, Reponse, reponses_du_recit, voix};
+use filou_lecture::maitrise::competence_cgp;
+use filou_lecture::{Contenu, Epreuve, Hasard};
+use serde::{Deserialize, Serialize};
+
+use crate::aventure::{self, RegionVue};
+use crate::base::{Base, Confusion, Enfant, Journee, MesureFluence, Rate};
+
+pub struct Jeu {
+    pub contenu: &'static Contenu,
+    pub compositeur: Compositeur<'static>,
+    pub base: Mutex<Base>,
+    pub dossier_sons: PathBuf,
+}
+
+impl Jeu {
+    /// Une panique pendant une écriture laisse SQLite cohérent (transactions) :
+    /// un verrou empoisonné reste utilisable.
+    fn base(&self) -> MutexGuard<'_, Base> {
+        self.base.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+type Partage = State<Arc<Jeu>>;
+
+pub enum Erreur {
+    Introuvable,
+    Refusee(&'static str),
+    Interne(String),
+}
+
+impl From<rusqlite::Error> for Erreur {
+    fn from(e: rusqlite::Error) -> Self {
+        // Écrire pour un enfant supprimé viole la clé étrangère.
+        match e.sqlite_error_code() {
+            Some(rusqlite::ErrorCode::ConstraintViolation) => Self::Introuvable,
+            _ => Self::Interne(e.to_string()),
+        }
+    }
+}
+
+impl From<std::io::Error> for Erreur {
+    fn from(e: std::io::Error) -> Self {
+        Self::Interne(e.to_string())
+    }
+}
+
+impl IntoResponse for Erreur {
+    fn into_response(self) -> Response {
+        match self {
+            Self::Introuvable => (StatusCode::NOT_FOUND, "introuvable").into_response(),
+            Self::Refusee(raison) => (StatusCode::BAD_REQUEST, raison).into_response(),
+            Self::Interne(detail) => {
+                tracing::error!("{detail}");
+                (StatusCode::INTERNAL_SERVER_ERROR, "erreur du serveur").into_response()
+            }
+        }
+    }
+}
+
+type Resultat<T> = Result<Json<T>, Erreur>;
+type Fait = Result<StatusCode, Erreur>;
+
+pub fn routes(jeu: Arc<Jeu>) -> Router {
+    Router::new()
+        .route("/enfants", get(enfants).post(creer_enfant))
+        .route("/enfants/{id}", delete(supprimer_enfant))
+        .route("/enfants/{id}/aventure", get(aventure))
+        .route("/enfants/{id}/quetes/{etape}", get(quete).post(finir_quete))
+        .route("/enfants/{id}/promenade", get(promenade))
+        .route("/enfants/{id}/reponses", post(repondre))
+        .route("/enfants/{id}/recits/{region}", post(finir_recit))
+        .route("/enfants/{id}/progres", get(progres))
+        .route("/enfants/{id}/vus", put(noter_vus))
+        .route("/enfants/{id}/fluences", post(mesurer_fluence))
+        .route("/recits/{region}", get(recit))
+        .route("/fluences", get(fluences))
+        .route("/sons", get(sons))
+        .route("/sons/{id}", get(ecouter_son).put(enregistrer_son).delete(effacer_son))
+        .fallback(|| async { Erreur::Introuvable })
+        .with_state(jeu)
+}
+
+fn maintenant() -> i64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+}
+
+fn hasard() -> Hasard {
+    Hasard::new(SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64))
+}
+
+// ───────────────────────── Enfants ─────────────────────────
+
+async fn enfants(State(jeu): Partage) -> Resultat<Vec<Enfant>> {
+    Ok(Json(jeu.base().enfants()?))
+}
+
+#[derive(Deserialize)]
+struct NouvelEnfant {
+    prenom: String,
+    avatar: String,
+}
+
+async fn creer_enfant(State(jeu): Partage, Json(nouveau): Json<NouvelEnfant>) -> Resultat<Enfant> {
+    let prenom = nouveau.prenom.trim();
+    if prenom.is_empty() || prenom.chars().count() > 20 {
+        return Err(Erreur::Refusee("le prénom doit faire entre 1 et 20 lettres"));
+    }
+    let code_valide = |c: char| c.is_ascii_alphanumeric() || c == '-';
+    if nouveau.avatar.len() > 30 || !nouveau.avatar.chars().all(code_valide) {
+        return Err(Erreur::Refusee("avatar inconnu"));
+    }
+    Ok(Json(jeu.base().creer_enfant(prenom, &nouveau.avatar)?))
+}
+
+async fn supprimer_enfant(State(jeu): Partage, Path(id): Path<i64>) -> Fait {
+    if jeu.base().supprimer_enfant(id)? { Ok(StatusCode::NO_CONTENT) } else { Err(Erreur::Introuvable) }
+}
+
+// ───────────────────────── Aventure ─────────────────────────
+
+#[derive(Serialize)]
+struct Aventure {
+    enfant: Enfant,
+    niveau: String,
+    regions: Vec<RegionVue>,
+    /// Combien de sons méritent une promenade de révision.
+    a_revoir: usize,
+}
+
+fn regions_de(jeu: &Jeu, base: &Base, id: i64) -> Result<Vec<RegionVue>, Erreur> {
+    let c = jeu.contenu;
+    Ok(aventure::regions(
+        c,
+        &base.quetes_faites(id, &c.niveau)?,
+        &base.recits_lus(id, &c.niveau)?,
+        &base.vus_en_classe(id)?,
+    ))
+}
+
+async fn aventure(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Aventure> {
+    let base = jeu.base();
+    let enfant = base.enfant(id)?.ok_or(Erreur::Introuvable)?;
+    let regions = regions_de(&jeu, &base, id)?;
+    let carnet = base.carnet(id)?;
+    let a_revoir = carnet.a_revoir(maintenant()).iter().filter(|c| c.starts_with("cgp:")).count();
+    Ok(Json(Aventure { enfant, niveau: jeu.contenu.nom.clone(), regions, a_revoir }))
+}
+
+#[derive(Serialize)]
+struct EpreuveVue {
+    #[serde(flatten)]
+    epreuve: Epreuve,
+    competences: Vec<String>,
+}
+
+fn vues(epreuves: Vec<Epreuve>) -> Vec<EpreuveVue> {
+    epreuves
+        .into_iter()
+        .map(|epreuve| EpreuveVue { competences: epreuve.competences(), epreuve })
+        .collect()
+}
+
+async fn quete(State(jeu): Partage, Path((id, etape)): Path<(i64, String)>) -> Resultat<Vec<EpreuveVue>> {
+    let rang = jeu.contenu.rang_etape(&etape).ok_or(Erreur::Introuvable)?;
+    let carnet = jeu.base().carnet(id)?;
+    Ok(Json(vues(jeu.compositeur.quete(rang, &carnet, maintenant(), &mut hasard()))))
+}
+
+async fn finir_quete(State(jeu): Partage, Path((id, etape)): Path<(i64, String)>) -> Fait {
+    jeu.contenu.rang_etape(&etape).ok_or(Erreur::Introuvable)?;
+    jeu.base().finir_quete(id, &jeu.contenu.niveau, &etape)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn promenade(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Vec<EpreuveVue>> {
+    let (carnet, derniere) = {
+        let base = jeu.base();
+        let regions = regions_de(&jeu, &base, id)?;
+        (base.carnet(id)?, aventure::derniere_etape_ouverte(jeu.contenu, &regions))
+    };
+    Ok(Json(vues(jeu.compositeur.promenade(derniere, &carnet, maintenant(), &mut hasard()))))
+}
+
+#[derive(Deserialize)]
+struct Resultats {
+    acquis: Vec<String>,
+    rates: Vec<EcartRecu>,
+}
+
+#[derive(Deserialize)]
+struct EcartRecu {
+    /// Une correspondance (« s=z ») ou une compétence entière (« comprehension:phrase »).
+    attendu: String,
+    lu: Option<String>,
+}
+
+async fn repondre(State(jeu): Partage, Path(id): Path<i64>, Json(r): Json<Resultats>) -> Fait {
+    let connue = |c: &str| match c.strip_prefix("cgp:") {
+        Some(cgp) => jeu.contenu.cgp(cgp).is_some(),
+        None => c == "comprehension:phrase" || c == "comprehension:recit",
+    };
+    let acquis: Vec<String> = r.acquis.into_iter().filter(|c| connue(c)).collect();
+    let rates: Vec<Rate> = r
+        .rates
+        .into_iter()
+        .map(|x| match jeu.contenu.cgp(&x.attendu) {
+            Some(_) => (competence_cgp(&x.attendu), x.lu.filter(|l| jeu.contenu.cgp(l).is_some())),
+            None => (x.attendu, None),
+        })
+        .filter(|(c, _)| connue(c))
+        .collect();
+    jeu.base().repondre(id, &acquis, &rates, maintenant())?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// ───────────────────────── Récits ─────────────────────────
+
+#[derive(Serialize)]
+struct PhraseVue {
+    texte: String,
+    voix: String,
+    mots: Vec<MotVu>,
+}
+
+#[derive(Serialize)]
+struct RecitVu {
+    intro: String,
+    fin: String,
+    phrases: Vec<PhraseVue>,
+    question: String,
+    reponses: Vec<Reponse<String>>,
+}
+
+async fn recit(State(jeu): Partage, Path(region): Path<String>) -> Resultat<RecitVu> {
+    let r = jeu.contenu.recits.iter().find(|r| r.region == region).ok_or(Erreur::Introuvable)?;
+    let phrases = r
+        .phrases
+        .iter()
+        .map(|t| PhraseVue { texte: t.clone(), voix: voix(t), mots: jeu.compositeur.vues_du_texte(t) })
+        .collect();
+    Ok(Json(RecitVu {
+        intro: r.intro.clone(),
+        fin: r.fin.clone(),
+        phrases,
+        question: r.question.clone(),
+        reponses: reponses_du_recit(&r.bonne, &r.mauvaises, &mut hasard()),
+    }))
+}
+
+async fn finir_recit(State(jeu): Partage, Path((id, region)): Path<(i64, String)>) -> Fait {
+    if !jeu.contenu.regions.iter().any(|r| r.id == region) {
+        return Err(Erreur::Introuvable);
+    }
+    jeu.base().finir_recit(id, &jeu.contenu.niveau, &region)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// ───────────────────────── Espace parent ─────────────────────────
+
+#[derive(Serialize)]
+struct CgpProgres {
+    cgp: String,
+    graphie: String,
+    son: Option<String>,
+    exemple: String,
+    region: String,
+    niveau: u8,
+    reussites: u32,
+    erreurs: u32,
+    acquis: bool,
+    vu: bool,
+}
+
+#[derive(Serialize)]
+struct Progres {
+    enfant: Enfant,
+    cgp: Vec<CgpProgres>,
+    confusions: Vec<Confusion>,
+    journees: Vec<Journee>,
+    fluences: Vec<MesureFluence>,
+}
+
+async fn progres(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Progres> {
+    let base = jeu.base();
+    let enfant = base.enfant(id)?.ok_or(Erreur::Introuvable)?;
+    let carnet = base.carnet(id)?;
+    let vus = base.vus_en_classe(id)?;
+    let cgp = jeu
+        .contenu
+        .etapes
+        .iter()
+        .flat_map(|e| e.cgp.iter().map(move |c| (e, c)))
+        .map(|(e, c)| {
+            let suivi = carnet.0.get(&competence_cgp(&c.id)).cloned().unwrap_or_default();
+            CgpProgres {
+                cgp: c.id.clone(),
+                graphie: c.graphie().to_owned(),
+                son: c.son.clone(),
+                exemple: c.mot.clone(),
+                region: e.region.clone(),
+                niveau: suivi.niveau,
+                reussites: suivi.reussites,
+                erreurs: suivi.erreurs,
+                acquis: suivi.acquis(),
+                vu: vus.contains(&c.id),
+            }
+        })
+        .collect();
+    let mut confusions = base.confusions(id)?;
+    for c in &mut confusions {
+        c.attendu = c.attendu.trim_start_matches("cgp:").to_owned();
+    }
+    Ok(Json(Progres { enfant, cgp, confusions, journees: base.journees(id)?, fluences: base.fluences(id)? }))
+}
+
+#[derive(Deserialize)]
+struct Vus {
+    cgp: Vec<String>,
+}
+
+async fn noter_vus(State(jeu): Partage, Path(id): Path<i64>, Json(vus): Json<Vus>) -> Fait {
+    if vus.cgp.iter().any(|c| jeu.contenu.cgp(c).is_none()) {
+        return Err(Erreur::Refusee("son inconnu"));
+    }
+    jeu.base().noter_vus(id, &vus.cgp)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Les mots séparés par une espace : « l'ourson » est un seul mot lu, comme
+/// dans les évaluations de fluence.
+fn compter_mots(texte: &str) -> usize {
+    texte.split_whitespace().filter(|m| m.chars().any(char::is_alphabetic)).count()
+}
+
+#[derive(Serialize)]
+struct FluenceVue {
+    #[serde(flatten)]
+    texte: &'static Fluence,
+    mots: usize,
+}
+
+async fn fluences(State(jeu): Partage) -> Json<Vec<FluenceVue>> {
+    let contenu = jeu.contenu;
+    Json(contenu.fluences.iter().map(|f| FluenceVue { texte: f, mots: compter_mots(&f.texte) }).collect())
+}
+
+#[derive(Deserialize)]
+struct Mesure {
+    titre: String,
+    secondes: f32,
+    erreurs: usize,
+    prepare: bool,
+}
+
+#[derive(Serialize)]
+struct Score {
+    mots_par_minute: u32,
+}
+
+async fn mesurer_fluence(State(jeu): Partage, Path(id): Path<i64>, Json(m): Json<Mesure>) -> Resultat<Score> {
+    let texte = jeu.contenu.fluences.iter().find(|f| f.titre == m.titre).ok_or(Erreur::Introuvable)?;
+    if !(5.0..=1800.0).contains(&m.secondes) {
+        return Err(Erreur::Refusee("durée impossible"));
+    }
+    let justes = compter_mots(&texte.texte).saturating_sub(m.erreurs) as f32;
+    let mots_par_minute = (justes * 60.0 / m.secondes).round() as u32;
+    jeu.base().mesurer_fluence(id, &texte.titre, mots_par_minute, m.prepare)?;
+    Ok(Json(Score { mots_par_minute }))
+}
+
+// ───────────────────────── Sons isolés ─────────────────────────
+
+/// Formats produits par l'enregistreur des navigateurs.
+const FORMATS: [(&str, &str); 5] = [
+    ("audio/webm", "webm"),
+    ("audio/mp4", "m4a"),
+    ("audio/ogg", "ogg"),
+    ("audio/mpeg", "mp3"),
+    ("audio/wav", "wav"),
+];
+
+fn enregistrement(dossier: &Chemin, id: &str) -> Option<(PathBuf, &'static str)> {
+    FORMATS
+        .iter()
+        .map(|(mime, ext)| (dossier.join(format!("{id}.{ext}")), *mime))
+        .find(|(chemin, _)| chemin.is_file())
+}
+
+#[derive(Serialize)]
+struct SonVu {
+    id: &'static str,
+    conseil: &'static str,
+    enregistre: bool,
+}
+
+async fn sons(State(jeu): Partage) -> Json<Vec<SonVu>> {
+    let contenu = jeu.contenu;
+    Json(
+        contenu
+            .sons
+            .iter()
+            .map(|s| SonVu {
+                id: &s.id,
+                conseil: &s.conseil,
+                enregistre: enregistrement(&jeu.dossier_sons, &s.id).is_some(),
+            })
+            .collect(),
+    )
+}
+
+/// La voix du parent. Sans enregistrement, le client joue la voix de synthèse.
+async fn ecouter_son(State(jeu): Partage, Path(id): Path<String>) -> Result<Response, Erreur> {
+    // L'identifiant vient de la liste des sons : aucun chemin ne peut s'y glisser.
+    let son = jeu.contenu.son(&id).ok_or(Erreur::Introuvable)?;
+    let (chemin, mime) = enregistrement(&jeu.dossier_sons, &son.id).ok_or(Erreur::Introuvable)?;
+    let octets = std::fs::read(chemin)?;
+    Ok(([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, "no-cache")], octets).into_response())
+}
+
+async fn enregistrer_son(
+    State(jeu): Partage,
+    Path(id): Path<String>,
+    entetes: HeaderMap,
+    octets: Bytes,
+) -> Fait {
+    let son = jeu.contenu.son(&id).ok_or(Erreur::Introuvable)?;
+    let mime = entetes.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or_default();
+    let (_, ext) = FORMATS
+        .iter()
+        .find(|(m, _)| mime.starts_with(m))
+        .ok_or(Erreur::Refusee("format audio non pris en charge"))?;
+    if octets.is_empty() {
+        return Err(Erreur::Refusee("enregistrement vide"));
+    }
+    while let Some((ancien, _)) = enregistrement(&jeu.dossier_sons, &son.id) {
+        std::fs::remove_file(ancien)?;
+    }
+    std::fs::write(jeu.dossier_sons.join(format!("{}.{ext}", son.id)), octets)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn effacer_son(State(jeu): Partage, Path(id): Path<String>) -> Fait {
+    let son = jeu.contenu.son(&id).ok_or(Erreur::Introuvable)?;
+    let (chemin, _) = enregistrement(&jeu.dossier_sons, &son.id).ok_or(Erreur::Introuvable)?;
+    std::fs::remove_file(chemin)?;
+    Ok(StatusCode::NO_CONTENT)
+}

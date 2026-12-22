@@ -1,0 +1,10 @@
+[package]
+name = "filou-lecture"
+description = "Moteur de lecture : graphèmes, déchiffrabilité, maîtrise, choix des épreuves"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+toml = "1"
