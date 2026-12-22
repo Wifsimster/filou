@@ -32,19 +32,26 @@ export function stick(x: number, y: number): Point {
   return { x: (x / n) * force, y: (y / n) * force };
 }
 
-/** L'élément le plus proche dans une direction, ou -1. */
+/** L'élément à choisir dans une direction, ou -1. */
 export function voisin(centres: Point[], de: Point, vers: Point): number {
-  let meilleur = -1;
-  let cout = Infinity;
-  centres.forEach((c, i) => {
-    const devant = (c.x - de.x) * vers.x + (c.y - de.y) * vers.y;
-    const cote = Math.abs((c.x - de.x) * vers.y - (c.y - de.y) * vers.x);
-    // Hors d'un cône de 60° de chaque côté, ce n'est plus « dans cette direction ».
-    if (devant < 4 || cote > devant * 1.8) return;
-    const total = devant + cote * 2;
-    if (total < cout) [meilleur, cout] = [i, total];
-  });
-  return meilleur;
+  let possibles = centres.map((c, i) => ({
+    i,
+    devant: (c.x - de.x) * vers.x + (c.y - de.y) * vers.y,
+    cote: Math.abs((c.x - de.x) * vers.y - (c.y - de.y) * vers.x),
+  }));
+  let cout: (p: (typeof possibles)[number]) => number;
+  if (vers.y) {
+    // La rangée la plus proche, même très courte, puis la place la plus en face.
+    possibles = possibles.filter((p) => p.devant > 24);
+    const rangee = Math.min(...possibles.map((p) => p.devant));
+    possibles = possibles.filter((p) => p.devant < rangee + 40);
+    cout = (p) => p.cote;
+  } else {
+    // Hors d'un cône de 60° de chaque côté, ce n'est plus « à gauche » ni « à droite ».
+    possibles = possibles.filter((p) => p.devant > 4 && p.cote < p.devant * 1.8);
+    cout = (p) => p.devant + p.cote * 2;
+  }
+  return possibles.sort((a, b) => cout(a) - cout(b))[0]?.i ?? -1;
 }
 
 /** Une petite secousse de joie. Jamais pour une erreur. */

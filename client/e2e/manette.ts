@@ -71,7 +71,8 @@ export class ManetteDeTest {
         const [de, but] = [a.getBoundingClientRect(), c.getBoundingClientRect()];
         const dx = but.x + but.width / 2 - de.x - de.width / 2;
         const dy = but.y + but.height / 2 - de.y - de.height / 2;
-        return Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx > 0 ? 'droite' : 'gauche') : dy > 0 ? 'bas' : 'haut';
+        // La bonne rangée d'abord, puis la bonne place dans la rangée.
+        return Math.abs(dy) < 40 ? (dx > 0 ? 'droite' : 'gauche') : dy > 0 ? 'bas' : 'haut';
       });
       if (!vers) return this.presser('A');
       await this.presser(vers);

@@ -18,6 +18,16 @@ test('la croix va au voisin, pas au plus lointain ni derrière', () => {
   expect(voisin(rangee, { x: 400, y: -20 }, droite)).toBe(-1);
 });
 
+test('une tuile seule sur la rangée du dessous reste à portée', () => {
+  const tuiles = [{ x: 520, y: 558 }, { x: 628, y: 558 }, { x: 973, y: 558 }, { x: 798, y: 684 }];
+  for (const de of tuiles.slice(0, 3)) expect(voisin(tuiles, de, bas)).toBe(3);
+  expect(voisin(tuiles, tuiles[0]!, droite)).toBe(1);
+  // Les cases remplies, au-dessus, ne font pas sauter la rangée des tuiles.
+  const cases = [{ x: 752, y: 407 }, { x: 845, y: 407 }];
+  expect(voisin([...cases, ...tuiles], tuiles[3]!, { x: 0, y: -1 })).toBe(3);
+  expect(voisin([...cases, ...tuiles], cases[0]!, bas)).toBe(3);
+});
+
 test('des bulles au bouton de validation, dessous et au centre', () => {
   const valider = [{ x: 300, y: 400 }];
   expect(voisin(valider, { x: 100, y: 200 }, bas)).toBe(0);

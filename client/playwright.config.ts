@@ -16,6 +16,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:3718',
     viewport: { width: 1024, height: 640 },
+    // La machine de la CI dessine sans carte graphique : six fois moins de points à peindre.
+    deviceScaleFactor: 0.4,
     trace: 'retain-on-failure',
     launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
