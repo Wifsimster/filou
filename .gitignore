@@ -7,3 +7,7 @@ node_modules
 *.log
 /client/test-results
 /client/playwright-report
+
+client/*.tmp.mjs
+client/captures/
+__pycache__/

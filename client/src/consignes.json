@@ -1,0 +1,58 @@
+{
+  "bonjour": "Bonjour ! Moi, c'est Filou.",
+  "qui": "Qui joue ?",
+  "heros": "Choisis ton personnage.",
+  "carte": "Où veux-tu aller ?",
+  "fermee": "Cet endroit dort encore. Finis d'abord le chemin d'avant.",
+  "suis_moi": "Suis-moi ! Touche le sol pour avancer.",
+  "touche_pierre": "Touche la pierre qui brille.",
+  "retour": "Te revoilà ! On continue ?",
+
+  "nouvelle_lettre": "Voici une nouvelle lettre.",
+  "nouvelles_lettres": "Ces lettres se donnent la main. Ensemble, elles font un seul son.",
+  "elle_fait": "Écoute son bruit.",
+  "comme_dans": "Comme dans",
+  "trace": "À toi ! Repasse dessus avec ton doigt.",
+
+  "chasse": "Comment s'écrit ce son ?",
+  "chasse_erreur": "Ça, ça se lit",
+  "chasse_encore": "Moi, je cherche",
+
+  "muette": "Dans ce mot, une lettre ne fait pas de bruit. Touche-la !",
+  "muette_erreur": "Celle-ci, on l'entend.",
+  "muette_bravo": "Oui ! Celle-là se tait.",
+
+  "sort": "C'est une formule magique ! Lis-la dans ta tête, puis trouve la voix qui la dit bien.",
+  "sort_court": "Lis la formule, puis trouve la bonne voix.",
+  "forge": "Écoute ce mot, puis écris-le avec les lettres.",
+  "forge_court": "Écris ce mot.",
+  "image": "Lis le mot, puis touche la bonne image.",
+  "image_court": "Lis, puis touche l'image.",
+  "phrase": "Lis la phrase, puis touche ce qu'elle raconte.",
+  "phrase_court": "Lis, puis touche la bonne scène.",
+
+  "regarde": "Presque ! Regarde bien ce qui brille, et relis.",
+  "relis": "Relis la phrase, un mot après l'autre.",
+  "ensemble": "On le lit ensemble. Écoute bien.",
+  "a_toi": "À toi, maintenant !",
+
+  "bravo_1": "Bravo !",
+  "bravo_2": "Oui, c'est ça !",
+  "bravo_3": "Tu as tout déchiffré !",
+  "bravo_4": "Super !",
+  "bravo_5": "Quelle belle lecture !",
+  "bravo_6": "Et voilà !",
+
+  "chut_libre": "Un Chut a retrouvé sa voix !",
+  "quete_finie": "Regarde ! La couleur revient, grâce à toi.",
+  "recit_ouvert": "Le grand livre est ouvert. Viens lire l'histoire !",
+  "recit_lis": "C'est toi qui racontes. Lis chaque phrase, puis tourne la page.",
+  "recit_question": "J'ai une question.",
+  "recit_erreur": "On relit l'histoire ?",
+  "promenade": "On se promène ? On va revoir des sons que tu connais.",
+  "promenade_finie": "C'était une belle promenade !",
+  "livre_sons": "Voici tous les sons que tu as trouvés.",
+  "panne": "Oh ! Quelque chose ne marche pas. Appelle un adulte.",
+  "pause": "Tu as beaucoup lu ! C'est l'heure de reposer tes yeux. Le monde t'attendra.",
+  "tout_fini": "Tu as rendu toutes les couleurs au monde. Tu sais lire !"
+}

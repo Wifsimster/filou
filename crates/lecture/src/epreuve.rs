@@ -134,19 +134,29 @@ impl<'a> Compositeur<'a> {
 
         let mots = self.mots_a_lire(etape, hasard);
         let mut images = mots.iter().filter(|m| m.image.is_some());
-        let mut deja: HashSet<String> = HashSet::new();
+        // Un mot que le jeu vient de dire ne prouve plus rien : on ne le redemande pas.
+        let mut deja: HashSet<String> = epreuves
+            .iter()
+            .filter_map(|e| match e {
+                Epreuve::Pierre { mot, .. } | Epreuve::Muette { mot, .. } => Some(mot.texte.to_lowercase()),
+                _ => None,
+            })
+            .collect();
         let phrases = self.phrases_a_lire(etape, 2, hasard);
         let mut sorts = self.formules_a_lire(etape, hasard).into_iter();
 
         epreuves.extend(sorts.next().map(|f| self.sort(f, hasard)));
-        if let Some(mot) = images.next() {
+        if let Some(mot) = images.find(|m| !deja.contains(&m.cle())) {
             deja.insert(mot.cle());
             epreuves.push(self.image(mot, hasard));
         }
         epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
-        epreuves.extend(self.revision(etape, carnet, maintenant, &sonores, hasard));
+        epreuves.extend(self.revision(etape, carnet, maintenant, &sonores, &mut deja, hasard));
         epreuves.extend(sorts.next().map(|f| self.sort(f, hasard)));
-        epreuves.extend(phrases.first().map(|p| self.phrase(p, hasard)));
+        if let Some(p) = phrases.first() {
+            epreuves.push(self.phrase(p, hasard));
+            deja.extend(crate::mot::mots_de(&p.texte).iter().map(|m| m.to_lowercase()));
+        }
         epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
         if let Some(mot) = images.find(|m| !deja.contains(&m.cle())) {
             epreuves.push(self.image(mot, hasard));
@@ -168,8 +178,9 @@ impl<'a> Compositeur<'a> {
             dues.sort_unstable();
             hasard.melanger(&mut dues);
         }
+        let mut deja = HashSet::new();
         let mut epreuves: Vec<Epreuve> =
-            dues.iter().take(5).filter_map(|c| self.revoir(c, etape, hasard)).collect();
+            dues.iter().take(5).filter_map(|c| self.revoir(c, etape, &mut deja, hasard)).collect();
         epreuves.extend(self.phrases_a_lire(etape, 2, hasard).iter().map(|p| self.phrase(p, hasard)));
         epreuves
     }
@@ -316,25 +327,41 @@ impl<'a> Compositeur<'a> {
         }
     }
 
-    fn revision(&self, etape: usize, carnet: &Carnet, maintenant: i64, exclus: &[&str], hasard: &mut Hasard) -> Option<Epreuve> {
+    fn revision(
+        &self,
+        etape: usize,
+        carnet: &Carnet,
+        maintenant: i64,
+        exclus: &[&str],
+        deja: &mut HashSet<String>,
+        hasard: &mut Hasard,
+    ) -> Option<Epreuve> {
         let due = carnet
             .a_revoir(maintenant)
             .into_iter()
             .filter_map(|c| c.strip_prefix("cgp:"))
             .find(|c| !exclus.contains(c) && self.contenu.etape_du_cgp(c).is_some_and(|e| e < etape))?;
-        self.revoir(due, etape, hasard)
+        self.revoir(due, etape, deja, hasard)
     }
 
-    fn revoir(&self, cgp: &str, etape: usize, hasard: &mut Hasard) -> Option<Epreuve> {
+    /// `deja` : les mots que le jeu a dits, ou dira avant cette épreuve.
+    fn revoir(&self, cgp: &str, etape: usize, deja: &mut HashSet<String>, hasard: &mut Hasard) -> Option<Epreuve> {
         if self.contenu.cgp(cgp)?.nature == Nature::Muette {
-            return self.muette(cgp, etape, hasard);
+            let epreuve = self.muette(cgp, etape, hasard);
+            if let Some(Epreuve::Muette { mot, .. }) = &epreuve {
+                deja.insert(mot.texte.to_lowercase());
+            }
+            return epreuve;
         }
         let mots: Vec<&Mot> = self
             .mots_jusqu_a(etape)
-            .filter(|m| m.image.is_some() && m.graphemes().any(|g| g.cgp == cgp))
+            .filter(|m| m.image.is_some() && !deja.contains(&m.cle()) && m.graphemes().any(|g| g.cgp == cgp))
             .collect();
         match hasard.choisir(&mots) {
-            Some(mot) if hasard.indice(3) > 0 => Some(self.image(mot, hasard)),
+            Some(mot) if hasard.indice(3) > 0 => {
+                deja.insert(mot.cle());
+                Some(self.image(mot, hasard))
+            }
             _ => self.chasse(cgp, etape, hasard),
         }
     }
@@ -427,12 +454,15 @@ impl<'a> Compositeur<'a> {
             .collect()
     }
 
-    /// Tout ce que la voix du jeu doit savoir dire, avec la prononciation
-    /// imposée pour les mots inventés.
+    /// Tout ce que la voix du jeu doit savoir dire. Les mots viennent avec leur
+    /// prononciation, tirée du découpage : une voix de synthèse se trompe sur
+    /// « dos », « y » ou « ils roulent », et ignore tout des mots inventés.
     pub fn textes_a_dire(&self) -> Vec<(String, Option<String>)> {
         let c = self.contenu;
         let mut textes: Vec<(String, Option<String>)> = Vec::new();
-        textes.extend(c.lexique.iter().filter(|m| !m.texte.contains('\'')).map(|m| (m.texte.clone(), None)));
+        textes.extend(c.lexique.iter().filter(|m| !m.texte.contains('\'')).map(|m| {
+            (m.texte.clone(), Some(crate::invente::prononciation(c, m)))
+        }));
         textes.extend(c.phrases.iter().map(|p| (p.texte.clone(), None)));
         for r in &c.recits {
             textes.extend([&r.intro, &r.fin, &r.question].map(|t| (t.clone(), None)));

@@ -1,0 +1,178 @@
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import type { Aventure, Enfant } from '../src/api';
+import { ManetteDeTest } from './manette';
+import { Robot } from './robot';
+
+/** Le plus léger des réglages : la machine de test dessine sans carte graphique. */
+const LEGER = '?webgl&qualite=basse';
+
+async function creer(request: APIRequestContext, prenom: string): Promise<Enfant> {
+  return (await (await request.post('/api/enfants', { data: { prenom, avatar: 'prune' } })).json()) as Enfant;
+}
+
+/** Termine d'avance les premières quêtes de la prairie, ou toutes. */
+async function avancer(request: APIRequestContext, enfant: Enfant, nombre?: number): Promise<void> {
+  const aventure = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+  for (const q of aventure.regions[0]!.quetes.slice(0, nombre)) {
+    const r = await request.post(`/api/enfants/${enfant.id}/quetes/${q.etape}`);
+    expect(r.ok()).toBe(true);
+  }
+}
+
+test.beforeEach(async ({ page }) => {
+  // `FILOU_LENTEUR=12 pnpm e2e` imite la machine de la CI, ou une vieille tablette.
+  const rate = Number(process.env.FILOU_LENTEUR ?? 1);
+  if (rate > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate });
+  // Une seule erreur dans la page, et la partie n'est pas réussie.
+  page.on('pageerror', (e) => {
+    throw e;
+  });
+});
+
+test("un enfant crée son profil, lit sa première quête et la retrouve faite", async ({ page }) => {
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Lou');
+  await robot.marcher();
+  const epreuves = await robot.quete();
+  expect(epreuves.map((e) => e.genre)).toContain('pierre');
+  await robot.retour();
+
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Lou');
+  await page.getByRole('button', { name: 'La carte' }).click();
+  await expect(page.locator('.voyage li').first().locator('.points .fait')).toHaveCount(1);
+  // La forêt dort encore.
+  await page.getByRole('button', { name: 'La forêt' }).click();
+  await expect(page.locator('.voyage')).toBeVisible();
+});
+
+test('une erreur de lecture est accompagnée, puis le récit ouvre la région suivante', async ({ page, request }) => {
+  const enfant = await creer(request, 'Max');
+  await avancer(request, enfant);
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Max');
+  await robot.marcher();
+  // Un doigt pressé referme le livre pendant le bravo : l'histoire reste gagnée.
+  await robot.recit(async (n) => {
+    if (n >= 0) return;
+    await page.evaluate(() => {
+      const fermer = () => document.querySelector<HTMLElement>('.recit .fermer')!.click();
+      for (const c of document.querySelectorAll('.question .carte')) c.addEventListener('click', () => setTimeout(fermer, 300));
+    });
+  });
+  await expect(page.locator('.voyage')).toBeVisible({ timeout: 120_000 });
+
+  await page.getByRole('button', { name: 'La forêt' }).click();
+  await expect(page.locator('.tableau')).toBeVisible({ timeout: 120_000 });
+  await robot.marcher();
+  const epreuves = await robot.quete({ fautes: 1 });
+  expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['sort', 'image', 'forge', 'phrase']));
+  await robot.retour();
+
+  const progres = await (await request.get(`/api/enfants/${enfant.id}/progres`)).json();
+  const [jour] = progres.journees;
+  expect(jour.justes).toBe(jour.epreuves - 1);
+});
+
+test('une quête entière se joue à la manette', async ({ page, request }) => {
+  const enfant = await creer(request, 'Kim');
+  await avancer(request, enfant, 2);
+  const manette = new ManetteDeTest(page);
+  await manette.installer();
+  const robot = new Robot(page, undefined, manette);
+  await robot.ouvrir(LEGER);
+  await manette.brancher();
+  await manette.presser('A');
+  await manette.choisir(page.getByRole('button', { name: 'Kim' }));
+  await robot.arriver();
+
+  // La touche affichée sur le bouton est celle qui marche, et B referme.
+  await expect(page.getByRole('button', { name: 'Le livre des sons' })).toHaveAttribute('data-touche', 'X');
+  await manette.presser('X');
+  await expect(page.locator('.livre')).toBeVisible();
+  await manette.presser('B');
+  await expect(page.locator('.livre')).toHaveCount(0);
+
+  await manette.pousser(0, -1);
+  await expect(page.locator('.appel:not(.faite)')).toBeVisible({ timeout: 90_000 });
+  await manette.pousser(0, 0);
+  const epreuves = await robot.quete({ fautes: 1 });
+  expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['pierre', 'chasse', 'sort', 'image', 'forge', 'phrase']));
+  await robot.retour();
+  // Une secousse par réussite, aucune pour l'erreur.
+  expect(await manette.secousses()).toBe(epreuves.length);
+});
+
+test('un stick bousculé pendant le récit ne ferme pas le livre', async ({ page, request }) => {
+  const enfant = await creer(request, 'Sam');
+  await avancer(request, enfant);
+  const manette = new ManetteDeTest(page);
+  await manette.installer();
+  const robot = new Robot(page, undefined, manette);
+  await robot.ouvrir(LEGER);
+  await manette.brancher();
+  await manette.presser('A');
+  await manette.choisir(page.getByRole('button', { name: 'Sam' }));
+  await robot.arriver();
+  await manette.pousser(0, -1);
+  await expect(page.locator('.appel:not(.faite)')).toBeVisible({ timeout: 90_000 });
+  await manette.pousser(0, 0);
+  await robot.recit(async () => {
+    await manette.presser('haut');
+    await manette.presser('droite');
+  });
+  await expect(page.locator('.voyage')).toBeVisible({ timeout: 120_000 });
+});
+
+test('une coupure du serveur ne bloque jamais le jeu', async ({ page, request }) => {
+  const enfant = await creer(request, 'Zoé');
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Zoé');
+  await robot.marcher();
+  // Un serveur endormi, qui ne répond ni oui ni non : retour au monde, où tout marche encore.
+  const quetes = /\/api\/enfants\/\d+\/quetes\//;
+  await page.route(quetes, () => {});
+  await page.locator('.appel').click();
+  await expect(page.locator('.feuille')).toHaveCount(0);
+  await expect(page.locator('.appel')).toBeVisible({ timeout: 60_000 });
+  // Le progrès ne part pas du premier coup : il est renvoyé.
+  await page.unroute(quetes);
+  let refus = 0;
+  await page.route(quetes, (r) => (r.request().method() === 'POST' && refus++ < 2 ? r.abort() : r.continue()));
+  await robot.quete();
+  await robot.retour();
+  await expect
+    .poll(async () => {
+      const aventure = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+      return aventure.regions[0]!.quetes[0]!.faite;
+    })
+    .toBe(true);
+  expect(refus).toBe(3);
+});
+
+test("l'espace parent est protégé, et les sons vus en classe ouvrent la suite", async ({ page, request }) => {
+  const enfant = await creer(request, 'Nina');
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Nina');
+  await page.getByRole('button', { name: 'La carte' }).click();
+  await page.getByRole('button', { name: 'Espace parent' }).click();
+  const portillon = page.locator('.portillon');
+  await portillon.locator('input').fill('1');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.parent')).toHaveCount(0);
+  const [a, b] = /(\d+)\s*×\s*(\d+)/.exec(await portillon.innerText())!.slice(1).map(Number) as [number, number];
+  await portillon.locator('input').fill(String(a * b));
+  await page.keyboard.press('Enter');
+  await page.getByRole('tab', { name: 'Vus en classe' }).click();
+  await page.getByRole('button', { name: 'Tout cocher ou décocher' }).first().click();
+  await expect
+    .poll(async () => {
+      const aventure = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+      return aventure.regions[0]!.quetes.filter((q) => q.ouverte).length;
+    })
+    .toBeGreaterThan(6);
+});
