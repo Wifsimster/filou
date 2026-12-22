@@ -3,7 +3,7 @@ import '@fontsource/andika/latin-700.css';
 import '@fontsource/playwrite-fr-trad/latin-400.css';
 import './style.css';
 import type { RegionVue } from './api';
-import { h } from './interface/dom';
+import { fleche, h } from './interface/dom';
 import { logo } from './interface/ecrans';
 import { Manette } from './interface/manette';
 import { Jeu } from './jeu';
@@ -23,6 +23,23 @@ const VITRINE: RegionVue = {
   quetes: Array.from({ length: 8 }, (_, i) => ({ etape: '', graphies: [], faite: i < 3, ouverte: i <= 3 })),
 };
 
+/**
+ * Une tablette peut reprendre sa carte graphique en arrière-plan : on repart de
+ * la sauvegarde. Si elle la reprend aussitôt, recharger sans fin n'arrangerait
+ * rien : un bouton attend l'enfant.
+ */
+function relancer(): void {
+  const avant = Number(sessionStorage.getItem('filou.relance') ?? 0);
+  if (Date.now() - avant > 30_000) {
+    sessionStorage.setItem('filou.relance', String(Date.now()));
+    return location.reload();
+  }
+  // Hors de `#interface` : la partie en cours continue d'y changer d'écran.
+  document.body.append(
+    h('section.voile.sur-papier', {}, h('button.grand-bouton', { type: 'button', 'aria-label': 'Relancer le jeu', 'data-touche': 'A', onclick: () => location.reload() }, fleche())),
+  );
+}
+
 async function demarrer(): Promise<void> {
   const toile = document.querySelector<HTMLCanvasElement>('#monde')!;
   const racine = document.querySelector<HTMLElement>('#interface')!;
@@ -31,13 +48,14 @@ async function demarrer(): Promise<void> {
   await Promise.all([document.fonts.load('700 80px Andika', 'é'), document.fonts.load('400 40px "Playwrite FR Trad"')]);
 
   const moteur = new Moteur(toile);
+  moteur.surPerte = relancer;
   await moteur.demarrer();
   const monde = new Monde(moteur, new Coloriage(), toile);
   await monde.entrer(VITRINE, 'menthe');
   toile.classList.add('visible');
   const jeu = new Jeu(racine, moteur, monde, new Audio());
   await jeu.titre();
-  new Manette(racine, monde);
+  new Manette(document.body, monde);
   document.body.dataset.pret = 'oui';
   if (import.meta.env.DEV) Object.assign(window, { moteur, monde, jeu });
 }

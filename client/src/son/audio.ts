@@ -140,6 +140,7 @@ export class Audio {
   /** `null` si le fichier n'existe pas ; échoue si le serveur ne répond pas. */
   private async charger(url: string): Promise<AudioBuffer | null> {
     const r = await fetch(url, { signal: AbortSignal.timeout(PATIENCE) });
+    if (r.status >= 500) throw new Error(`${url} : ${r.status}`);
     if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio')) return null;
     return this.contexte.decodeAudioData(await r.arrayBuffer());
   }

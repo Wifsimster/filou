@@ -63,6 +63,11 @@ const SCHEMA: &str = "
         justes INTEGER NOT NULL,
         PRIMARY KEY (enfant, jour)
     );
+    CREATE TABLE IF NOT EXISTS envoi_recu (
+        enfant INTEGER NOT NULL REFERENCES enfant(id) ON DELETE CASCADE,
+        envoi TEXT NOT NULL,
+        PRIMARY KEY (enfant, envoi)
+    );
     CREATE TABLE IF NOT EXISTS fluence (
         id INTEGER PRIMARY KEY,
         enfant INTEGER NOT NULL REFERENCES enfant(id) ON DELETE CASCADE,
@@ -104,6 +109,17 @@ pub struct MesureFluence {
 
 /// Une correspondance ratée : la compétence, et ce qui a été lu à la place.
 pub type Rate = (String, Option<String>);
+
+/// Le résultat d'une épreuve.
+pub struct Resultat {
+    /// Choisi par l'appareil : le même résultat peut arriver deux fois quand
+    /// l'accusé de réception s'est perdu.
+    pub envoi: String,
+    pub acquis: Vec<String>,
+    pub rates: Vec<Rate>,
+    /// Quand l'enfant a répondu (secondes Unix), pas quand le serveur l'a su.
+    pub quand: i64,
+}
 
 pub struct Base(Connection);
 
@@ -194,10 +210,18 @@ impl Base {
     }
 
     /// Enregistre une réponse : les compétences qui progressent, celles qui
-    /// ont manqué, et les confusions observées. Tout ou rien.
-    pub fn repondre(&mut self, enfant: i64, acquis: &[String], rates: &[Rate], maintenant: i64) -> Result<()> {
+    /// ont manqué, et les confusions observées. Tout ou rien, et une seule fois.
+    pub fn repondre(&mut self, enfant: i64, r: &Resultat) -> Result<()> {
+        let Resultat { envoi, acquis, rates, quand } = r;
         let mut carnet = self.carnet(enfant)?;
         let transaction = self.0.transaction()?;
+        let nouveau = transaction.execute(
+            "INSERT INTO envoi_recu (enfant, envoi) VALUES (?1, ?2) ON CONFLICT DO NOTHING",
+            params![enfant, envoi],
+        )?;
+        if nouveau == 0 {
+            return Ok(());
+        }
         {
             let mut ecrire = transaction.prepare(
                 "INSERT INTO suivi (enfant, competence, niveau, reussites, erreurs, echeance)
@@ -207,7 +231,7 @@ impl Base {
             let resultats = acquis.iter().map(|c| (c, true)).chain(rates.iter().map(|(c, _)| (c, false)));
             for (competence, juste) in resultats {
                 let s = carnet.0.entry(competence.clone()).or_default();
-                s.repondre(juste, maintenant);
+                s.repondre(juste, *quand);
                 ecrire.execute(params![enfant, competence, s.niveau, s.reussites, s.erreurs, s.echeance])?;
             }
         }
@@ -221,9 +245,9 @@ impl Base {
             }
         }
         transaction.execute(
-            "INSERT INTO journee (enfant, jour, epreuves, justes) VALUES (?1, date('now', 'localtime'), 1, ?2)
+            "INSERT INTO journee (enfant, jour, epreuves, justes) VALUES (?1, date(?3, 'unixepoch', 'localtime'), 1, ?2)
              ON CONFLICT DO UPDATE SET epreuves = epreuves + 1, justes = justes + ?2",
-            params![enfant, u32::from(rates.is_empty() && !acquis.is_empty())],
+            params![enfant, u32::from(rates.is_empty() && !acquis.is_empty()), quand],
         )?;
         transaction.commit()
     }

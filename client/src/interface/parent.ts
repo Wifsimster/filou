@@ -70,21 +70,21 @@ export function espaceParent(c: Contexte): HTMLElement {
     c.audio.taire();
     onglets.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
     try {
+      await recenser();
       const page = await ONGLETS[i]![1](c, enfant);
       if (actif === i) contenu.replaceChildren(page);
     } catch (e) {
       contenu.replaceChildren(h('p.aide', { role: 'alert' }, `Le serveur ne répond pas (${e instanceof Error ? e.message : e}).`));
     }
   };
-  const charger = async () => {
+  const recenser = async () => {
     const liste = await api.enfants();
     enfant = liste.find((e) => e.id === enfant?.id) ?? liste[0] ?? null;
     enfants.replaceChildren(
       ...liste.map((e) =>
-        h('button', { type: 'button', 'aria-pressed': String(e.id === enfant?.id), onclick: () => ((enfant = e), void charger()) }, portrait(e.avatar), e.prenom),
+        h('button', { type: 'button', 'aria-pressed': String(e.id === enfant?.id), onclick: () => ((enfant = e), void aller(actif)) }, portrait(e.avatar), e.prenom),
       ),
     );
-    await aller(actif);
   };
   const element = h(
     'section.parent',
@@ -93,8 +93,8 @@ export function espaceParent(c: Contexte): HTMLElement {
     h('nav', { role: 'tablist' }, ...onglets),
     contenu,
   );
-  element.addEventListener('recharger', () => void charger());
-  void charger();
+  element.addEventListener('recharger', () => void aller(actif));
+  void aller(actif);
   return element;
 }
 

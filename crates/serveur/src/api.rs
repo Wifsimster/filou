@@ -17,7 +17,7 @@ use filou_lecture::{Contenu, Epreuve, Hasard};
 use serde::{Deserialize, Serialize};
 
 use crate::aventure::{self, RegionVue};
-use crate::base::{Base, Confusion, Enfant, Journee, MesureFluence, Rate};
+use crate::base::{Base, Confusion, Enfant, Journee, MesureFluence, Rate, Resultat as ResultatEpreuve};
 
 pub struct Jeu {
     pub contenu: &'static Contenu,
@@ -195,10 +195,17 @@ async fn promenade(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Vec<Epr
     Ok(Json(vues(jeu.compositeur.promenade(derniere, &carnet, maintenant(), &mut hasard()))))
 }
 
+/// Au-delà, c'est l'horloge de l'appareil qui a sauté.
+const RETARD_MAXIMAL: i64 = 30 * 86_400;
+
 #[derive(Deserialize)]
 struct Resultats {
+    envoi: String,
     acquis: Vec<String>,
     rates: Vec<EcartRecu>,
+    /// Secondes écoulées depuis la réponse, mesurées par l'appareil : une
+    /// tablette hors ligne peut l'envoyer le lendemain.
+    retard: i64,
 }
 
 #[derive(Deserialize)]
@@ -223,7 +230,8 @@ async fn repondre(State(jeu): Partage, Path(id): Path<i64>, Json(r): Json<Result
         })
         .filter(|(c, _)| connue(c))
         .collect();
-    jeu.base().repondre(id, &acquis, &rates, maintenant())?;
+    let quand = maintenant() - r.retard.clamp(0, RETARD_MAXIMAL);
+    jeu.base().repondre(id, &ResultatEpreuve { envoi: r.envoi, acquis, rates, quand })?;
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -6,8 +6,9 @@ import { Envois } from './envois';
 function banc() {
   const rangement = new Map<string, string>();
   const stockage = { getItem: (c: string) => rangement.get(c) ?? null, setItem: (c: string, v: string) => void rangement.set(c, v) };
-  const etat = { coupe: false, recus: [] as string[] };
-  const envoyer = async (chemin: string) => {
+  const etat = { coupe: false, recus: [] as string[], corps: [] as unknown[] };
+  const envoyer = async (chemin: string, corps?: object) => {
+    if (corps) etat.corps.push(corps);
     if (etat.coupe) throw new TypeError('coupure');
     if (chemin.includes('/9/')) throw new ErreurServeur('inconnu', true);
     etat.recus.push(chemin);
@@ -44,6 +45,22 @@ test('une tablette refermée ne perd rien, et rien ne part deux fois', async () 
   await demarrer().solder();
   await demarrer().solder();
   expect(etat.recus).toEqual(['/enfants/1/quetes/1-1']);
+});
+
+test('une réponse renvoyée garde son numéro et dit son retard', async () => {
+  const { etat, demarrer } = banc();
+  const envois = demarrer();
+  etat.coupe = true;
+  envois.reponse(1, ['cgp:a'], []);
+  envois.reponse(1, ['cgp:i'], []);
+  await vi.advanceTimersByTimeAsync(60_000);
+  etat.coupe = false;
+  await envois.solder();
+  const corps = etat.corps as { envoi: string; retard: number }[];
+  const [a, i] = corps.slice(-2);
+  expect(corps[0]).toEqual({ ...a, retard: 0 });
+  expect(a!.retard).toBeGreaterThanOrEqual(60);
+  expect(i!.envoi).not.toBe(a!.envoi);
 });
 
 test('un profil supprimé ne bloque pas les autres', async () => {

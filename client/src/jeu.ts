@@ -1,6 +1,6 @@
 /** Le fil du jeu : d'un écran à l'autre, de la carte au monde, du monde aux épreuves. */
 
-import { api, type Aventure, type Enfant, type Epreuve, type RegionVue } from './api';
+import { api, ErreurServeur, type Aventure, type Enfant, type Epreuve, type RegionVue } from './api';
 import { derouler } from './epreuves/deroule';
 import { Feuille, type Resultat } from './epreuves/feuille';
 import { Envois } from './envois';
@@ -14,8 +14,8 @@ import type { Audio } from './son/audio';
 
 /** Au-delà, le jeu propose de s'arrêter. */
 const DUREE_SEANCE = 15 * 60_000;
-/** La fête n'attend pas le serveur plus longtemps. */
-const ATTENTE_FETE = 2000;
+/** Un enfant n'attend pas le serveur plus longtemps : le jeu continue avec ce qu'il sait. */
+const PATIENCE = 2000;
 
 export class Jeu {
   private enfant: Enfant | null = null;
@@ -118,20 +118,34 @@ export class Jeu {
   private async accueillir(enfant: Enfant): Promise<void> {
     this.enfant = enfant;
     this.debutSeance = Date.now();
+    // Des progrès qui ne partent pas ne doivent pas empêcher de jouer : ils attendront.
+    await this.envois.solder().catch(console.warn);
     const aventure = await this.actualiser();
     const enCours = aventure.regions.findLast((r) => r.ouverte)!;
     await this.region(enCours, true);
   }
 
   private async actualiser(): Promise<Aventure> {
-    await this.envois.solder();
-    this.aventure = await api.aventure(this.enfant!.id);
-    return this.aventure;
+    const { id } = this.enfant!;
+    const aventure = await api.aventure(id);
+    // Une réponse tardive ne doit pas donner à un enfant l'aventure d'un autre.
+    if (this.enfant!.id === id) this.aventure = aventure;
+    return aventure;
+  }
+
+  /** L'aventure à jour, ou telle que le jeu la connaît si le serveur tarde. */
+  private async aJour(): Promise<Aventure> {
+    const lent = attendre(PATIENCE).then(() => Promise.reject(new Error('serveur lent')));
+    return Promise.race([this.envois.solder().then(() => this.actualiser()), lent]).catch((e: unknown) => {
+      if (e instanceof ErreurServeur && e.refus) throw e;
+      console.warn(e);
+      return this.aventure!;
+    });
   }
 
   private async carte(): Promise<void> {
     this.audio.page();
-    const aventure = await this.actualiser();
+    const aventure = await this.aJour();
     this.monde.promenade = false;
     void this.audio.dire({ silence: 250 }, 'carte');
     this.montrer(
@@ -288,11 +302,16 @@ export class Jeu {
     const histoire = await api.recit(r.id);
     const page = h('div.livre-ouvert');
     let quitter = () => {};
-    const abandon = new Promise<null>((ok) => (quitter = () => ok(null)));
+    let gagne = false;
+    // Refermer le livre pendant le bravo ne reprend pas l'histoire à l'enfant.
+    const abandon = new Promise<null>((ok) => (quitter = () => gagne || ok(null)));
     this.montrer(h('section.recit', {}, h('button.rond.fermer', { type: 'button', 'aria-label': 'Arrêter', 'data-touche': '☰', onclick: () => quitter() }, '×'), page));
     const lu = await Promise.race([
       ecrans.recit(histoire, this.audio, page, {
-        reussite: () => this.reussir(),
+        reussite: () => {
+          gagne = true;
+          this.reussir();
+        },
         hesitation: () => this.monde.encourager(),
       }),
       abandon,
@@ -313,7 +332,7 @@ export class Jeu {
   }
 
   /** Avance dans l'aventure sans attendre le serveur : la fête n'attend pas le wifi. */
-  private avancer(lieu: Lieu): Aventure {
+  private avancer(lieu: Lieu): void {
     const { regions } = this.aventure!;
     const i = regions.findIndex((x) => x.id === this.monde.region.id);
     const region = regions[i]!;
@@ -330,13 +349,12 @@ export class Jeu {
       if (suivante) suivante.ouverte = true;
       region.recit_ouvert ||= region.quetes.every((q) => q.faite);
     }
-    return this.aventure!;
   }
 
   /** La vague de couleur. */
   private async feter(lieu: Lieu, parole: Parameters<Audio['dire']>[0]): Promise<void> {
-    const lent = attendre(ATTENTE_FETE).then(() => Promise.reject(new Error('serveur lent')));
-    const aventure = await Promise.race([this.actualiser(), lent]).catch(() => this.avancer(lieu));
+    this.avancer(lieu);
+    const aventure = await this.aJour().catch(() => this.aventure!);
     const region = aventure.regions.find((x) => x.id === this.monde.region.id)!;
     this.montrer();
     this.audio.victoire();
@@ -366,7 +384,7 @@ export class Jeu {
     this.montrer();
     await this.audio.dire('promenade');
     const finie = await this.jouer(epreuves, () => {});
-    await this.actualiser().catch(console.warn);
+    await this.aJour().catch(console.warn);
     if (!(await this.revenir()) || !finie) return;
     this.audio.victoire();
     void this.audio.dire({ silence: 900 }, 'promenade_finie');

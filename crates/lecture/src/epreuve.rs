@@ -153,7 +153,10 @@ impl<'a> Compositeur<'a> {
         epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
         epreuves.extend(self.revision(etape, carnet, maintenant, &sonores, &mut deja, hasard));
         epreuves.extend(sorts.next().map(|f| self.sort(f, hasard)));
-        epreuves.extend(phrases.first().map(|p| self.phrase(p, hasard)));
+        if let Some(p) = phrases.first() {
+            epreuves.push(self.phrase(p, hasard));
+            deja.extend(crate::mot::mots_de(&p.texte).iter().map(|m| m.to_lowercase()));
+        }
         epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
         if let Some(mot) = images.find(|m| !deja.contains(&m.cle())) {
             epreuves.push(self.image(mot, hasard));

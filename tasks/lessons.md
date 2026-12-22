@@ -21,3 +21,7 @@
   millisecondes. Pour l'imiter : `FILOU_LENTEUR=22 pnpm e2e`.
 - Playwright donne à chaque `evaluate` la valeur d'un clic : un test sur le son
   bloqué ne doit rien évaluer dans la page.
+- « Déjà entendu » vaut pour tout ce que le jeu dit, phrases comprises, pas
+  seulement pour les mots présentés seuls.
+- Renvoyer jusqu'à l'accusé de réception envoie parfois deux fois : chaque envoi
+  porte un numéro, et le serveur ignore ceux qu'il connaît.

@@ -54,7 +54,14 @@ test('une erreur de lecture est accompagnée, puis le récit ouvre la région su
   await robot.ouvrir(LEGER);
   await robot.entrer('Max');
   await robot.marcher();
-  await robot.recit();
+  // Un doigt pressé referme le livre pendant le bravo : l'histoire reste gagnée.
+  await robot.recit(async (n) => {
+    if (n >= 0) return;
+    await page.evaluate(() => {
+      const fermer = () => document.querySelector<HTMLElement>('.recit .fermer')!.click();
+      for (const c of document.querySelectorAll('.question .carte')) c.addEventListener('click', () => setTimeout(fermer, 300));
+    });
+  });
   await expect(page.locator('.voyage')).toBeVisible({ timeout: 120_000 });
 
   await page.getByRole('button', { name: 'La forêt' }).click();

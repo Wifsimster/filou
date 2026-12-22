@@ -173,6 +173,11 @@ fn jamais_lire_un_mot_deja_entendu() {
                             mot
                         }
                         Epreuve::Pierre { mot, .. } | Epreuve::Muette { mot, .. } | Epreuve::Forge { mot, .. } => mot,
+                        // La phrase est relue à voix haute une fois comprise.
+                        Epreuve::Phrase { mots, .. } => {
+                            entendus.extend(mots.iter().map(|m| m.texte.to_lowercase()));
+                            continue;
+                        }
                         _ => continue,
                     };
                     entendus.insert(mot.texte.to_lowercase());

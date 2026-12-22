@@ -9,7 +9,9 @@ import { ErreurServeur, poster, type Ecart } from './api';
 
 interface Envoi {
   chemin: string;
-  corps?: unknown;
+  corps?: object;
+  /** Quand l'enfant a répondu, à l'horloge de l'appareil. */
+  le?: number;
 }
 
 const CLE = 'filou.envois';
@@ -21,7 +23,7 @@ export class Envois {
   private relance: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
-    private readonly envoyer: (chemin: string, corps?: unknown) => Promise<void> = poster,
+    private readonly envoyer: (chemin: string, corps?: object) => Promise<void> = poster,
     private readonly stockage: Pick<Storage, 'getItem' | 'setItem'> = localStorage,
   ) {
     this.file = JSON.parse(stockage.getItem(CLE) ?? '[]') as Envoi[];
@@ -29,7 +31,9 @@ export class Envois {
   }
 
   reponse(enfant: number, acquis: string[], rates: Ecart[]): void {
-    this.ajouter({ chemin: `/enfants/${enfant}/reponses`, corps: { acquis, rates } });
+    // Le numéro permet au serveur de ne compter qu'une fois une réponse renvoyée.
+    const envoi = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    this.ajouter({ chemin: `/enfants/${enfant}/reponses`, corps: { envoi, acquis, rates }, le: Date.now() });
   }
 
   quete(enfant: number, etape: string): void {
@@ -62,9 +66,9 @@ export class Envois {
 
   private async vider(): Promise<void> {
     while (this.file.length) {
-      const { chemin, corps } = this.file[0]!;
+      const { chemin, corps, le } = this.file[0]!;
       try {
-        await this.envoyer(chemin, corps);
+        await this.envoyer(chemin, le === undefined ? corps : { ...corps, retard: Math.max(0, Math.round((Date.now() - le) / 1000)) });
       } catch (e) {
         // Un refus (profil supprimé entre-temps) ne doit pas bloquer la suite.
         if (!(e instanceof ErreurServeur && e.refus)) throw e;
