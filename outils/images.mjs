@@ -10,7 +10,7 @@ const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(racine, "client/node_modules/openmoji");
 const cible = join(racine, "client/public/images");
 // Images de l'interface, en plus de celles du contenu.
-const interface_ = ["1F98A", "1F9D2", "1F478", "1F934", "1F9D1-200D-1F680", "1F9DA", "1F9D9", "1F9B8", "1F43C", "1F50A", "1F3E0", "1F5FA", "1F512", "2B50", "1F399"];
+const interface_ = ["1F98A", "1F50A", "1F3E0", "1F5FA", "2B50", "1F43E", "1F4D6", "2699", "1F319", "1F33B", "1F333", "1F3D4", "1F30A", "1F3F0"];
 
 const codes = execFileSync("cargo", ["run", "-q", "-p", "filou-lecture", "--example", "images"], { cwd: racine, encoding: "utf8" })
   .split("\n").map((c) => c.trim()).filter(Boolean);

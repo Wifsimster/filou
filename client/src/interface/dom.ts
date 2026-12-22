@@ -1,0 +1,52 @@
+/** Petits outils pour construire l'interface sans bibliothèque. */
+
+type Enfants = (Node | string | null | undefined | false)[];
+type Proprietes = Record<string, unknown>;
+
+/** `h('button.rond', { onclick }, 'Oui')` : une balise, ses classes, son contenu. */
+export function h<E extends HTMLElement = HTMLElement>(selecteur: string, proprietes: Proprietes = {}, ...enfants: Enfants): E {
+  const [balise = 'div', ...classes] = selecteur.split('.');
+  const e = document.createElement(balise || 'div') as E;
+  if (classes.length) e.className = classes.join(' ');
+  for (const [nom, valeur] of Object.entries(proprietes)) {
+    if (valeur === undefined || valeur === false) continue;
+    if (nom.startsWith('on')) e.addEventListener(nom.slice(2), valeur as EventListener);
+    else if (nom.includes('-') || nom === 'role' || nom === 'for') e.setAttribute(nom, String(valeur));
+    else (e as unknown as Proprietes)[nom] = valeur;
+  }
+  e.append(...enfants.filter((x): x is Node | string => x !== null && x !== undefined && x !== false));
+  return e;
+}
+
+/** Une image OpenMoji du jeu. */
+export function image(code: string, style: 'couleur' | 'crayon' = 'couleur', alt = ''): HTMLImageElement {
+  return h<HTMLImageElement>('img', { src: `/images/${style}/${code}.svg`, alt, draggable: false });
+}
+
+/** Un bouton rond avec une image, toujours assez grand pour un petit doigt. */
+export function rond(code: string, nom: string, action: () => void, classe = ''): HTMLButtonElement {
+  return h<HTMLButtonElement>(`button.rond${classe}`, { type: 'button', 'aria-label': nom, onclick: action }, image(code));
+}
+
+const FLECHE = 'M7 4.5c1.2-.8 12.6 6 12.8 7.4.2 1.3-11.2 8-12.6 7.4C5.9 18.700 5.900 5.200 7 4.500z';
+
+export function fleche(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', FLECHE);
+  svg.append(p);
+  return svg;
+}
+
+export const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Rejoue une animation CSS, même si elle vient d'avoir lieu. */
+export function animer(e: Element, classe: string): void {
+  e.classList.remove(classe);
+  void (e as HTMLElement).offsetWidth;
+  e.classList.add(classe);
+  e.addEventListener('animationend', () => e.classList.remove(classe), { once: true });
+}

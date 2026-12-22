@@ -427,12 +427,15 @@ impl<'a> Compositeur<'a> {
             .collect()
     }
 
-    /// Tout ce que la voix du jeu doit savoir dire, avec la prononciation
-    /// imposée pour les mots inventés.
+    /// Tout ce que la voix du jeu doit savoir dire. Les mots viennent avec leur
+    /// prononciation, tirée du découpage : une voix de synthèse se trompe sur
+    /// « dos », « y » ou « ils roulent », et ignore tout des mots inventés.
     pub fn textes_a_dire(&self) -> Vec<(String, Option<String>)> {
         let c = self.contenu;
         let mut textes: Vec<(String, Option<String>)> = Vec::new();
-        textes.extend(c.lexique.iter().filter(|m| !m.texte.contains('\'')).map(|m| (m.texte.clone(), None)));
+        textes.extend(c.lexique.iter().filter(|m| !m.texte.contains('\'')).map(|m| {
+            (m.texte.clone(), Some(crate::invente::prononciation(c, m)))
+        }));
         textes.extend(c.phrases.iter().map(|p| (p.texte.clone(), None)));
         for r in &c.recits {
             textes.extend([&r.intro, &r.fin, &r.question].map(|t| (t.clone(), None)));

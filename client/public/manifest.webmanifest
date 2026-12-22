@@ -1,0 +1,10 @@
+{
+  "name": "Filou",
+  "short_name": "Filou",
+  "lang": "fr",
+  "display": "fullscreen",
+  "start_url": "/",
+  "background_color": "#f6efdf",
+  "theme_color": "#f6efdf",
+  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
