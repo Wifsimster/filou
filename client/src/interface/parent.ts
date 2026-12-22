@@ -70,10 +70,15 @@ export function espaceParent(c: Contexte): HTMLElement {
     c.audio.taire();
     onglets.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
     try {
-      await recenser();
-      const page = await ONGLETS[i]![1](c, enfant);
+      const [, onglet] = ONGLETS[i]!;
+      // Le volume et la mesure de fluidité marchent sans serveur.
+      await recenser().catch((e: unknown) => {
+        if (!enfant && onglet !== reglages) throw e;
+      });
+      const page = await onglet(c, enfant);
       if (actif === i) contenu.replaceChildren(page);
     } catch (e) {
+      if (actif !== i) return;
       contenu.replaceChildren(h('p.aide', { role: 'alert' }, `Le serveur ne répond pas (${e instanceof Error ? e.message : e}).`));
     }
   };

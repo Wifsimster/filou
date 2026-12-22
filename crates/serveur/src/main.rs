@@ -178,14 +178,14 @@ mod tests {
     async fn une_reponse_en_retard_compte_pour_son_jour() {
         let app = jeu_de_test("retard");
         appeler(&app, "POST", "/api/enfants", zoe()).await;
-        for (envoi, retard) in [("a", 2 * 86_400), ("b", 0), ("c", -500)] {
+        for (envoi, retard) in [("a", 2 * 86_400), ("b", 0), ("c", -500), ("d", 400 * 86_400)] {
             let reponse = json!({"envoi": envoi, "retard": retard, "acquis": ["cgp:a"], "rates": []});
             let (statut, _) = appeler(&app, "POST", "/api/enfants/1/reponses", Some(reponse)).await;
             assert_eq!(statut, StatusCode::NO_CONTENT);
         }
         let (_, progres) = appeler(&app, "GET", "/api/enfants/1/progres", None).await;
         let epreuves: Vec<_> = progres["journees"].as_array().unwrap().iter().map(|j| j["epreuves"].as_u64().unwrap()).collect();
-        assert_eq!(epreuves, [1, 2]);
+        assert_eq!(epreuves, [1, 3]);
         // Retrouvé deux jours après : deux niveaux, là où deux réponses d'affilée n'en valent qu'un.
         assert_eq!(progres["cgp"][0]["niveau"], 2);
     }

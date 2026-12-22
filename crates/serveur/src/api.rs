@@ -230,7 +230,8 @@ async fn repondre(State(jeu): Partage, Path(id): Path<i64>, Json(r): Json<Result
         })
         .filter(|(c, _)| connue(c))
         .collect();
-    let quand = maintenant() - r.retard.clamp(0, RETARD_MAXIMAL);
+    let retard = if (0..=RETARD_MAXIMAL).contains(&r.retard) { r.retard } else { 0 };
+    let quand = maintenant() - retard;
     jeu.base().repondre(id, &ResultatEpreuve { envoi: r.envoi, acquis, rates, quand })?;
     Ok(StatusCode::NO_CONTENT)
 }

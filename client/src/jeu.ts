@@ -118,8 +118,12 @@ export class Jeu {
   private async accueillir(enfant: Enfant): Promise<void> {
     this.enfant = enfant;
     this.debutSeance = Date.now();
-    // Des progrès qui ne partent pas ne doivent pas empêcher de jouer : ils attendront.
-    await this.envois.solder().catch(console.warn);
+    // Sans serveur, mieux vaut réessayer que montrer une aventure en retard. S'il
+    // répond mais échoue à ranger un progrès, l'enfant peut jouer quand même.
+    await this.envois.solder().catch((e: unknown) => {
+      if (!(e instanceof ErreurServeur)) throw e;
+      console.warn(e);
+    });
     const aventure = await this.actualiser();
     const enCours = aventure.regions.findLast((r) => r.ouverte)!;
     await this.region(enCours, true);
