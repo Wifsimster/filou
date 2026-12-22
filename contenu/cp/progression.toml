@@ -1,0 +1,558 @@
+# Progression du CP.
+#
+# Ordre : « Pour enseigner la lecture et l'écriture au CP » (guide Eduscol),
+# focus p. 67 à 73. Écarts volontaires, pour raconter des histoires plus tôt :
+#   - le p muet final (loup) arrive avec p, et non en période 5 ;
+#   - ll, tt, rr arrivent avec le « e » qui fait è (elle, galette, verre) ;
+#   - « est » et « et » sont enseignés explicitement en fin de période 2,
+#     comme le guide le demande quand on choisit de les utiliser (p. 32-33).
+#
+# Une correspondance (cgp) :
+#   id     identifiant dans les découpages : « s=z » = la lettre s qui fait [z]
+#   son    identifiant du son (table [[son]])
+#   t      v voyelle, c consonne, m muette, x (jamais dans un mot inventé)
+#   mot    mot repère, présent dans le lexique
+#   place  position permise dans un mot inventé : debut, milieu (défaut : partout)
+#   devant voyelles permises juste après, dans un mot inventé
+#   suite  « pb » : seulement devant p ou b ; « hors » : jamais devant p, b, m, n
+
+niveau = "cp"
+nom = "CP"
+
+[[region]]
+id = "prairie"
+nom = "La prairie"
+periode = 1
+[[region]]
+id = "foret"
+nom = "La forêt"
+periode = 2
+[[region]]
+id = "montagne"
+nom = "La montagne"
+periode = 3
+[[region]]
+id = "rivage"
+nom = "Le rivage"
+periode = 4
+[[region]]
+id = "nuages"
+nom = "Le château des nuages"
+periode = 5
+
+# ───────────────────────── Période 1 ─────────────────────────
+
+[[etape]]
+id = "1-1"
+region = "prairie"
+cgp = [
+  { id = "a", son = "a", t = "v", mot = "ara" },
+  { id = "i", son = "i", t = "v", mot = "Lili" },
+  { id = "o", son = "o", t = "v", mot = "Léo" },
+]
+[[etape]]
+id = "1-2"
+region = "prairie"
+cgp = [
+  { id = "é", son = "ai", t = "v", mot = "Léo" },
+  { id = "u", son = "u", t = "v", mot = "Lulu" },
+]
+[[etape]]
+id = "1-3"
+region = "prairie"
+cgp = [{ id = "l", son = "l", t = "c", mot = "Lili" }]
+[[etape]]
+id = "1-4"
+region = "prairie"
+cgp = [{ id = "r", son = "r", t = "c", mot = "ara" }]
+[[etape]]
+id = "1-5"
+region = "prairie"
+cgp = [{ id = "f", son = "f", t = "c", mot = "feu" }]
+[[etape]]
+id = "1-6"
+region = "prairie"
+cgp = [{ id = "j", son = "j", t = "c", mot = "jeu" }]
+[[etape]]
+id = "1-7"
+region = "prairie"
+cgp = [{ id = "ou", son = "ou", t = "v", mot = "joujou" }]
+[[etape]]
+id = "1-8"
+region = "prairie"
+cgp = [
+  { id = "e", son = "e", t = "v", mot = "cheval", place = "milieu" },
+  { id = "eu", son = "eu", t = "v", mot = "feu" },
+]
+
+# ───────────────────────── Période 2 ─────────────────────────
+
+[[etape]]
+id = "2-1"
+region = "foret"
+structures = ["cvc", "ccv"]
+cgp = []
+[[etape]]
+id = "2-2"
+region = "foret"
+cgp = [
+  { id = "(e)", t = "m", mot = "fée" },
+  { id = "(s)", t = "m", mot = "lilas" },
+  { id = "(t)", t = "m", mot = "lit" },
+]
+[[etape]]
+id = "2-3"
+region = "foret"
+cgp = [
+  { id = "v", son = "v", t = "c", mot = "vélo" },
+  { id = "(d)", t = "m", mot = "foulard" },
+  { id = "(x)", t = "m", mot = "deux" },
+]
+[[etape]]
+id = "2-4"
+region = "foret"
+cgp = [
+  { id = "ch", son = "ch", t = "c", mot = "chat" },
+  { id = "p", son = "p", t = "c", mot = "poule" },
+  { id = "(p)", t = "m", mot = "loup" },
+]
+[[etape]]
+id = "2-5"
+region = "foret"
+cgp = [
+  { id = "t", son = "t", t = "c", mot = "tortue" },
+  { id = "b", son = "b", t = "c", mot = "bébé" },
+]
+[[etape]]
+id = "2-6"
+region = "foret"
+cgp = [{ id = "d", son = "d", t = "c", mot = "douche" }]
+[[etape]]
+id = "2-7"
+region = "foret"
+cgp = [
+  { id = "m", son = "m", t = "c", mot = "moto" },
+  { id = "n", son = "n", t = "c", mot = "nid" },
+]
+[[etape]]
+id = "2-8"
+region = "foret"
+cgp = [
+  { id = "gn", son = "gn", t = "c", mot = "vigne", place = "milieu" },
+  { id = "z", son = "z", t = "c", mot = "zéro" },
+]
+[[etape]]
+id = "2-9"
+region = "foret"
+cgp = [
+  { id = "s", son = "s", t = "c", mot = "souris", place = "debut" },
+  { id = "ss", son = "s", t = "c", mot = "tasse", place = "milieu" },
+]
+[[etape]]
+id = "2-10"
+region = "foret"
+cgp = [
+  { id = "s=z", son = "z", t = "c", mot = "rose", place = "milieu" },
+  { id = "es=é", son = "ai", t = "x", mot = "les" },
+  { id = "est=è", son = "e_grave", t = "x", mot = "est" },
+  { id = "et=é", son = "ai", t = "x", mot = "et" },
+]
+
+# ───────────────────────── Période 3 ─────────────────────────
+
+[[etape]]
+id = "3-1"
+region = "montagne"
+cgp = [
+  { id = "c", son = "k", t = "c", mot = "canard", devant = ["a", "o", "u", "ou", "an", "am", "on", "om", "oi", "au"] },
+  { id = "k", son = "k", t = "c", mot = "koala" },
+]
+[[etape]]
+id = "3-2"
+region = "montagne"
+cgp = [{ id = "qu", son = "k", t = "c", mot = "masque", devant = ["i", "é", "e", "a", "eu", "in"] }]
+[[etape]]
+id = "3-3"
+region = "montagne"
+cgp = [
+  { id = "g", son = "g", t = "c", mot = "tigre", devant = ["a", "o", "u", "ou", "an", "am", "on", "om", "oi", "au"] },
+  { id = "gu", son = "g", t = "c", mot = "guitare", devant = ["i", "é", "e", "eu", "in"] },
+]
+[[etape]]
+id = "3-4"
+region = "montagne"
+cgp = [
+  { id = "an", son = "an", t = "v", mot = "gant", suite = "hors" },
+  { id = "am", son = "an", t = "v", mot = "jambe", suite = "pb" },
+  { id = "un", son = "un", t = "x", mot = "lundi" },
+]
+[[etape]]
+id = "3-5"
+region = "montagne"
+cgp = [
+  { id = "en", son = "an", t = "v", mot = "dent", suite = "hors" },
+  { id = "em", son = "an", t = "v", mot = "tremble", suite = "pb" },
+]
+[[etape]]
+id = "3-6"
+region = "montagne"
+cgp = [
+  { id = "on", son = "on", t = "v", mot = "mouton", suite = "hors" },
+  { id = "om", son = "on", t = "v", mot = "concombre", suite = "pb" },
+]
+[[etape]]
+id = "3-7"
+region = "montagne"
+cgp = [
+  { id = "in", son = "in", t = "v", mot = "lapin", suite = "hors" },
+  { id = "im", son = "in", t = "v", mot = "grimpe", suite = "pb" },
+]
+[[etape]]
+id = "3-8"
+region = "montagne"
+cgp = [{ id = "oi", son = "oi", t = "v", mot = "roi" }]
+[[etape]]
+id = "3-9"
+region = "montagne"
+cgp = [
+  { id = "oin", son = "oin", t = "v", mot = "foin", suite = "hors" },
+  { id = "ui", son = "ui", t = "v", mot = "pluie" },
+]
+
+# ───────────────────────── Période 4 ─────────────────────────
+
+[[etape]]
+id = "4-1"
+region = "rivage"
+cgp = [
+  { id = "y", son = "i", t = "x", mot = "stylo" },
+  { id = "à", son = "a", t = "x", mot = "là" },
+  { id = "â", son = "a", t = "x", mot = "âne" },
+]
+[[etape]]
+id = "4-2"
+region = "rivage"
+cgp = [
+  { id = "au", son = "o", t = "v", mot = "jaune" },
+  { id = "eau", son = "o", t = "x", mot = "bateau" },
+]
+[[etape]]
+id = "4-3"
+region = "rivage"
+cgp = [
+  { id = "è", son = "e_grave", t = "v", mot = "zèbre", place = "milieu" },
+  { id = "ê", son = "e_grave", t = "x", mot = "fête" },
+  { id = "ë", son = "e_grave", t = "x", mot = "Noël" },
+]
+[[etape]]
+id = "4-4"
+region = "rivage"
+cgp = [
+  { id = "œu", son = "eu", t = "x", mot = "cœur" },
+  { id = "(ent)", t = "m", mot = "sautent" },
+]
+[[etape]]
+id = "4-5"
+region = "rivage"
+cgp = [
+  { id = "e=è", son = "e_grave", t = "x", mot = "verre" },
+  { id = "ll", son = "l", t = "x", mot = "échelle" },
+  { id = "tt", son = "t", t = "x", mot = "galette" },
+  { id = "rr", son = "r", t = "x", mot = "terre" },
+]
+[[etape]]
+id = "4-6"
+region = "rivage"
+cgp = [
+  { id = "ai", son = "e_grave", t = "v", mot = "maison" },
+  { id = "ei", son = "e_grave", t = "x", mot = "baleine" },
+]
+[[etape]]
+id = "4-7"
+region = "rivage"
+cgp = [
+  { id = "er=é", son = "ai", t = "x", mot = "panier" },
+  { id = "ez=é", son = "ai", t = "x", mot = "nez" },
+  { id = "et=è", son = "e_grave", t = "x", mot = "bouquet" },
+]
+[[etape]]
+id = "4-8"
+region = "rivage"
+cgp = [
+  { id = "(h)", t = "m", mot = "hibou" },
+  { id = "ph", son = "f", t = "c", mot = "photo" },
+  { id = "th", son = "t", t = "x", mot = "thé" },
+]
+[[etape]]
+id = "4-9"
+region = "rivage"
+cgp = [
+  { id = "c=s", son = "s", t = "c", mot = "citron", place = "debut", devant = ["i", "é", "in"] },
+  { id = "ç", son = "s", t = "x", mot = "garçon" },
+  { id = "sc=s", son = "s", t = "x", mot = "scie" },
+]
+[[etape]]
+id = "4-10"
+region = "rivage"
+cgp = [
+  { id = "g=j", son = "j", t = "c", mot = "girafe", devant = ["i", "é"] },
+  { id = "ge=j", son = "j", t = "x", mot = "pigeon" },
+]
+
+# ───────────────────────── Période 5 ─────────────────────────
+
+[[etape]]
+id = "5-1"
+region = "nuages"
+cgp = [
+  { id = "i=y", son = "yod", t = "x", mot = "miel" },
+  { id = "en=in", son = "in", t = "x", mot = "chien" },
+]
+[[etape]]
+id = "5-2"
+region = "nuages"
+cgp = [
+  { id = "x=ks", son = "ks", t = "x", mot = "taxi" },
+  { id = "x=gz", son = "gz", t = "x", mot = "exemple" },
+]
+[[etape]]
+id = "5-3"
+region = "nuages"
+cgp = [
+  { id = "ain", son = "in", t = "v", mot = "train", suite = "hors" },
+  { id = "aim", son = "in", t = "x", mot = "daim" },
+  { id = "ein", son = "in", t = "x", mot = "peinture" },
+  { id = "ym", son = "in", t = "x", mot = "symbole" },
+]
+[[etape]]
+id = "5-4"
+region = "nuages"
+cgp = [{ id = "t=s", son = "s", t = "x", mot = "potion" }]
+[[etape]]
+id = "5-5"
+region = "nuages"
+cgp = [
+  { id = "ay", son = "ay", t = "x", mot = "crayon" },
+  { id = "oy", son = "oy", t = "x", mot = "voyage" },
+  { id = "uy", son = "uy", t = "x", mot = "tuyau" },
+  { id = "y=y", son = "yod", t = "x", mot = "yoga" },
+]
+[[etape]]
+id = "5-6"
+region = "nuages"
+cgp = [
+  { id = "il=y", son = "yod", t = "x", mot = "soleil" },
+  { id = "ill=y", son = "yod", t = "x", mot = "abeille" },
+  { id = "ill=ij", son = "ille", t = "x", mot = "papillon" },
+  { id = "œ=eu", son = "eu", t = "x", mot = "œil" },
+]
+[[etape]]
+id = "5-7"
+region = "nuages"
+cgp = [
+  { id = "mm", son = "m", t = "x", mot = "pomme" },
+  { id = "nn", son = "n", t = "x", mot = "bonnet" },
+  { id = "pp", son = "p", t = "x", mot = "grippe" },
+  { id = "ff", son = "f", t = "x", mot = "chiffre" },
+  { id = "cc", son = "k", t = "x", mot = "accord" },
+]
+[[etape]]
+id = "5-8"
+region = "nuages"
+cgp = [
+  { id = "ô", son = "o", t = "x", mot = "fantôme" },
+  { id = "ï", son = "i", t = "x", mot = "maïs" },
+  { id = "î", son = "i", t = "x", mot = "île" },
+  { id = "où", son = "ou", t = "x", mot = "où" },
+]
+[[etape]]
+id = "5-9"
+region = "nuages"
+cgp = [
+  { id = "(c)", t = "m", mot = "blanc" },
+  { id = "(b)", t = "m", mot = "plomb" },
+  { id = "(l)", t = "m", mot = "outil" },
+  { id = "(m)", t = "m", mot = "automne" },
+]
+[[etape]]
+id = "5-10"
+region = "nuages"
+cgp = [
+  { id = "w", son = "w", t = "x", mot = "kiwi" },
+  { id = "w=v", son = "v", t = "x", mot = "wagon" },
+  { id = "ch=k", son = "k", t = "x", mot = "orchidée" },
+  { id = "x=s", son = "s", t = "x", mot = "dix" },
+  { id = "x=z", son = "z", t = "x", mot = "deuxième" },
+  { id = "e=a", son = "a", t = "x", mot = "femme" },
+  { id = "on=e", son = "e", t = "x", mot = "monsieur" },
+  { id = "(r)", t = "m", mot = "monsieur" },
+]
+
+# ─────────────────────────── Sons ────────────────────────────
+# api : alphabet phonétique, lu par la voix de synthèse.
+# conseil : affiché au parent dans le studio d'enregistrement.
+
+[[son]]
+id = "a"
+api = "a"
+conseil = "aaa, comme dans ami"
+[[son]]
+id = "i"
+api = "i"
+conseil = "iii, comme dans île"
+[[son]]
+id = "o"
+api = "o"
+conseil = "ooo, comme dans moto"
+[[son]]
+id = "ai"
+api = "e"
+conseil = "ééé, comme dans vélo"
+[[son]]
+id = "u"
+api = "y"
+conseil = "uuu, comme dans lune"
+[[son]]
+id = "l"
+api = "l"
+conseil = "lll qui dure, sans dire « leu »"
+[[son]]
+id = "r"
+api = "ʁ"
+conseil = "rrr qui dure, sans dire « reu »"
+[[son]]
+id = "f"
+api = "f"
+conseil = "fff qui souffle, sans dire « feu »"
+[[son]]
+id = "j"
+api = "ʒ"
+conseil = "jjj qui dure, sans dire « jeu »"
+[[son]]
+id = "ou"
+api = "u"
+conseil = "ouuu, comme dans loup"
+[[son]]
+id = "e"
+api = "ə"
+conseil = "eee, comme dans le"
+[[son]]
+id = "eu"
+api = "ø"
+conseil = "eu, comme dans feu"
+[[son]]
+id = "v"
+api = "v"
+conseil = "vvv qui vibre, sans dire « veu »"
+[[son]]
+id = "ch"
+api = "ʃ"
+conseil = "chhh, comme pour demander le silence"
+[[son]]
+id = "p"
+api = "p"
+conseil = "p très bref, juste les lèvres, sans dire « peu »"
+[[son]]
+id = "t"
+api = "t"
+conseil = "t très bref, sans dire « teu »"
+[[son]]
+id = "b"
+api = "b"
+conseil = "b très bref, sans dire « beu »"
+[[son]]
+id = "d"
+api = "d"
+conseil = "d très bref, sans dire « deu »"
+[[son]]
+id = "m"
+api = "m"
+conseil = "mmm bouche fermée, comme quand c'est bon"
+[[son]]
+id = "n"
+api = "n"
+conseil = "nnn qui dure, sans dire « neu »"
+[[son]]
+id = "gn"
+api = "ɲ"
+conseil = "gn, comme dans montagne"
+[[son]]
+id = "z"
+api = "z"
+conseil = "zzz, comme une abeille"
+[[son]]
+id = "s"
+api = "s"
+conseil = "sss, comme un serpent"
+[[son]]
+id = "e_grave"
+api = "ɛ"
+conseil = "è, comme dans mère"
+[[son]]
+id = "k"
+api = "k"
+conseil = "k très bref, sans dire « keu »"
+[[son]]
+id = "g"
+api = "ɡ"
+conseil = "g très bref, comme dans gare"
+[[son]]
+id = "an"
+api = "ɑ̃"
+conseil = "an, comme dans maman"
+[[son]]
+id = "un"
+api = "œ̃"
+conseil = "un, comme dans lundi"
+[[son]]
+id = "on"
+api = "ɔ̃"
+conseil = "on, comme dans mouton"
+[[son]]
+id = "in"
+api = "ɛ̃"
+conseil = "in, comme dans lapin"
+[[son]]
+id = "oi"
+api = "wa"
+conseil = "oi, comme dans roi"
+[[son]]
+id = "oin"
+api = "wɛ̃"
+conseil = "oin, comme dans loin"
+[[son]]
+id = "ui"
+api = "ɥi"
+conseil = "ui, comme dans pluie"
+[[son]]
+id = "yod"
+api = "j"
+conseil = "ye très bref, comme au milieu de miel"
+[[son]]
+id = "ks"
+api = "ks"
+conseil = "ks, comme dans taxi"
+[[son]]
+id = "gz"
+api = "ɡz"
+conseil = "gz, comme dans exemple"
+[[son]]
+id = "ay"
+api = "ɛj"
+conseil = "èy, comme dans crayon"
+[[son]]
+id = "oy"
+api = "waj"
+conseil = "oiy, comme dans voyage"
+[[son]]
+id = "uy"
+api = "ɥij"
+conseil = "uiy, comme dans tuyau"
+[[son]]
+id = "ille"
+api = "ij"
+conseil = "iye, comme dans papillon"
+[[son]]
+id = "w"
+api = "w"
+conseil = "w, comme dans kiwi"

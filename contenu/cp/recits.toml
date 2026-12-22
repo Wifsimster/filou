@@ -1,0 +1,104 @@
+# Le grand récit de chaque région, lu par l'enfant, entièrement déchiffrable
+# à la fin de la région. Les questions, elles, sont dites à voix haute.
+#
+# intro et fin sont racontées par la voix du jeu : l'enfant ne les lit pas.
+
+[[recit]]
+region = "prairie"
+intro = "Bonjour ! Moi, c'est Filou. Les Chuts ont volé tous les sons, et le monde a perdu ses couleurs. Quand tu lis, les couleurs reviennent. Tu viens m'aider ?"
+fin = "La prairie est toute en couleurs ! Tu as rendu leur voix à tous les Chuts d'ici. En route pour la forêt !"
+phrases = [
+  "Filou a le feu.",
+  "Léo a joué.",
+  "Le joujou a roulé.",
+  "Lili a ri.",
+]
+question = "Qui a ri, dans l'histoire ?"
+bonne = "👧"
+mauvaises = ["👦", "🦊"]
+
+[[recit]]
+region = "foret"
+intro = "Voici la forêt. Ici, il y a des lettres très timides : on les voit, mais elles ne font aucun bruit. On les appelle les lettres muettes."
+fin = "Écoute ! Les oiseaux chantent dans la forêt. C'est grâce à toi. Là-haut, je vois la montagne."
+phrases = [
+  "Une souris est sur le mur.",
+  "Le chat a vu la souris.",
+  "La souris part vite et file sous le lit.",
+  "Le chat est triste.",
+  "La souris rit !",
+]
+question = "Où la souris est-elle cachée ?"
+bonne = "🛏️"
+mauvaises = ["🌳", "🚪"]
+
+[[recit]]
+region = "montagne"
+intro = "Brrr, il fait froid sur la montagne ! Ici, les lettres se donnent la main pour faire un nouveau son. O et N, ensemble, ça fait on !"
+fin = "La montagne brille de mille couleurs ! Tu lis de mieux en mieux. Tu entends les vagues ? Le rivage nous attend."
+phrases = [
+  "Un lapin court dans la nuit noire.",
+  "Il entend un bruit.",
+  "Qui est dans le noir ?",
+  "Un petit ourson tremble dans son coin.",
+  "Le lapin lui tend son foulard.",
+  "L'ourson sourit.",
+]
+question = "Pourquoi le lapin donne-t-il son foulard ?"
+bonne = "🥶"
+mauvaises = ["😋", "😴"]
+
+[[recit]]
+region = "rivage"
+intro = "Le rivage ! Ici, un même son peut s'écrire de plusieurs façons. Le son o, par exemple, peut se cacher dans bateau, ou dans jaune."
+fin = "La mer est toute bleue ! Il reste un seul endroit sans couleur : le château, là-haut, dans les nuages."
+phrases = [
+  "Au bord de l'eau, une baleine pleure.",
+  "Elle a perdu sa sœur.",
+  "Une mouette arrive.",
+  "Elle vole très loin et cherche dans les vagues.",
+  "La sœur est là, près du phare !",
+  "Les baleines sautent et chantent.",
+]
+question = "Où était la sœur de la baleine ?"
+bonne = "🗼"
+mauvaises = ["🏊", "🏰"]
+
+[[recit]]
+region = "nuages"
+intro = "Nous y sommes : le château des nuages. C'est la maison du Grand Chut. Il garde les sons les plus rares. Mais tu lis si bien maintenant que je n'ai même pas peur !"
+fin = "Le Grand Chut n'était pas méchant. Il ne savait pas lire, et il se sentait seul. Maintenant, tu peux lui lire des histoires. Merci pour tout !"
+phrases = [
+  "Au château, tout est gris.",
+  "Le soleil est parti.",
+  "Le magicien prépare une potion.",
+  "Il ajoute une feuille, du miel et un rayon de lumière.",
+  "Soudain, le ciel brille !",
+  "Le soleil est revenu et tout le royaume chante.",
+]
+question = "Qu'est-ce que le magicien met dans sa potion ?"
+bonne = "🍯"
+mauvaises = ["🧀", "🍞"]
+
+# Textes de mesure de la fluence, dans l'espace parent. Le compte de mots lus
+# en une minute se compare aux repères du programme (30 sans préparation et
+# 50 après préparation en fin de CP).
+[[fluence]]
+etape = "2-10"
+titre = "Le chat et la souris"
+texte = "Une souris est sur le mur. Le chat a vu la souris. La souris part vite et file sous le lit. Le chat est triste. La souris rit !"
+
+[[fluence]]
+etape = "3-9"
+titre = "Le lapin dans la nuit"
+texte = "Un lapin court dans la nuit noire. Il a peur du loup. Il entend un bruit dans le jardin. Un petit ourson tremble dans son coin. Le lapin lui tend son foulard et son bonbon. L'ourson sourit. Le matin, le lapin invite l'ourson dans son jardin."
+
+[[fluence]]
+etape = "4-10"
+titre = "La baleine"
+texte = "Au bord de l'eau, une baleine pleure. Elle a perdu sa sœur. Une mouette arrive. Elle vole très loin et cherche dans les vagues. Elle trouve un crabe, un dauphin et un bateau, mais pas la baleine. Le soir, elle voit une ombre près du phare. La sœur est là ! Les baleines sautent et chantent dans la nuit."
+
+[[fluence]]
+etape = "5-10"
+titre = "Le château gris"
+texte = "Au château, tout est gris. Le soleil est parti et le roi a froid. Le magicien prépare une potion. Il ajoute une feuille, du miel et un rayon de lumière. Le chien du gardien a peur du bruit. Soudain, le ciel brille ! Le soleil est revenu. La reine ouvre la fenêtre et sourit. Les papillons dansent dans le jardin et tout le royaume chante."
