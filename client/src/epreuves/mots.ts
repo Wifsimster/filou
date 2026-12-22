@@ -3,6 +3,7 @@
 import type { Grapheme, Mot } from '../api';
 import { h } from '../interface/dom';
 import type { Audio, Parole } from '../son/audio';
+import type { Feuille } from './feuille';
 
 export interface MotAffiche {
   element: HTMLElement;
@@ -50,23 +51,25 @@ export function afficherMot(mot: Mot, audio: Audio, classe = ''): MotAffiche {
   return { element, graphemes };
 }
 
-/** Éclaire les graphèmes mal lus. */
+/** Éclaire les graphèmes mal lus ; si on ne sait pas lesquels, tous ceux qui s'entendent. */
 export function montrer(mot: MotAffiche, cgp: string[]): void {
-  for (const g of mot.graphemes) g.element.classList.toggle('brille', cgp.includes(g.info.cgp));
+  for (const { element, info } of mot.graphemes) {
+    element.classList.toggle('brille', cgp.length ? cgp.includes(info.cgp) : !info.muet);
+  }
 }
 
 /** Montre la fusion : chaque son, lettre après lettre, puis le mot entier. */
-export async function lireEnsemble(mot: MotAffiche, voix: string, audio: Audio): Promise<void> {
-  montrer(mot, []);
+export async function lireEnsemble(mot: MotAffiche, voix: string, f: Pick<Feuille, 'dire'>): Promise<void> {
+  for (const g of mot.graphemes) g.element.classList.remove('brille');
   for (const { element, info } of mot.graphemes) {
     if (info.muet || !info.son) continue;
     element.classList.add('brille');
-    const entier = await audio.dire({ son: info.son }, { silence: 120 });
+    const entier = await f.dire({ son: info.son }, { silence: 120 });
     element.classList.remove('brille');
     if (!entier) return;
   }
   mot.element.classList.add('entier');
-  await audio.dire({ silence: 150 }, { voix });
+  await f.dire({ silence: 150 }, { voix });
   mot.element.classList.remove('entier');
 }
 

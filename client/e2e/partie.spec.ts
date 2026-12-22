@@ -1,14 +1,19 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import type { Aventure, Enfant } from '../src/api';
+import { ManetteDeTest } from './manette';
 import { Robot } from './robot';
 
 /** Le plus léger des réglages : la machine de test dessine sans carte graphique. */
 const LEGER = '?webgl&qualite=basse';
 
-/** Termine d'avance toutes les quêtes de la première région. */
-async function finirLaPrairie(request: APIRequestContext, enfant: Enfant): Promise<void> {
+async function creer(request: APIRequestContext, prenom: string): Promise<Enfant> {
+  return (await (await request.post('/api/enfants', { data: { prenom, avatar: 'prune' } })).json()) as Enfant;
+}
+
+/** Termine d'avance les premières quêtes de la prairie, ou toutes. */
+async function avancer(request: APIRequestContext, enfant: Enfant, nombre?: number): Promise<void> {
   const aventure = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
-  for (const q of aventure.regions[0]!.quetes) {
+  for (const q of aventure.regions[0]!.quetes.slice(0, nombre)) {
     const r = await request.post(`/api/enfants/${enfant.id}/quetes/${q.etape}`);
     expect(r.ok()).toBe(true);
   }
@@ -40,8 +45,8 @@ test("un enfant crée son profil, lit sa première quête et la retrouve faite",
 });
 
 test('une erreur de lecture est accompagnée, puis le récit ouvre la région suivante', async ({ page, request }) => {
-  const enfant = (await (await request.post('/api/enfants', { data: { prenom: 'Max', avatar: 'prune' } })).json()) as Enfant;
-  await finirLaPrairie(request, enfant);
+  const enfant = await creer(request, 'Max');
+  await avancer(request, enfant);
   const robot = new Robot(page);
   await robot.ouvrir(LEGER);
   await robot.entrer('Max');
@@ -61,8 +66,60 @@ test('une erreur de lecture est accompagnée, puis le récit ouvre la région su
   expect(jour.justes).toBe(jour.epreuves - 1);
 });
 
+test('une quête entière se joue à la manette', async ({ page, request }) => {
+  const enfant = await creer(request, 'Kim');
+  await avancer(request, enfant, 2);
+  const manette = new ManetteDeTest(page);
+  await manette.installer();
+  const robot = new Robot(page, undefined, manette);
+  await robot.ouvrir(LEGER);
+  await manette.brancher();
+  await manette.presser('A');
+  await manette.choisir(page.getByRole('button', { name: 'Kim' }));
+  await robot.arriver();
+
+  // La touche affichée sur le bouton est celle qui marche, et B referme.
+  await expect(page.getByRole('button', { name: 'Le livre des sons' })).toHaveAttribute('data-touche', 'X');
+  await manette.presser('X');
+  await expect(page.locator('.livre')).toBeVisible();
+  await manette.presser('B');
+  await expect(page.locator('.livre')).toHaveCount(0);
+
+  await manette.pousser(0, -1);
+  await expect(page.locator('.appel:not(.faite)')).toBeVisible({ timeout: 90_000 });
+  await manette.pousser(0, 0);
+  const epreuves = await robot.quete({ fautes: 1 });
+  expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['pierre', 'chasse', 'sort', 'image', 'forge', 'phrase']));
+  await robot.retour();
+  // Une secousse par réussite, aucune pour l'erreur.
+  expect(await manette.secousses()).toBe(epreuves.length);
+});
+
+test('une coupure du serveur ne bloque jamais le jeu', async ({ page, request }) => {
+  const enfant = await creer(request, 'Zoé');
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Zoé');
+  await robot.marcher();
+  // La quête n'arrive pas : retour au monde, où tout marche encore.
+  const quetes = /\/api\/enfants\/\d+\/quetes\//;
+  await page.route(quetes, (r) => r.abort());
+  await page.locator('.appel').click();
+  await expect(page.locator('.feuille')).toHaveCount(0);
+  await expect(page.locator('.appel')).toBeVisible({ timeout: 60_000 });
+  // Le progrès ne part pas du premier coup : il est renvoyé.
+  await page.unroute(quetes);
+  let refus = 0;
+  await page.route(quetes, (r) => (r.request().method() === 'POST' && refus++ < 2 ? r.abort() : r.continue()));
+  await robot.quete();
+  await robot.retour();
+  expect(refus).toBe(3);
+  const aventure = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+  expect(aventure.regions[0]!.quetes[0]!.faite).toBe(true);
+});
+
 test("l'espace parent est protégé, et les sons vus en classe ouvrent la suite", async ({ page, request }) => {
-  const enfant = (await (await request.post('/api/enfants', { data: { prenom: 'Nina', avatar: 'tilleul' } })).json()) as Enfant;
+  const enfant = await creer(request, 'Nina');
   const robot = new Robot(page);
   await robot.ouvrir(LEGER);
   await robot.entrer('Nina');

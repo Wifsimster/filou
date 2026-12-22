@@ -172,7 +172,10 @@ def ecrire(s: np.ndarray, f: int, fichier: Path, debit: str = "48k") -> None:
     fichier.parent.mkdir(parents=True, exist_ok=True)
     pcm = (np.clip(s, -1, 1) * 32767).astype("<i2").tobytes()
     commande = f"ffmpeg -y -loglevel error -f s16le -ar {f} -ac 1 -i - -c:a libmp3lame -b:a {debit} -map_metadata -1".split()
-    subprocess.run([*commande, str(fichier)], input=pcm, check=True)
+    # Un arrêt en pleine écriture ne doit pas laisser un fichier tronqué.
+    essai = fichier.with_suffix(".tmp.mp3")
+    subprocess.run([*commande, str(essai)], input=pcm, check=True)
+    essai.replace(fichier)
 
 
 # ───────────────────────── Fabrication ─────────────────────────
@@ -321,7 +324,8 @@ def main() -> None:
     for n, (_, id, api, texte) in enumerate(lignes, 1):
         signal, e, voulu, entendu = fabriquer(texte, api, bouche, oreille)
         ecrire(egaliser(adoucir(signal, bouche.frequence)), bouche.frequence, SORTIE / f"{id}.mp3")
-        if e > 0.1:
+        # Un seul mot raté suffit, même noyé dans une longue phrase.
+        if e > 0.1 or e * len(voulu) >= 1.5:
             douteux.append((e, texte, voulu, entendu))
         if n % 100 == 0:
             print(n, "faits,", len(douteux), "douteux", flush=True)

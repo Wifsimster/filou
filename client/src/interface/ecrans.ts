@@ -28,8 +28,18 @@ export function titre(jouer: () => void, parent: () => void): HTMLElement {
     'section.ecran.titre',
     {},
     logo(),
-    h('button.grand-bouton', { type: 'button', 'aria-label': 'Jouer', onclick: jouer }, fleche()),
+    h('button.grand-bouton', { type: 'button', 'aria-label': 'Jouer', 'data-touche': 'A', onclick: jouer }, fleche()),
     h('button.lien-parent', { type: 'button', onclick: parent }, 'Espace parent'),
+  );
+}
+
+/** Le navigateur garde le son coupé tant qu'on n'a touché que la manette. */
+export function sonCoupe(reveiller: () => void): HTMLElement {
+  return h(
+    'section.ecran.son-coupe',
+    { onclick: reveiller },
+    h('button.grand-bouton', { type: 'button', 'aria-label': 'Activer le son' }, image('1F50A')),
+    h('p', {}, 'Pour avoir le son, cliquez ou touchez l’écran une fois.'),
   );
 }
 
@@ -85,7 +95,7 @@ export function nouveauProfil(audio: Audio, creer: (prenom: string, avatar: stri
         if (champ.value.trim()) creer(champ.value.trim(), avatar);
       },
     },
-    rond('1F3E0', 'Retour', retour, '.retour'),
+    rond('1F3E0', 'Retour', retour, '.retour', 'B'),
     champ,
     h('div.rangee.heros', {}, ...choix),
     valider,
@@ -146,12 +156,12 @@ export class Tableau {
   private action: () => void = () => {};
 
   constructor(actions: { carte: () => void; livre: () => void; promenade: () => void }, revoir: number) {
-    this.appel = h<HTMLButtonElement>('button.appel', { type: 'button', hidden: true, onclick: () => this.action() });
+    this.appel = h<HTMLButtonElement>('button.appel', { type: 'button', 'data-touche': 'A', hidden: true, onclick: () => this.action() });
     this.element = h(
       'section.tableau',
       {},
-      h('nav', {}, rond('1F5FA', 'La carte', actions.carte), rond('1F4D6', 'Le livre des sons', actions.livre)),
-      revoir > 0 ? h('nav.droite', {}, rond('1F43E', 'Promenade avec Filou', actions.promenade, '.promenade')) : null,
+      h('nav', {}, rond('1F5FA', 'La carte', actions.carte, '', '☰'), rond('1F4D6', 'Le livre des sons', actions.livre, '', 'X')),
+      revoir > 0 ? h('nav.droite', {}, rond('1F43E', 'Promenade avec Filou', actions.promenade, '.promenade', 'Y')) : null,
       this.appel,
     );
   }
@@ -188,16 +198,28 @@ export async function recit(
   audio: Audio,
   feuille: HTMLElement,
   retours: { reussite: () => void; hesitation: () => void },
-): Promise<{ juste: boolean }> {
+): Promise<{ juste: boolean; ecoute: boolean }> {
   let juste = true;
+  let ecoute = false;
   await audio.dire('recit_lis');
   for (let lecture = 0; ; lecture++) {
+    // Le livre a pu être refermé pendant la consigne.
+    if (!feuille.isConnected) return new Promise(() => {});
     for (const [i, p] of r.phrases.entries()) {
       const { element } = afficherPhrase(p.texte, p.mots, { audio });
-      const suite = h<HTMLButtonElement>('button.tourner', { type: 'button', 'aria-label': 'Page suivante', disabled: true }, fleche());
+      const suite = h<HTMLButtonElement>('button.tourner', { type: 'button', 'aria-label': 'Page suivante', 'data-touche': 'A', disabled: true }, fleche());
       const ecouter = h<HTMLButtonElement>(
         'button.rond.ecouter',
-        { type: 'button', 'aria-label': 'Écouter la phrase', disabled: true, onclick: () => void audio.dire({ voix: p.voix }) },
+        {
+          type: 'button',
+          'aria-label': 'Écouter la phrase',
+          'data-touche': 'Y',
+          disabled: true,
+          onclick: () => {
+            ecoute = true;
+            void audio.dire({ voix: p.voix });
+          },
+        },
         image('1F50A'),
       );
       feuille.replaceChildren(
@@ -214,7 +236,7 @@ export async function recit(
     }
     const cartes = r.reponses.map((x, i) => h<HTMLButtonElement>('button.carte.vue', { type: 'button', 'aria-label': `Réponse ${i + 1}` }, image(x.valeur)));
     feuille.replaceChildren(
-      h('div.page.question', {}, rond('1F50A', 'Réécouter la question', () => void audio.dire({ texte: r.question })), h('div.cartes', {}, ...cartes)),
+      h('div.page.question', {}, rond('1F50A', 'Réécouter la question', () => void audio.dire({ texte: r.question }), '', 'Y'), h('div.cartes', {}, ...cartes)),
     );
     void audio.dire('recit_question', { silence: 150 }, { texte: r.question });
     const i = await new Promise<number>((ok) => cartes.forEach((c, k) => c.addEventListener('click', () => ok(k), { once: true })));
@@ -223,7 +245,7 @@ export async function recit(
       audio.reussite();
       retours.reussite();
       await attendre(1200);
-      return { juste };
+      return { juste, ecoute };
     }
     juste = false;
     audio.presque();
@@ -243,7 +265,7 @@ export function livreDesSons(cgp: CgpProgres[], audio: Audio, fermer: () => void
     h(
       'div.livre',
       { role: 'dialog', 'aria-label': 'Le livre des sons' },
-      h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', onclick: fermer }, '×'),
+      h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', 'data-touche': 'B', onclick: fermer }, '×'),
       connus.length
         ? h(
             'div.sons',
@@ -278,7 +300,7 @@ export function pause(continuer: () => void, arreter: () => void): HTMLElement {
       'div.repos',
       { role: 'dialog', 'aria-label': 'Pause' },
       h('div.dodo', {}, image('1F98A'), image('1F319')),
-      h('div.rangee', {}, h('button.oui', { type: 'button', onclick: arreter }, image('1F3E0')), h('button.non', { type: 'button', 'aria-label': 'Continuer', onclick: continuer }, fleche())),
+      h('div.rangee', {}, h('button.oui', { type: 'button', 'aria-label': 'Arrêter', 'data-touche': 'A', onclick: arreter }, image('1F3E0')), h('button.non', { type: 'button', 'aria-label': 'Continuer', onclick: continuer }, fleche())),
     ),
   );
 }

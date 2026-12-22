@@ -1,14 +1,21 @@
 /** Un enfant robot : il joue vraiment, avec la souris, mais connaît les réponses. */
 
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { Epreuve, Recit } from '../src/api';
+import type { ManetteDeTest } from './manette';
 
 export class Robot {
   constructor(
     readonly page: Page,
     /** Appelé à l'affichage de chaque épreuve, pour prendre une photo. */
     private readonly surEpreuve: (e: Epreuve, rang: number) => Promise<void> = async () => {},
+    /** Sans elle, le robot joue à la souris. */
+    private readonly manette?: ManetteDeTest,
   ) {}
+
+  private choisir(cible: Locator): Promise<void> {
+    return this.manette ? this.manette.choisir(cible) : cible.click();
+  }
 
   async ouvrir(reglages = ''): Promise<void> {
     await this.page.goto(`/${reglages}`);
@@ -28,6 +35,11 @@ export class Robot {
       await champ.fill(prenom);
       await this.page.getByRole('button', { name: 'Commencer' }).click();
     }
+    await this.arriver();
+  }
+
+  /** Attend que le rideau se lève sur la région. */
+  async arriver(): Promise<void> {
     await expect(this.page.locator('.tableau')).toBeVisible({ timeout: 60_000 });
     await expect(this.page.locator('.rideau')).toHaveCount(0, { timeout: 60_000 });
   }
@@ -42,7 +54,7 @@ export class Robot {
 
   async quete(options: { fautes?: number } = {}): Promise<Epreuve[]> {
     const reponse = this.page.waitForResponse((r) => /\/(quetes\/[^/]+|promenade)$/.test(r.url()) && r.request().method() === 'GET');
-    await this.page.locator('.appel').click();
+    await (this.manette ? this.manette.presser('A') : this.page.locator('.appel').click());
     const epreuves = (await (await reponse).json()) as Epreuve[];
     let fautes = options.fautes ?? 0;
     for (const [i, e] of epreuves.entries()) {
@@ -68,25 +80,26 @@ export class Robot {
         const cartes = page.locator('.corps .carte');
         const reponses: { juste: boolean }[] = e.reponses;
         if (rater) {
-          await cartes.nth(reponses.findIndex((r) => !r.juste)).click();
+          await this.choisir(cartes.nth(reponses.findIndex((r) => !r.juste)));
           await expect(page.locator('.corps .carte:disabled')).toHaveCount(1);
         }
-        return cartes.nth(reponses.findIndex((r) => r.juste)).click();
+        return this.choisir(cartes.nth(reponses.findIndex((r) => r.juste)));
       }
       case 'muette':
-        return page.locator('.corps .graphe.muet').first().click();
+        return this.choisir(page.locator('.corps .graphe.muet').first());
       case 'sort':
-        await page.locator('.bulle').nth(e.reponses.findIndex((r) => r.juste)).click();
-        return page.locator('.valider').click();
+        await this.choisir(page.locator('.bulle').nth(e.reponses.findIndex((r) => r.juste)));
+        return this.choisir(page.locator('.valider'));
       case 'forge':
         for (const g of e.mot.syllabes.flat().filter((g) => !g.muet)) {
-          await page.locator('.tuile:enabled', { hasText: new RegExp(`^${g.graphie}$`, 'i') }).first().click();
+          await this.choisir(page.locator('.tuile:enabled', { hasText: new RegExp(`^${g.graphie}$`, 'i') }).first());
         }
     }
   }
 
   /** Balaie l'ardoise en zigzag jusqu'à ce que la lettre soit remplie. */
   private async tracer(): Promise<void> {
+    if (this.manette) return this.manette.tracer();
     const ardoise = this.page.locator('.ardoise');
     await expect(ardoise).toBeVisible({ timeout: 40_000 });
     const b = (await ardoise.boundingBox())!;

@@ -1,0 +1,34 @@
+# Filou
+
+Jeu 3D de lecture pour le CP : serveur Rust (axum, SQLite), client Three.js.
+Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
+
+## Règles pédagogiques, à ne jamais casser
+
+- Ne jamais valider une lecture que le jeu vient de dire à voix haute.
+- Tout texte montré à l'enfant est déchiffrable à son étape, ou dit à voix haute.
+- Mauvaises réponses visuellement proches ; ni vies, ni chronomètre, ni score négatif.
+- Seul le premier essai compte. La découverte d'une lettre n'est pas notée.
+
+## Code
+
+- Le code, les commentaires et les messages sont en français, sans tiret long.
+- `contenu/cp/` est la source de vérité. Une autre classe est un autre dossier,
+  pas une condition dans le moteur.
+- `client/src/jeu.ts` : tout changement d'écran passe par `passer()`, qui en
+  joue un seul à la fois et ramène en lieu sûr en cas de panne.
+- Une épreuve parle par `feuille.dire()`, jamais par `audio.dire()` : une
+  épreuve refermée doit se taire.
+- Un bouton utile à la manette porte `data-touche` : la touche et la pastille
+  suivent toutes seules.
+- Budget : 60 images/s sur tablette, moins de 150 appels de dessin, moins de
+  5 Mo au premier chargement. Vérifier avec `?webgl` et `?qualite=basse`.
+
+## Avant de pousser
+
+```sh
+cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
+cd client && pnpm test && pnpm build && pnpm e2e
+```
+
+Après un texte modifié : `outils/voix.py`, sinon les tests échouent.

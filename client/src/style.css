@@ -110,6 +110,69 @@ img {
   font-family: 'Playwrite FR Trad', cursive;
 }
 
+/* ───────────── Manette ───────────── */
+
+.manette :focus {
+  outline: 6px solid var(--bleu);
+  outline-offset: 5px;
+}
+
+/* La touche à presser, aux couleurs de la manette. Sans priorité, pour ne pas
+   déplacer les boutons déjà placés ailleurs. */
+:where(.manette [data-touche]) {
+  position: relative;
+  --pastille: var(--encre);
+}
+
+.manette [data-touche='A'] {
+  --pastille: #3f8f3a;
+}
+
+.manette [data-touche='B'] {
+  --pastille: #c8402f;
+}
+
+.manette [data-touche='X'] {
+  --pastille: #2f74a8;
+}
+
+.manette [data-touche='Y'] {
+  --pastille: #9a6a00;
+}
+
+.manette [data-touche]::before {
+  content: attr(data-touche);
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2.5px solid var(--page);
+  border-radius: 50%;
+  background: var(--pastille);
+  color: #fff;
+  font: 700 18px/1 Andika, sans-serif;
+}
+
+.son-coupe {
+  gap: 34px;
+}
+
+.son-coupe img {
+  width: 76px;
+}
+
+.son-coupe p {
+  padding: 10px 24px;
+  font-size: 22px;
+  background: var(--page);
+  border: var(--trait);
+  border-radius: var(--main-a);
+}
+
 /* ───────────── Boutons ───────────── */
 
 .rond {
@@ -1073,7 +1136,12 @@ img {
   border-bottom: 5px dotted #cbbfae;
 }
 
-.a-toucher .endormie {
+/* Colorer les syllabes montrerait la lettre muette. */
+.syllabes .a-toucher .syllabe .graphe:not(.muet):not(.brille) {
+  color: var(--encre);
+}
+
+.a-toucher .graphe.endormie {
   color: #b3aaa8;
   background: #e6f3ea;
   transform: translateY(0.1em) scale(0.86);

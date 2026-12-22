@@ -21,6 +21,7 @@ export class Feuille {
   private readonly corps = h('div.corps');
   private readonly points = h('div.points', { 'aria-hidden': 'true' });
   private bravo = 0;
+  private fermee = false;
 
   constructor(
     readonly audio: Audio,
@@ -33,6 +34,7 @@ export class Feuille {
       {
         type: 'button',
         'aria-label': 'Montrer les syllabes',
+        'data-touche': 'X',
         onclick: () => {
           audio.toucher();
           this.element.classList.toggle('syllabes');
@@ -47,10 +49,10 @@ export class Feuille {
       h(
         'header',
         {},
-        rond('1F50A', 'Réécouter', () => void audio.repeter(), '.reecouter'),
+        rond('1F50A', 'Réécouter', () => void audio.repeter(), '.reecouter', 'Y'),
         syllabes,
         this.points,
-        h('button.rond.fermer', { type: 'button', 'aria-label': 'Arrêter', onclick: quitter }, '×'),
+        h('button.rond.fermer', { type: 'button', 'aria-label': 'Arrêter', 'data-touche': '☰', onclick: quitter }, '×'),
       ),
       this.corps,
     );
@@ -67,12 +69,21 @@ export class Feuille {
     animer(this.corps, 'arrive');
   }
 
+  /** Une épreuve abandonnée n'a plus rien à dire, et ne reprend jamais. */
+  fermer(): void {
+    this.fermee = true;
+  }
+
+  dire(...paroles: Parole[]): Promise<boolean> {
+    return this.fermee ? new Promise(() => {}) : this.audio.dire(...paroles);
+  }
+
   /** Dit la consigne, longue les premières fois, puis courte. */
   consigne(longue: Consigne, courte: Consigne, ...suite: Parole[]): Promise<boolean> {
     const cle = `filou.${this.enfant}.vu.${longue}`;
     const fois = Number(localStorage.getItem(cle) ?? 0);
     localStorage.setItem(cle, String(fois + 1));
-    return this.audio.dire(fois < FOIS_LONGUE ? longue : courte, ...suite);
+    return this.dire(fois < FOIS_LONGUE ? longue : courte, ...suite);
   }
 
   /** Une bonne réponse, puis ce qu'il faut entendre. */
@@ -81,7 +92,7 @@ export class Feuille {
     this.retours.reussite();
     // Un mot d'encouragement une fois sur deux : il garde sa valeur.
     const mot: Parole[] = this.bravo++ % 2 === 0 ? [{ silence: 420 }, BRAVOS[Math.floor(Math.random() * BRAVOS.length)]!] : [{ silence: 420 }];
-    await this.audio.dire(...suite.length ? [{ silence: 420 }, ...suite, ...mot.slice(1)] : mot);
+    await this.dire(...suite.length ? [{ silence: 420 }, ...suite, ...mot.slice(1)] : mot);
     await attendre(350);
   }
 

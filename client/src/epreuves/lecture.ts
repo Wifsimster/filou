@@ -25,7 +25,7 @@ export async function sort(e: Sort, f: Feuille): Promise<Resultat> {
       bulles.forEach((x, k) => x.classList.toggle('choisie', k === i));
       valider.disabled = false;
       b.classList.add('parle');
-      void audio.dire({ voix: e.reponses[i]!.valeur }).then(() => b.classList.remove('parle'));
+      void f.dire({ voix: e.reponses[i]!.valeur }).then(() => b.classList.remove('parle'));
     }),
   );
   const r: Resultat = { juste: true, ecarts: [], note: true };
@@ -45,12 +45,12 @@ export async function sort(e: Sort, f: Feuille): Promise<Resultat> {
     bulle.classList.remove('choisie');
     if (essai === 0) {
       montrer(mot, reponse.ecarts.map((x) => x.attendu));
-      void audio.dire('regarde');
+      void f.dire('regarde');
     } else {
       bulle.disabled = true;
-      await audio.dire('ensemble', { silence: 200 });
-      await lireEnsemble(mot, e.mot.voix, audio);
-      void audio.dire('a_toi');
+      await f.dire('ensemble', { silence: 200 });
+      await lireEnsemble(mot, e.mot.voix, f);
+      void f.dire('a_toi');
     }
   }
 }
@@ -78,17 +78,16 @@ export async function lireImage(e: Image, f: Feuille): Promise<Resultat> {
     cartes[i]!.disabled = true;
     if (essai === 0) {
       montrer(mot, reponse.ecarts.map((x) => x.attendu));
-      void audio.dire('regarde');
+      void f.dire('regarde');
     } else {
-      await audio.dire('ensemble', { silence: 200 });
-      await lireEnsemble(mot, e.mot.voix, audio);
+      await f.dire('ensemble', { silence: 200 });
+      await lireEnsemble(mot, e.mot.voix, f);
     }
   }
 }
 
 /** Lire une phrase sans aide, puis choisir ce qu'elle raconte. */
 export async function phrase(e: Phrase, f: Feuille): Promise<Resultat> {
-  const { audio } = f;
   const { element, mots } = afficherPhrase(e.texte, e.mots, f);
   const cartes = e.reponses.map((r, i) =>
     h<HTMLButtonElement>('button.carte.scene', { type: 'button', 'aria-label': `Scène ${i + 1}` }, ...r.valeur.map((c) => image(c))),
@@ -107,13 +106,15 @@ export async function phrase(e: Phrase, f: Feuille): Promise<Resultat> {
     f.hesiter(cartes[i]!);
     cartes[i]!.disabled = true;
     if (essai === 0) {
-      void audio.dire('relis');
+      void f.dire('relis');
       for (const m of mots) animer(m.element, 'invite');
     } else {
-      await audio.dire('ensemble', { silence: 200 });
+      await f.dire('ensemble', { silence: 200 });
       for (const [k, m] of mots.entries()) {
         m.element.classList.add('brille');
-        await audio.dire({ voix: e.mots[k]!.voix }, { silence: 160 });
+        // « l' » ne se dit pas seul : on en fait entendre le son.
+        const lu = e.mots[k]!;
+        await f.dire(...(lu.texte.endsWith("'") ? sonsDuMot(lu) : [{ voix: lu.voix }]), { silence: 160 });
         m.element.classList.remove('brille');
       }
     }
@@ -153,7 +154,7 @@ export async function forge(e: Forge, f: Feuille): Promise<Resultat> {
   const tuiles = e.tuiles.map((t) => h<HTMLButtonElement>('button.tuile', { type: 'button' }, t.graphie));
   const repere = h<HTMLButtonElement>(
     'button.modele',
-    { type: 'button', 'aria-label': 'Réécouter le mot', onclick: () => void audio.dire({ voix: e.mot.voix }) },
+    { type: 'button', 'aria-label': 'Réécouter le mot', onclick: () => void f.dire({ voix: e.mot.voix }) },
     image(e.mot.image ?? '1F50A'),
   );
   f.poser('forge', repere, mot, h('div.tuiles', {}, ...tuiles));
@@ -189,11 +190,11 @@ export async function forge(e: Forge, f: Feuille): Promise<Resultat> {
       rendre();
       for (const c of faux) c.element.classList.add('attend');
       // On redonne d'abord le mot, puis, si besoin, chaque son manquant.
-      if (essai < 2) await audio.dire('ensemble', { silence: 150 }, { voix: e.mot.voix });
+      if (essai < 2) await f.dire('ensemble', { silence: 150 }, { voix: e.mot.voix });
       else {
         for (const c of faux) {
           c.element.classList.add('brille');
-          await audio.dire({ son: c.attendu.son! }, { silence: 250 });
+          await f.dire({ son: c.attendu.son! }, { silence: 250 });
           c.element.classList.remove('brille');
         }
         if (essai >= 3) {

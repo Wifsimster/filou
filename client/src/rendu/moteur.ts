@@ -70,6 +70,8 @@ export class Moteur {
 
   async demarrer(): Promise<void> {
     await this.rendu.init();
+    // Une tablette peut reprendre sa carte graphique en arrière-plan : on repart de la sauvegarde.
+    this.rendu.onDeviceLost = () => location.reload();
     this.peinture = new Peinture(this.rendu, this.scene, this.camera, this.reglage.echantillons);
     this.ajuster();
     addEventListener('resize', () => this.ajuster());

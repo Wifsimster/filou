@@ -48,6 +48,10 @@ export class Musique {
     this.sortie.connect(contexte.destination);
   }
 
+  get active(): boolean {
+    return this.minuteur !== null;
+  }
+
   get volume(): number {
     return this.niveau;
   }

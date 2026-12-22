@@ -30,14 +30,25 @@ export class Audio {
     this.musique = new Musique(this.contexte);
     this.musique.volume = Number(localStorage.getItem('filou.musique') ?? 0.6);
     document.addEventListener('visibilitychange', () => {
+      // Sans se taire d'abord, toutes les voix en retard partiraient ensemble au réveil.
+      if (document.hidden) this.taire();
       void (document.hidden ? this.contexte.suspend() : this.contexte.resume());
     });
+    // Un appel, un réveil ou Siri coupent le son d'une tablette : le premier toucher le rend.
+    addEventListener('pointerdown', () => {
+      if (this.contexte.state !== 'running' && this.musique.active) void this.contexte.resume();
+    }, { capture: true });
   }
 
   /** Les navigateurs exigent un premier toucher avant tout son. */
   async reveiller(): Promise<void> {
     await this.contexte.resume();
     this.musique.demarrer();
+  }
+
+  /** Une manette ne suffit pas toujours : il faut un vrai clic avant le premier son. */
+  get bloque(): boolean {
+    return this.contexte.state !== 'running' && navigator.userActivation?.hasBeenActive === false;
   }
 
   set volumeMusique(v: number) {
@@ -109,6 +120,8 @@ export class Audio {
           this.charger(`/api/sons/${p.son}`).then((t) => t ?? this.charger(`/voix/sons/${p.son}.mp3`))
         : this.charger(`/voix/${cle}.mp3`);
       this.cache.set(cle, charge);
+      // Une coupure de réseau ne rend pas un son muet pour toute la partie.
+      void charge.then((t) => t || this.cache.delete(cle));
       // Une centaine de voix courtes suffit largement ; les plus vieilles partent.
       if (this.cache.size > 120) this.cache.delete(this.cache.keys().next().value!);
     }

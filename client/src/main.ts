@@ -5,6 +5,7 @@ import './style.css';
 import type { RegionVue } from './api';
 import { h } from './interface/dom';
 import { logo } from './interface/ecrans';
+import { Manette } from './interface/manette';
 import { Jeu } from './jeu';
 import { Monde } from './monde/monde';
 import { Coloriage } from './rendu/coloriage';
@@ -36,6 +37,7 @@ async function demarrer(): Promise<void> {
   toile.classList.add('visible');
   const jeu = new Jeu(racine, moteur, monde, new Audio());
   await jeu.titre();
+  new Manette(racine, monde);
   document.body.dataset.pret = 'oui';
   if (import.meta.env.DEV) Object.assign(window, { moteur, monde, jeu });
 }

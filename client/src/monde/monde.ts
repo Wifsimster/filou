@@ -27,6 +27,8 @@ const TACHE_DEPART = 12;
 const TACHE_RECIT = 11;
 /** L'enfant reste sur le sentier et ses abords. */
 const ECART_MAX = 4;
+/** Distance entre Filou et l'enfant, pour qu'on voie toujours les deux. */
+const PLACE_FILOU = 1.35;
 
 const amortir = (vitesse: number, dt: number) => 1 - Math.exp(-vitesse * dt);
 
@@ -54,6 +56,8 @@ export class Monde {
   private destination: { point: THREE.Vector2; lieu: Lieu | null } | null = null;
   private lieuProche: Lieu | null = null;
   private readonly touches = new Set<string>();
+  /** Le stick de la manette : x vers la droite, y vers nous, longueur 1 au plus. */
+  readonly manche = new THREE.Vector2();
   private appui = false;
   private libre = false;
   private distancePas = 0;
@@ -141,6 +145,8 @@ export class Monde {
   private quitter(): void {
     this.moteur.scene.remove(this.scene);
     this.scene.traverse((o) => {
+      // Prévenir le moteur de rendu, qui garderait sinon une trace de chaque objet.
+      o.dispose();
       if (!(o instanceof THREE.Mesh)) return;
       o.geometry.dispose();
       const m = o.material as THREE.MeshLambertNodeMaterial;
@@ -255,6 +261,10 @@ export class Monde {
     this.touches.clear();
     if (!oui) this.destination = null;
     else this.lieuProche = null;
+  }
+
+  get enPromenade(): boolean {
+    return this.libre && this.prete;
   }
 
   /** Envoie l'enfant à un lieu, en suivant le sentier. */
@@ -439,10 +449,12 @@ export class Monde {
     if (touche('ArrowDown', 'KeyS')) elan.y += 1;
     if (touche('ArrowLeft', 'KeyA')) elan.x -= 1;
     if (touche('ArrowRight', 'KeyD')) elan.x += 1;
+    if (this.libre) elan.add(this.manche);
     if (elan.lengthSq() > 0) {
+      const force = Math.min(1, elan.length());
       // Tout droit, c'est le sentier : une seule touche suffit pour ne rien manquer.
-      if (elan.x === 0) this.suivreLeSentier(elan, p);
-      elan.normalize();
+      if (Math.abs(elan.x) < Math.abs(elan.y) * 0.4) this.suivreLeSentier(elan, p);
+      elan.setLength(force);
       this.destination = null;
     } else if (this.destination) {
       const { point, lieu } = this.destination;
@@ -504,7 +516,7 @@ export class Monde {
     this.surApproche(lieu);
   }
 
-  /** Filou montre le chemin, attend, et se retourne si l'enfant traîne. */
+  /** Filou montre le chemin, attend, et se retourne vers l'enfant et vers nous. */
   private guider(dt: number, temps: number): void {
     const f = this.filou.objet;
     const h = this.enfant.objet.position;
@@ -515,8 +527,10 @@ export class Monde {
       const prochain = this.prochain();
       const z = prochain ? this.place(prochain).y : h.z - 2;
       const avance = Math.max(-3.1, Math.min(3.1, z - h.z));
-      const zz = h.z + avance;
-      but.set(this.terrain.sentier.x(zz) + 0.35, zz);
+      if (Math.abs(avance) < PLACE_FILOU) {
+        // Arrivés ensemble : il s'assoit à côté, sans cacher la pierre ni l'enfant.
+        but.set(h.x - (prochain?.genre === 'quete' ? this.cote(prochain.numero) : 1) * PLACE_FILOU, h.z + 0.3);
+      } else but.set(this.terrain.sentier.x(h.z + avance) + 0.35, h.z + avance);
     }
     const dx = but.x - f.position.x;
     const dz = but.y - f.position.z;
@@ -528,7 +542,7 @@ export class Monde {
       f.position.z += (dz / reste) * allure * VITESSE * dt;
       this.filou.tourner(Math.atan2(dx, dz), dt, 10);
     } else {
-      this.filou.tourner(Math.atan2(h.x - f.position.x, h.z - f.position.z + (this.cadrage === 'marche' ? 0 : 2.5)), dt, 5);
+      this.filou.tourner(Math.atan2(h.x - f.position.x, h.z - f.position.z + 2.5), dt, 5);
       if (this.libre && Math.sin(temps * 0.8) > 0.997) this.filou.sauter(0.25);
     }
     f.position.y += (this.terrain.hauteur(f.position.x, f.position.z) - f.position.y) * amortir(18, dt);

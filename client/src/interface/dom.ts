@@ -23,9 +23,9 @@ export function image(code: string, style: 'couleur' | 'crayon' = 'couleur', alt
   return h<HTMLImageElement>('img', { src: `/images/${style}/${code}.svg`, alt, draggable: false });
 }
 
-/** Un bouton rond avec une image, toujours assez grand pour un petit doigt. */
-export function rond(code: string, nom: string, action: () => void, classe = ''): HTMLButtonElement {
-  return h<HTMLButtonElement>(`button.rond${classe}`, { type: 'button', 'aria-label': nom, onclick: action }, image(code));
+/** Un bouton rond avec une image, toujours assez grand pour un petit doigt. `touche` : celle de la manette. */
+export function rond(code: string, nom: string, action: () => void, classe = '', touche?: string): HTMLButtonElement {
+  return h<HTMLButtonElement>(`button.rond${classe}`, { type: 'button', 'aria-label': nom, 'data-touche': touche, onclick: action }, image(code));
 }
 
 const FLECHE = 'M7 4.5c1.2-.8 12.6 6 12.8 7.4.2 1.3-11.2 8-12.6 7.4C5.9 18.700 5.900 5.200 7 4.500z';

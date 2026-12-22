@@ -18,12 +18,12 @@ export async function pierre(e: Pierre, f: Feuille): Promise<Resultat> {
 
   const plusieurs = [...e.graphie].length > 1;
   const debut: Parole[] = plusieurs ? ['nouvelles_lettres'] : ['nouvelle_lettre', 'elle_fait'];
-  await audio.dire(...debut, { silence: 200 }, { son: e.son }, { silence: 500 }, { son: e.son }, { silence: 350 }, 'comme_dans', { voix: e.mot.voix });
+  await f.dire(...debut, { silence: 200 }, { son: e.son }, { silence: 500 }, { son: e.son }, { silence: 350 }, 'comme_dans', { voix: e.mot.voix });
   await attendre(500);
 
   const trace = new Trace(e.graphie, () => audio.lettre(Math.floor(Math.random() * 6)));
   f.poser('trace', trace.element);
-  void audio.dire('trace');
+  void f.dire('trace');
   await trace.fini;
   await f.feliciter({ son: e.son });
   return { juste: true, ecarts: [], note: false };
@@ -35,13 +35,20 @@ export class Trace {
   readonly fini: Promise<void>;
   private static readonly L = 720;
   private static readonly H = 460;
-  private static readonly PINCEAU = 74;
+  private static readonly VITESSE = 430;
   private readonly forme = document.createElement('canvas');
   private readonly peinture = document.createElement('canvas');
   private reste: { x: number; y: number }[] = [];
   private total = 0;
   private terminer: () => void = () => {};
   private dernier: { x: number; y: number } | null = null;
+  /** Le bout du pinceau, quand c'est la manette qui le tient. */
+  private pinceau: { x: number; y: number } | null = null;
+
+  /** Un stick est moins précis qu'un doigt : le pinceau est plus gros. */
+  private get largeur(): number {
+    return this.pinceau ? 98 : 74;
+  }
 
   constructor(
     graphie: string,
@@ -57,11 +64,13 @@ export class Trace {
     this.element.addEventListener('pointerdown', (e) => {
       this.element.setPointerCapture(e.pointerId);
       this.dernier = null;
-      this.passer(e);
+      this.pinceau = null;
+      this.passer(this.sous(e));
     });
     this.element.addEventListener('pointermove', (e) => {
-      if (this.element.hasPointerCapture(e.pointerId)) this.passer(e);
+      if (this.element.hasPointerCapture(e.pointerId)) this.passer(this.sous(e));
     });
+    this.element.addEventListener('pinceau', (e) => this.pousser((e as CustomEvent<{ x: number; y: number }>).detail));
   }
 
   private dessinerForme(graphie: string): void {
@@ -85,20 +94,33 @@ export class Trace {
     this.total = this.reste.length;
   }
 
-  private passer(e: PointerEvent): void {
+  private sous(e: PointerEvent): { x: number; y: number } {
     const r = this.element.getBoundingClientRect();
-    const p = { x: ((e.clientX - r.left) / r.width) * Trace.L, y: ((e.clientY - r.top) / r.height) * Trace.H };
+    return { x: ((e.clientX - r.left) / r.width) * Trace.L, y: ((e.clientY - r.top) / r.height) * Trace.H };
+  }
+
+  /** Avance le pinceau au stick, dans la direction donnée. */
+  private pousser(vers: { x: number; y: number }): void {
+    if (this.pinceau && !vers.x && !vers.y) return;
+    const { x, y } = this.pinceau ?? { x: Trace.L / 2, y: Trace.H / 2 };
+    const borner = (v: number, max: number) => Math.min(max, Math.max(0, v));
+    this.pinceau = { x: borner(x + vers.x * Trace.VITESSE, Trace.L), y: borner(y + vers.y * Trace.VITESSE, Trace.H) };
+    if (vers.x || vers.y) this.passer(this.pinceau);
+    else this.rendre();
+  }
+
+  private passer(p: { x: number; y: number }): void {
     const de = this.dernier ?? p;
     const c = this.peinture.getContext('2d')!;
     c.strokeStyle = '#f0693f';
-    c.lineWidth = Trace.PINCEAU;
+    c.lineWidth = this.largeur;
     c.lineCap = c.lineJoin = 'round';
     c.beginPath();
     c.moveTo(de.x, de.y);
     c.lineTo(p.x, p.y + 0.01);
     c.stroke();
     const avant = this.reste.length;
-    this.reste = this.reste.filter((q) => distance(q, de, p) > Trace.PINCEAU / 2);
+    this.reste = this.reste.filter((q) => distance(q, de, p) > this.largeur / 2);
     if (Math.floor(avant / 12) !== Math.floor(this.reste.length / 12)) this.note();
     this.dernier = p;
     this.rendre();
@@ -123,6 +145,13 @@ export class Trace {
     c.globalAlpha = 0.17;
     c.drawImage(this.forme, 0, 0);
     c.globalAlpha = 1;
+    if (!this.pinceau) return;
+    c.globalCompositeOperation = 'source-over';
+    c.lineWidth = 6;
+    c.strokeStyle = '#3b3547';
+    c.beginPath();
+    c.arc(this.pinceau.x, this.pinceau.y, this.largeur / 2, 0, Math.PI * 2);
+    c.stroke();
   }
 }
 
@@ -136,10 +165,9 @@ function distance(q: { x: number; y: number }, a: { x: number; y: number }, b: {
 
 /** Entendre un son, trouver comment il s'écrit. */
 export async function chasse(e: Chasse, f: Feuille): Promise<Resultat> {
-  const { audio } = f;
   const boutons = e.reponses.map((r) => h<HTMLButtonElement>('button.carte.lettre', { type: 'button' }, r.valeur));
   f.poser('chasse', h('div.cartes', {}, ...boutons));
-  void audio.dire('chasse', { silence: 150 }, { son: e.son }, { silence: 600 }, { son: e.son });
+  void f.dire('chasse', { silence: 150 }, { son: e.son }, { silence: 600 }, { son: e.son });
   const r: Resultat = { juste: true, ecarts: [], note: true };
   for (let essai = 0; ; essai++) {
     const i = await choix(boutons);
@@ -154,7 +182,7 @@ export async function chasse(e: Chasse, f: Feuille): Promise<Resultat> {
     f.hesiter(bouton);
     bouton.disabled = true;
     if (essai >= 1) boutons[e.reponses.findIndex((x) => x.juste)]!.classList.add('brille');
-    void audio.dire('chasse_encore', { silence: 100 }, { son: e.son }, { silence: 500 }, { son: e.son });
+    void f.dire('chasse_encore', { silence: 100 }, { son: e.son }, { silence: 500 }, { son: e.son });
   }
 }
 
@@ -163,13 +191,16 @@ export async function muette(e: Muette, f: Feuille): Promise<Resultat> {
   const { audio } = f;
   const mot = afficherMot(e.mot, audio, '.grand.a-toucher');
   f.poser('muette', e.mot.image ? image(e.mot.image) : h('div'), mot.element);
-  void audio.dire({ voix: e.mot.voix }, { silence: 300 }, 'muette', { silence: 200 }, { voix: e.mot.voix });
+  void f.dire({ voix: e.mot.voix }, { silence: 300 }, 'muette', { silence: 200 }, { voix: e.mot.voix });
   const r: Resultat = { juste: true, ecarts: [], note: true };
   return new Promise((resoudre) => {
     let essai = 0;
+    let trouvee = false;
     for (const { element, info } of mot.graphemes) {
       element.addEventListener('click', () => {
+        if (trouvee) return;
         if (info.muet) {
+          trouvee = true;
           element.classList.add('endormie');
           void f.feliciter('muette_bravo', { voix: e.mot.voix }).then(() => resoudre(r));
           return;
@@ -177,7 +208,7 @@ export async function muette(e: Muette, f: Feuille): Promise<Resultat> {
         if (essai++ === 0) Object.assign(r, { juste: false, ecarts: [{ attendu: e.cgp, lu: null }] });
         f.hesiter(element);
         if (essai >= 2) for (const g of mot.graphemes) g.element.classList.toggle('brille', g.info.muet);
-        void audio.dire('muette_erreur', ...(info.son ? [{ silence: 100 }, { son: info.son }] : []));
+        void f.dire('muette_erreur', ...(info.son ? [{ silence: 100 }, { son: info.son }] : []));
       });
     }
   });

@@ -134,12 +134,19 @@ impl<'a> Compositeur<'a> {
 
         let mots = self.mots_a_lire(etape, hasard);
         let mut images = mots.iter().filter(|m| m.image.is_some());
-        let mut deja: HashSet<String> = HashSet::new();
+        // Un mot que le jeu vient de dire ne prouve plus rien : on ne le redemande pas.
+        let mut deja: HashSet<String> = epreuves
+            .iter()
+            .filter_map(|e| match e {
+                Epreuve::Pierre { mot, .. } | Epreuve::Muette { mot, .. } => Some(mot.texte.to_lowercase()),
+                _ => None,
+            })
+            .collect();
         let phrases = self.phrases_a_lire(etape, 2, hasard);
         let mut sorts = self.formules_a_lire(etape, hasard).into_iter();
 
         epreuves.extend(sorts.next().map(|f| self.sort(f, hasard)));
-        if let Some(mot) = images.next() {
+        if let Some(mot) = images.find(|m| !deja.contains(&m.cle())) {
             deja.insert(mot.cle());
             epreuves.push(self.image(mot, hasard));
         }

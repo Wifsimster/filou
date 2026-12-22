@@ -1,8 +1,9 @@
 /** L'espace parent : progrès, sons vus en classe, fluence, voix, réglages. */
 
-import { api, type CgpProgres, type Enfant, type Progres } from '../api';
+import { api, ErreurServeur, type CgpProgres, type Enfant, type Progres } from '../api';
 import type { Moteur } from '../rendu/moteur';
 import type { Audio } from '../son/audio';
+import { preparer } from '../son/enregistrement';
 import { attendre, h } from './dom';
 import { portrait } from './portrait';
 
@@ -41,7 +42,7 @@ export function portillon(ouvrir: () => void, retour: () => void): HTMLElement {
     h('h2', {}, 'Espace parent'),
     h('label', {}, `${a} × ${b} = `, champ),
     erreur,
-    h('div.rangee', {}, h('button.secondaire', { type: 'button', onclick: retour }, 'Retour'), h('button.principal', { type: 'submit' }, 'Entrer')),
+    h('div.rangee', {}, h('button.secondaire', { type: 'button', 'data-touche': 'B', onclick: retour }, 'Retour'), h('button.principal', { type: 'submit' }, 'Entrer')),
   );
   setTimeout(() => champ.focus(), 50);
   return h('section.voile.sur-papier', {}, formulaire);
@@ -178,13 +179,17 @@ async function vusEnClasse(_c: Contexte, enfant: Enfant | null): Promise<HTMLEle
   const { cgp } = await api.progres(enfant.id);
   const vus = new Set(cgp.filter((c) => c.vu).map((c) => c.cgp));
   const statut = h('span.aide', { role: 'status' });
-  const enregistrer = async () => {
-    try {
-      await api.noterVus(enfant.id, [...vus]);
-      statut.textContent = 'Enregistré.';
-    } catch {
-      statut.textContent = 'Non enregistré : le serveur ne répond pas.';
-    }
+  // L'un après l'autre : deux envois croisés garderaient l'ancienne liste.
+  let file = Promise.resolve();
+  const enregistrer = () => {
+    file = file.then(async () => {
+      try {
+        await api.noterVus(enfant.id, [...vus]);
+        statut.textContent = 'Enregistré.';
+      } catch {
+        statut.textContent = 'Non enregistré : le serveur ne répond pas.';
+      }
+    });
   };
   const pastilles = new Map<string, HTMLElement>();
   const peindre = () => pastilles.forEach((p, id) => p.setAttribute('aria-pressed', String(vus.has(id))));
@@ -200,7 +205,7 @@ async function vusEnClasse(_c: Contexte, enfant: Enfant | null): Promise<HTMLEle
           onclick: () => {
             if (!vus.delete(c.cgp)) vus.add(c.cgp);
             peindre();
-            void enregistrer();
+            enregistrer();
           },
         }, h('b', {}, c.graphie), h('small', {}, c.exemple));
         pastilles.set(c.cgp, p);
@@ -213,7 +218,7 @@ async function vusEnClasse(_c: Contexte, enfant: Enfant | null): Promise<HTMLEle
             const tous = liste.every((c) => vus.has(c.cgp));
             for (const c of liste) if (tous) vus.delete(c.cgp); else vus.add(c.cgp);
             peindre();
-            void enregistrer();
+            enregistrer();
           },
         }, 'Tout cocher ou décocher'),
     ),
@@ -286,8 +291,8 @@ async function fluence(_c: Contexte, enfant: Enfant | null): Promise<HTMLElement
       const repere = prepare.checked ? 50 : 30;
       resultat.replaceChildren(h('b', {}, `${m} mots par minute.`), ` Repère de fin de CP ${prepare.checked ? 'après préparation' : 'sans préparation'} : ${repere}.`);
       peindreHistorique((await api.progres(enfant.id)).fluences);
-    } catch {
-      resultat.textContent = 'La lecture doit durer au moins 5 secondes.';
+    } catch (e) {
+      resultat.textContent = e instanceof ErreurServeur && e.refus ? 'La lecture doit durer au moins 5 secondes.' : 'Mesure non enregistrée : le serveur ne répond pas.';
     }
   });
   choisir(choisi);
@@ -338,7 +343,12 @@ async function studio(c: Contexte): Promise<HTMLElement> {
       bouton.classList.remove('actif');
       bouton.textContent = 'Enregistrer';
       try {
-        await api.enregistrerSon(id, new Blob(morceaux, { type: machine.mimeType }));
+        const son = await preparer(new Blob(morceaux, { type: machine.mimeType }));
+        if (!son) {
+          statut.textContent = 'Rien entendu. Vérifiez le micro, puis recommencez.';
+          return;
+        }
+        await api.enregistrerSon(id, son);
         c.audio.oublierSon(id);
         statut.textContent = '';
         fini();
@@ -364,7 +374,12 @@ async function studio(c: Contexte): Promise<HTMLElement> {
       effacer.hidden = !s.enregistre;
     };
     effacer.addEventListener('click', async () => {
-      await api.effacerSon(s.id);
+      try {
+        await api.effacerSon(s.id);
+      } catch {
+        statut.textContent = 'Son non effacé : le serveur ne répond pas.';
+        return;
+      }
       s.enregistre = false;
       c.audio.oublierSon(s.id);
       peindre();
@@ -402,6 +417,8 @@ async function reglages(c: Contexte, enfant: Enfant | null): Promise<HTMLElement
     mesure.textContent = 'Mesure en cours…';
     c.moteur.suspendre(false);
     await attendre(6500);
+    // L'espace parent a pu être refermé entre-temps : ne pas figer le jeu.
+    if (!tester.isConnected) return;
     c.moteur.suspendre(true);
     const { images, technique, definition, appels } = c.moteur;
     mesure.replaceChildren(
@@ -425,7 +442,12 @@ async function reglages(c: Contexte, enfant: Enfant | null): Promise<HTMLElement
       }, 4000);
       return;
     }
-    await api.supprimerEnfant(enfant.id);
+    try {
+      await api.supprimerEnfant(enfant.id);
+    } catch {
+      supprimer.textContent = 'Non supprimé : le serveur ne répond pas';
+      return;
+    }
     supprimer.dispatchEvent(new CustomEvent('recharger', { bubbles: true }));
   });
   return h(

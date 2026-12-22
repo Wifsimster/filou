@@ -115,7 +115,16 @@ export interface Son {
   enregistre: boolean;
 }
 
-export class ErreurServeur extends Error {}
+/** Le serveur a répondu, mais n'a pas voulu. Une coupure lève une autre erreur. */
+export class ErreurServeur extends Error {
+  constructor(
+    message: string,
+    /** La demande elle-même est en cause : la répéter n'y changera rien. */
+    readonly refus: boolean,
+  ) {
+    super(message);
+  }
+}
 
 async function appeler<T>(methode: string, chemin: string, corps?: unknown): Promise<T> {
   const brut = corps instanceof Blob;
@@ -124,7 +133,7 @@ async function appeler<T>(methode: string, chemin: string, corps?: unknown): Pro
     headers: corps === undefined || brut ? undefined : { 'Content-Type': 'application/json' },
     body: corps === undefined ? undefined : brut ? corps : JSON.stringify(corps),
   });
-  if (!reponse.ok) throw new ErreurServeur(await reponse.text());
+  if (!reponse.ok) throw new ErreurServeur(await reponse.text(), reponse.status < 500);
   return (reponse.status === 204 ? undefined : await reponse.json()) as T;
 }
 

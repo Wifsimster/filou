@@ -1,6 +1,6 @@
 {
   "bonjour": "Bonjour ! Moi, c'est Filou.",
-  "qui": "Qui joue aujourd'hui ?",
+  "qui": "Qui joue ?",
   "heros": "Choisis ton personnage.",
   "carte": "Où veux-tu aller ?",
   "fermee": "Cet endroit dort encore. Finis d'abord le chemin d'avant.",
@@ -52,6 +52,7 @@
   "promenade": "On se promène ? On va revoir des sons que tu connais.",
   "promenade_finie": "C'était une belle promenade !",
   "livre_sons": "Voici tous les sons que tu as trouvés.",
+  "panne": "Oh ! Quelque chose ne marche pas. Appelle un adulte.",
   "pause": "Tu as beaucoup lu ! C'est l'heure de reposer tes yeux. Le monde t'attendra.",
   "tout_fini": "Tu as rendu toutes les couleurs au monde. Tu sais lire !"
 }

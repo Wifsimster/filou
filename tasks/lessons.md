@@ -7,3 +7,15 @@
   `cargo run -p filou-lecture --example formules`. Le hasard finit toujours par
   former un gros mot ; l'ajouter à `INTERDITS` dans `invente.rs`.
 - Sous Windows, écrire les gros fichiers avec un éditeur, pas avec un heredoc.
+- Croiser la prononciation de la synthèse avec le découpage du contenu :
+  « dos » devenait « dosse », « y » devenait « i grec ». Le contenu a raison.
+- Un mot dit tout seul sort mal. Le dire au bout d'une phrase (« voici, … »),
+  puis couper à la virgule.
+- L'oreille automatique confond « o » ouvert et « a », « u » et « i ». Avant de
+  refaire un son, mesurer ses formants : ce sont souvent de fausses alertes.
+- Une épreuve refermée peut encore parler ou enregistrer si ses promesses
+  continuent. Les bloquer à la source, pas à chaque appel.
+- `querySelector('.carte')` attrape aussi l'écran « carte ». Viser
+  `button.carte`.
+- Playwright donne à chaque `evaluate` la valeur d'un clic : un test sur le son
+  bloqué ne doit rien évaluer dans la page.
