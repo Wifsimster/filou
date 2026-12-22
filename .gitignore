@@ -1,0 +1,9 @@
+/target
+node_modules
+/client/dist
+/donnees
+/outils/.venv
+/outils/modeles
+*.log
+/client/test-results
+/client/playwright-report
