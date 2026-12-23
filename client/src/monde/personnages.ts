@@ -147,10 +147,11 @@ export abstract class Personnage {
     this.hauteurSaut = hauteur;
   }
 
-  /** Tourne doucement vers une direction (angle autour de la verticale). */
-  tourner(angle: number, dt: number, vivacite = 9): void {
+  /** Tourne doucement vers une direction (angle autour de la verticale), sans dépasser `maximum` radians par seconde. */
+  tourner(angle: number, dt: number, vivacite = 9, maximum = Infinity): void {
     const ecart = Math.atan2(Math.sin(angle - this.objet.rotation.y), Math.cos(angle - this.objet.rotation.y));
-    this.objet.rotation.y += ecart * Math.min(1, dt * vivacite);
+    const pas = ecart * Math.min(1, dt * vivacite);
+    this.objet.rotation.y += Math.sign(pas) * Math.min(Math.abs(pas), dt * maximum);
   }
 
   avancer(dt: number, temps: number): void {
@@ -168,6 +169,11 @@ export abstract class Personnage {
     this.animer(dt, temps, this.phase, bond * this.hauteurSaut);
   }
 
+  /**
+   * Un battement dont la vitesse change s'ajoute d'image en image, comme `phase`.
+   * `Math.sin(temps * vitesse)` sauterait à chaque changement de vitesse, et de plus
+   * en plus fort quand la partie dure.
+   */
   protected abstract animer(dt: number, temps: number, phase: number, bond: number): void;
 }
 
@@ -237,6 +243,8 @@ export class Enfant extends Personnage {
 export class Filou extends Personnage {
   /** Penche la tête, l'air de réfléchir. */
   curieux = 0;
+  private penche = 0;
+  private battement = 0;
 
   static async creer(): Promise<Filou> {
     const f = new Filou();
@@ -244,20 +252,22 @@ export class Filou extends Personnage {
     return f;
   }
 
-  protected animer(_dt: number, temps: number, phase: number, bond: number): void {
+  protected animer(dt: number, temps: number, phase: number, bond: number): void {
     const p = this.parties as Record<string, THREE.Object3D>;
     const m = this.marche;
+    this.penche += (this.curieux - this.penche) * (1 - Math.exp(-9 * dt));
+    this.battement += dt * (3 + m * 4);
     const pas = Math.sin(phase * 1.15);
     const rebond = Math.abs(Math.cos(phase * 1.15)) * 0.04 * m + bond;
     p.corps!.position.y = 0.32 + rebond;
     p.corps!.rotation.x = pas * 0.05 * m;
     p.tete!.position.y = 0.5 + rebond + Math.sin(temps * 2.1) * 0.006;
-    p.tete!.rotation.set(Math.sin(temps * 0.9) * 0.05, Math.sin(temps * 0.6) * 0.16 * (1 - m), this.curieux * 0.32);
+    p.tete!.rotation.set(Math.sin(temps * 0.9) * 0.05, Math.sin(temps * 0.6) * 0.16 * (1 - m), this.penche * 0.32);
     p.patte_av_g!.rotation.x = p.patte_ar_d!.rotation.x = pas * 0.75 * m;
     p.patte_av_d!.rotation.x = p.patte_ar_g!.rotation.x = -pas * 0.75 * m;
     for (const n of ['patte_av_g', 'patte_av_d', 'patte_ar_g', 'patte_ar_d']) p[n]!.position.y = 0.28 + bond;
     p.queue!.position.y = 0.37 + rebond;
-    p.queue!.rotation.set(-0.14 + Math.sin(temps * 1.7) * 0.07 + m * -0.35, 0, Math.sin(temps * (3 + m * 4)) * (0.2 + m * 0.1));
+    p.queue!.rotation.set(-0.14 + Math.sin(temps * 1.7) * 0.07 + m * -0.35, 0, Math.sin(this.battement) * (0.2 + m * 0.1));
     // Une oreille frémit de temps en temps.
     const fremit = Math.max(0, Math.sin(temps * 1.3) - 0.93) * 6;
     p.oreille_g!.rotation.z = Math.sin(temps * 38) * fremit * 0.4;
@@ -273,6 +283,7 @@ export class Chut extends Personnage {
   /** A-t-il retrouvé sa voix ? */
   libre = false;
   private eveil = 0;
+  private battement = 0;
 
   static async creer(numero: number): Promise<Chut> {
     const c = new Chut();
@@ -296,7 +307,8 @@ export class Chut extends Personnage {
     // Libre, il chante et se dandine ; silencieux, il se tasse et tremblote.
     const chant = Math.max(0, Math.sin(temps * 5 + phase * 0.1)) * this.eveil;
     bouche!.scale.set(this.eveil * (0.9 + chant * 0.2) + 0.001, this.eveil * (0.55 + chant * 0.75) + 0.001, 1);
-    const elan = Math.sin(temps * (2.4 + this.eveil * 2.6) + phase * 0.02);
+    this.battement += dt * (2.4 + this.eveil * 2.6);
+    const elan = Math.sin(this.battement + phase * 0.02);
     const ecrase = elan * (0.025 + this.eveil * 0.04) - (1 - this.eveil) * 0.06 + bond * 0.25;
     corps!.scale.set(1 - ecrase * 0.6, 1 + ecrase, 1 - ecrase * 0.6);
     corps!.position.y = bond + Math.max(0, elan) * 0.05 * this.eveil;
