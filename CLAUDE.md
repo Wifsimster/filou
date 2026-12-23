@@ -27,6 +27,8 @@ Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
   seuls (`crates/serveur/src/maj.rs`). Les tables SQLite ne font que s'ajouter,
   car la version précédente doit pouvoir reprendre la main.
 - Le logo suit `docs/identite.md` : une couleur par son, donc une seule pour « ou ».
+- Code en MIT, contenu en CC BY-SA 4.0. Une image, un son ou un texte venu
+  d'ailleurs doit le permettre, et se cite dans « Sources et crédits ».
 - Budget : 60 images/s sur tablette, moins de 150 appels de dessin, moins de
   5 Mo au premier chargement. Vérifier avec `?webgl` et `?qualite=basse`.
 
