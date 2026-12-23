@@ -1,0 +1,117 @@
+name: Livraison
+
+# Chaque changement du jeu fusionné sur main devient une version, que les
+# exécutables déjà installés prennent tout seuls (crates/serveur/src/maj.rs).
+#
+# Ne pas renommer ce fichier : GitHub recommencerait à compter depuis 1, et plus
+# personne ne recevrait de mise à jour. Les actions sont épinglées, car leur code
+# finit chez les familles.
+on:
+  push:
+    branches: [main]
+    paths:
+      - client/**
+      - contenu/**
+      - crates/**
+      - Cargo.*
+      - .github/workflows/livraison.yml
+  # Une PR qui change ce fichier compile tout, sans rien publier.
+  pull_request:
+    paths:
+      - .github/workflows/livraison.yml
+
+concurrency:
+  group: livraison-${{ github.ref }}
+
+permissions:
+  contents: read
+
+env:
+  FILOU_VERSION: 0.1.${{ github.run_number }}
+
+jobs:
+  compiler:
+    name: ${{ matrix.fichier }}
+    strategy:
+      matrix:
+        include:
+          - machine: windows-latest
+            cible: x86_64-pc-windows-msvc
+            fichier: filou-windows-x86_64.exe
+          # musl : un seul fichier, pour toutes les distributions.
+          - machine: ubuntu-latest
+            cible: x86_64-unknown-linux-musl
+            fichier: filou-linux-x86_64
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: client/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: client/pnpm-lock.yaml
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: livraison-${{ matrix.cible }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: livraison-${{ matrix.cible }}-
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.cible }} && rustup default stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: pnpm install --frozen-lockfile && pnpm test && pnpm build
+        working-directory: client
+      - run: cargo test --workspace --locked --target ${{ matrix.cible }}
+      - run: cargo build --release --locked -p filou-serveur --target ${{ matrix.cible }}
+      - run: |
+          mkdir livraison
+          cp target/${{ matrix.cible }}/release/filou-serveur${{ runner.os == 'Windows' && '.exe' || '' }} livraison/${{ matrix.fichier }}
+      - name: Démarrer l'exécutable comme le ferait une famille
+        run: |
+          test "$(livraison/${{ matrix.fichier }} --version)" = "$FILOU_VERSION"
+          mkdir maison && cp livraison/${{ matrix.fichier }} maison/ && cd maison
+          ./${{ matrix.fichier }} > journal.txt 2>&1 &
+          jeu=http://127.0.0.1:3717
+          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused $jeu/api/version | grep -F "\"$FILOU_VERSION\""
+          script=$(curl -fsS $jeu/ | grep -o '/assets/[^"]*\.js' | head -1)
+          curl -fsS "$jeu$script" | grep -cF "$FILOU_VERSION"
+          curl -fsS $jeu/api/recits/prairie > /dev/null
+          sleep 5
+          cat journal.txt
+          # Aucune erreur, même en cherchant une mise à jour ; la toute première version n'a rien à trouver.
+          ! grep -E "ERROR|WARN" journal.txt | grep -vF "status: 404"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.fichier }}
+          path: livraison
+          retention-days: 3
+
+  publier:
+    if: github.event_name == 'push'
+    needs: compiler
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: livraison
+          merge-multiple: true
+      - name: Écrire la liste que lisent les exécutables installés
+        working-directory: livraison
+        run: |
+          sha256sum filou-* | jq -Rn --arg version "$FILOU_VERSION" \
+            '{$version, sha256: [inputs | split("  ") | {(.[1]): .[0]}] | add}' > filou.json
+          cat filou.json
+      - run: gh release create "v$FILOU_VERSION" livraison/* --target "$GITHUB_SHA" --title "Filou $FILOU_VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

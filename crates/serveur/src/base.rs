@@ -134,6 +134,17 @@ impl Base {
         Self::preparer(Connection::open(chemin)?)
     }
 
+    /// Une copie complète et cohérente, arrivée jusqu'au disque.
+    pub fn copier(&self, chemin: &Path) -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let provisoire = chemin.with_extension("tmp");
+        // SQLite refuse d'écrire sur un fichier qui existe ; s'il reste là, il le dira.
+        let _ = std::fs::remove_file(&provisoire);
+        self.0.execute("VACUUM INTO ?1", [provisoire.to_string_lossy()])?;
+        std::fs::File::options().write(true).open(&provisoire)?.sync_all()?;
+        std::fs::rename(provisoire, chemin)?;
+        Ok(())
+    }
+
     #[cfg(test)]
     pub fn en_memoire() -> Result<Self> {
         Self::preparer(Connection::open_in_memory()?)

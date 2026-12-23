@@ -3,16 +3,20 @@
 //!   FILOU_ADRESSE   adresse d'écoute (défaut 127.0.0.1:3717 ; 0.0.0.0:3717
 //!                   pour jouer depuis une tablette du réseau de la maison)
 //!   FILOU_DONNEES   dossier des sauvegardes (défaut ./donnees)
+//!   FILOU_MAJ       « non » pour ne jamais se mettre à jour, ou l'adresse d'une
+//!                   copie des publications GitHub (pour les essais)
 
 mod api;
 mod aventure;
 mod base;
+mod maj;
 
+use std::error::Error;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use axum::Router;
-use axum::extract::Request;
+use axum::extract::{Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
@@ -38,10 +42,20 @@ const CSP: &str = "default-src 'self'; img-src 'self' blob: data:; media-src 'se
 fn application(jeu: Arc<Jeu>) -> Router {
     let compressible = DefaultPredicate::new().and(NotForContentType::const_new("audio/"));
     Router::new()
-        .nest("/api", api::routes(jeu))
+        .nest("/api", api::routes(jeu.clone()))
         .fallback(fichier)
+        .layer(middleware::from_fn_with_state(jeu, noter_visite))
         .layer(middleware::from_fn(entetes))
         .layer(CompressionLayer::new().compress_when(compressible))
+}
+
+/// Toute demande dit que quelqu'un est là, sauf celle de la version : une page
+/// oubliée sur l'écran titre la répète toute seule.
+async fn noter_visite(State(jeu): State<Arc<Jeu>>, requete: Request, suite: Next) -> Response {
+    if requete.uri().path() != "/api/version" {
+        jeu.veille.noter_visite();
+    }
+    suite.run(requete).await
 }
 
 async fn entetes(requete: Request, suite: Next) -> Response {
@@ -81,9 +95,20 @@ fn charger_contenu() -> Result<&'static Contenu, String> {
     Ok(Box::leak(Box::new(contenu)))
 }
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn Error>> {
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("{}", maj::version());
+        return Ok(());
+    }
     tracing_subscriber::fmt().with_target(false).init();
+    if maj::est_lanceur() {
+        std::process::exit(maj::lancer()?);
+    }
+    servir()
+}
+
+#[tokio::main]
+async fn servir() -> Result<(), Box<dyn Error>> {
     let adresse = std::env::var("FILOU_ADRESSE").unwrap_or_else(|_| "127.0.0.1:3717".into());
     let donnees = PathBuf::from(std::env::var("FILOU_DONNEES").unwrap_or_else(|_| "donnees".into()));
     let dossier_sons = donnees.join("sons");
@@ -95,10 +120,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         compositeur: Compositeur::new(contenu),
         base: Mutex::new(Base::ouvrir(&donnees.join("filou.db"))?),
         dossier_sons,
+        veille: Default::default(),
     });
 
-    let ecoute = tokio::net::TcpListener::bind(&adresse).await?;
-    tracing::info!("Filou est prêt : http://{}", ecoute.local_addr()?);
+    let ecoute = match tokio::net::TcpListener::bind(&adresse).await {
+        Ok(ecoute) => ecoute,
+        Err(e) => {
+            tracing::error!("impossible d'écouter sur {adresse} : {e}. Filou est peut-être déjà lancé.");
+            std::process::exit(maj::CODE_ADRESSE);
+        }
+    };
+    tracing::info!("Filou {} est prêt : http://{}", maj::version(), ecoute.local_addr()?);
+    maj::accompagner(&jeu, donnees.join("copies"));
     axum::serve(ecoute, application(jeu)).with_graceful_shutdown(arret()).await?;
     Ok(())
 }
@@ -127,6 +160,7 @@ mod tests {
             compositeur: Compositeur::new(contenu),
             base: Mutex::new(Base::en_memoire().unwrap()),
             dossier_sons,
+            veille: Default::default(),
         }))
     }
 
@@ -194,6 +228,37 @@ mod tests {
         assert_eq!(epreuves, [1, 3]);
         // Retrouvé deux jours après : deux niveaux, là où deux réponses d'affilée n'en valent qu'un.
         assert_eq!(progres["cgp"][0]["niveau"], 2);
+    }
+
+    /// La page demande la version de temps en temps : cela ne veut pas dire qu'un enfant joue.
+    #[tokio::test]
+    async fn demander_la_version_n_est_pas_jouer() {
+        let dossier = std::env::temp_dir().join(format!("filou-test-{}-version", std::process::id()));
+        std::fs::create_dir_all(&dossier).unwrap();
+        let contenu = charger_contenu().unwrap();
+        let base = Mutex::new(Base::ouvrir(&dossier.join("filou.db")).unwrap());
+        let jeu = Arc::new(Jeu {
+            contenu,
+            compositeur: Compositeur::new(contenu),
+            base,
+            dossier_sons: dossier.clone(),
+            veille: Default::default(),
+        });
+        let app = application(jeu.clone());
+        let (_, version) = appeler(&app, "GET", "/api/version", None).await;
+        assert_eq!(version, json!({"version": maj::version(), "prete": null}));
+        assert!(jeu.veille.calme());
+        // Ouvrir la page suffit : elle ne doit pas recevoir la moitié d'une autre version.
+        appeler(&app, "GET", "/", None).await;
+        assert!(!jeu.veille.calme());
+        appeler(&app, "POST", "/api/enfants", zoe()).await;
+
+        // Les progrès mis à l'abri avant une installation se relisent, même la deuxième fois.
+        let copie = dossier.join("copie.db");
+        for _ in 0..2 {
+            jeu.base().copier(&copie).unwrap();
+        }
+        assert_eq!(Base::ouvrir(&copie).unwrap().enfants().unwrap()[0].prenom, "Zoé");
     }
 
     #[tokio::test]

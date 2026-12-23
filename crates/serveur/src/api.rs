@@ -20,18 +20,20 @@ use serde::{Deserialize, Serialize};
 
 use crate::aventure::{self, LivreVu, RegionVue};
 use crate::base::{Base, Confusion, Enfant, Journee, MesureFluence, Rate, Resultat as ResultatEpreuve};
+use crate::maj::{self, Veille};
 
 pub struct Jeu {
     pub contenu: &'static Contenu,
     pub compositeur: Compositeur<'static>,
     pub base: Mutex<Base>,
     pub dossier_sons: PathBuf,
+    pub veille: Veille,
 }
 
 impl Jeu {
     /// Une panique pendant une écriture laisse SQLite cohérent (transactions) :
     /// un verrou empoisonné reste utilisable.
-    fn base(&self) -> MutexGuard<'_, Base> {
+    pub fn base(&self) -> MutexGuard<'_, Base> {
         self.base.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
@@ -94,8 +96,20 @@ pub fn routes(jeu: Arc<Jeu>) -> Router {
         .route("/fluences", get(fluences))
         .route("/sons", get(sons))
         .route("/sons/{id}", get(ecouter_son).put(enregistrer_son).delete(effacer_son))
+        .route("/version", get(version))
         .fallback(|| async { Erreur::Introuvable })
         .with_state(jeu)
+}
+
+#[derive(Serialize)]
+struct Version {
+    version: &'static str,
+    /// Celle qui s'installera quand personne ne jouera.
+    prete: Option<String>,
+}
+
+async fn version(State(jeu): Partage) -> Json<Version> {
+    Json(Version { version: maj::version(), prete: jeu.veille.prete().map(str::to_owned) })
 }
 
 fn maintenant() -> i64 {

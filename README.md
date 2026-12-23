@@ -9,22 +9,41 @@ Quand l'enfant lit, la couleur revient.
 
 ![Les cinq régions, une par période de l'année scolaire](docs/regions.jpg)
 
-## Lancer
+## Installer
 
-Il faut Rust (stable), Node 24 et pnpm.
+Un seul fichier contient tout le jeu. Le mettre dans un dossier à lui, le
+lancer, puis ouvrir <http://localhost:3717>.
 
-```sh
-cd client && pnpm install && pnpm build && cd ..
-cargo run --release -p filou-serveur
-```
-
-Puis ouvrir <http://localhost:3717>. L'exécutable
-`target/release/filou-serveur` contient tout le jeu : il peut être copié seul.
+- Windows : [filou-windows-x86_64.exe](https://github.com/Wifsimster/filou/releases/latest/download/filou-windows-x86_64.exe).
+  Il n'est pas signé : au premier lancement, Windows demande de confirmer
+  (« Informations complémentaires », puis « Exécuter quand même »).
+- Linux : [filou-linux-x86_64](https://github.com/Wifsimster/filou/releases/latest/download/filou-linux-x86_64),
+  à rendre exécutable avec `chmod +x`.
 
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `FILOU_ADRESSE` | adresse d'écoute ; `0.0.0.0:3717` pour jouer depuis une tablette de la maison | `127.0.0.1:3717` |
 | `FILOU_DONNEES` | dossier des sauvegardes et des sons enregistrés | `./donnees` |
+| `FILOU_MAJ` | `non` pour ne jamais se mettre à jour | |
+
+### Les mises à jour
+
+Filou se met à jour tout seul. Il regarde au démarrage, puis toutes les six
+heures, si une version plus récente est publiée ici. Il la télécharge, puis
+l'installe quand personne n'a joué depuis un quart d'heure, ou au lancement
+suivant avant que la page soit ouverte. La coupure dure moins d'une seconde. La
+page ouverte sur la tablette suit à son réveil ou au retour à l'écran titre,
+jamais pendant une lecture.
+
+- Une version qui s'arrête en erreur dans ses dix premières minutes est écartée,
+  et la précédente reprend sa place.
+- Les progrès des enfants sont copiés avant chaque installation ; les trois
+  dernières copies restent dans `donnees/copies`. Pour en reprendre une : arrêter
+  Filou, effacer `filou.db-wal` et `filou.db-shm`, et remplacer `filou.db`.
+- Rien n'est envoyé : le jeu ne fait que lire les publications de ce dépôt.
+- Le dossier de l'exécutable doit être modifiable, donc pas « Program Files ».
+
+La version installée s'affiche dans les réglages de l'espace parent.
 
 ### Sur une tablette
 
@@ -119,6 +138,13 @@ Une autre classe est un autre dossier de contenu. Le moteur suit des
 
 ## Travailler dessus
 
+Il faut Rust (stable), Node 24 et pnpm.
+
+```sh
+cd client && pnpm install && pnpm build && cd ..
+cargo run --release -p filou-serveur          # le jeu entier, sur http://localhost:3717
+```
+
 ```sh
 cargo test --workspace                        # contenu, moteur, serveur
 cargo run -p filou-serveur                    # l'API, pour le client de développement
@@ -152,6 +178,10 @@ proposées ensemble.
 node outils/images.mjs      # images des mots ; un SVG de outils/images remplace OpenMoji
 node outils/icones.mjs      # icônes de l'application
 ```
+
+Chaque changement du jeu fusionné sur `main` publie une version, que les
+exécutables installés prennent d'eux-mêmes (`.github/workflows/livraison.yml`).
+Un exécutable compilé à la main n'a pas de version et ne se met jamais à jour.
 
 ## Sources et crédits
 
