@@ -15,6 +15,7 @@ lui-même : `cargo run -p filou-lecture --example a_dire`.
 """
 
 import argparse
+import re
 import subprocess
 import sys
 import unicodedata
@@ -83,6 +84,17 @@ def accentuer(api: str) -> str:
     return api
 
 
+# Mal lus au milieu d'une phrase (« dosse », « chu », « lait-t-et », « bé-err-err ») :
+# on les écrit comme ils se disent.
+REDITES = [(r"\bdos\b", "dau"), (r"\b([Cc]hut)s?\b", r"\1e"), (r"\blait et\b", "laie et"), (r"\bBrrr\b", "Breu")]
+
+
+def oral(texte: str) -> str:
+    for ecrit, dit in REDITES:
+        texte = re.sub(ecrit, dit, texte)
+    return texte
+
+
 # ───────────────────────── Parler, écouter ─────────────────────────
 
 
@@ -98,13 +110,13 @@ class Bouche:
         self.frequence = self.voix.config.sample_rate
 
     def phonemes(self, texte: str) -> list[str]:
-        return phonemes("".join("".join(p) for p in self.voix.phonemize(texte)))
+        return phonemes("".join("".join(p) for p in self.voix.phonemize(oral(texte))))
 
     def dire(self, texte: str, lenteur: float, vie: float) -> np.ndarray:
         reglage = SynthesisConfig(length_scale=lenteur, noise_scale=vie, noise_w_scale=vie)
         silence = np.zeros(int(self.frequence * 0.22), np.float32)
         morceaux: list[np.ndarray] = []
-        for phrase in self.voix.synthesize(texte, reglage):
+        for phrase in self.voix.synthesize(oral(texte), reglage):
             morceaux += [rogner(phrase.audio_float_array, self.frequence), silence]
         return np.concatenate(morceaux[:-1])
 
@@ -223,6 +235,39 @@ def fabriquer(texte: str, api: str, bouche: Bouche, oreille: Oreille) -> tuple[n
     return mieux
 
 
+ELISIONS = {"c'": "s", "d'": "d", "j'": "ʒ", "l'": "l", "m'": "m", "n'": "n", "qu'": "k", "s'": "s", "t'": "t"}
+
+
+def croiser(lignes: list[list[str]], bouche: Bouche) -> list[str]:
+    """Les phrases où un mot n'est pas dit comme le lexique le découpe.
+
+    L'oreille compare la voix à ce que la synthèse voulait dire : si la synthèse
+    se trompe de mot, elle n'y voit rien. Le contenu, lui, connaît la réponse.
+    """
+
+    def simple(sons: list[str]) -> str:
+        s = "".join(sons).translate(FAMILLES).replace("ø" + NASALE, "e" + NASALE)
+        return s.replace("ø", "").replace("ɲ", "ni").replace("tʃ", "ʃ")
+
+    # Une lettre double s'écrit deux fois au lexique, mais ne s'entend souvent qu'une.
+    lexique = {t.lower(): re.sub(r"(.)\1", r"\1\1?", simple(phonemes(api))) for _, _, api, t in lignes if api}
+    lexique |= ELISIONS | {"six": "si", "dix": "di"}  # « six carottes »
+    fautes = []
+    for texte in (t for _, _, api, t in lignes if not api):
+        mots = re.findall(r"\w+'?", texte.lower())
+        if any(m not in lexique for m in mots):
+            continue
+        dit = simple(bouche.phonemes(texte))
+        for mot in mots:
+            trouve = re.match(f"[ztn]?{lexique[mot]}", dit)  # avec ou sans liaison
+            if not trouve:
+                break
+            dit = dit[trouve.end() :]
+        if dit:
+            fautes.append(f"{texte}  (vers « {mot} », dit {dit})")
+    return fautes
+
+
 CONTINUES = "lʁfʒvʃmnzsɲ"
 BREVES = "ptkbdɡ"
 GLISSEES = "jw"
@@ -290,6 +335,7 @@ def main() -> None:
     p.add_argument("--tout", action="store_true", help="refaire aussi ce qui existe déjà")
     p.add_argument("--seulement", nargs="*", help="textes à refaire")
     p.add_argument("--sons", action="store_true", help="refaire les sons isolés")
+    p.add_argument("--croiser", action="store_true", help="chercher les mots mal prononcés dans les phrases")
     options = p.parse_args()
 
     tout = lister()
@@ -305,6 +351,9 @@ def main() -> None:
         return
 
     lignes = [x for x in tout if x[0] == "texte"]
+    if options.croiser:
+        print("\n".join(croiser(lignes, Bouche())))
+        return
     attendus = {f"{id}.mp3" for _, id, _, _ in lignes}
     for vieux in SORTIE.glob("*.mp3"):
         if vieux.name not in attendus:

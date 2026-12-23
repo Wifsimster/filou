@@ -1,10 +1,9 @@
-/** Les écrans de l'enfant : titre, profils, carte, récit, livre des sons, pause. */
+/** Les écrans de l'enfant : titre, profils, carte, monde, livre des sons, pause. */
 
-import type { Aventure, CgpProgres, Enfant, Recit, RegionVue } from '../api';
-import { afficherPhrase } from '../epreuves/lecture';
+import type { Aventure, CgpProgres, Enfant, RegionVue } from '../api';
 import { HEROS } from '../monde/personnages';
 import type { Audio } from '../son/audio';
-import { animer, attendre, fleche, h, image, rond } from './dom';
+import { animer, fenetre, fleche, h, image, rond } from './dom';
 import { portrait } from './portrait';
 
 const TEINTES_TITRE = ['#f0693f', '#f2a93b', '#5fae5a', '#3f93b8', '#c65b7c'];
@@ -155,13 +154,22 @@ export class Tableau {
   private readonly appel: HTMLButtonElement;
   private action: () => void = () => {};
 
-  constructor(actions: { carte: () => void; livre: () => void; promenade: () => void }, revoir: number) {
+  constructor(
+    actions: { carte: () => void; livre: () => void; bibliotheque: () => void; promenade: () => void },
+    etat: { revoir: boolean; livreNeuf: boolean },
+  ) {
     this.appel = h<HTMLButtonElement>('button.appel', { type: 'button', 'data-touche': 'A', hidden: true, onclick: () => this.action() });
     this.element = h(
       'section.tableau',
       {},
-      h('nav', {}, rond('1F5FA', 'La carte', actions.carte, '', '☰'), rond('1F4D6', 'Le livre des sons', actions.livre, '', 'X')),
-      revoir > 0 ? h('nav.droite', {}, rond('1F43E', 'Promenade avec Filou', actions.promenade, '.promenade', 'Y')) : null,
+      h(
+        'nav',
+        {},
+        rond('1F5FA', 'La carte', actions.carte, '', '☰'),
+        rond('1F4D6', 'Le livre des sons', actions.livre, '', 'X'),
+        rond('1F4DA', 'La bibliothèque', actions.bibliotheque, etat.livreNeuf ? '.neuf' : '', 'B'),
+      ),
+      etat.revoir ? h('nav.droite', {}, rond('1F43E', 'Promenade avec Filou', actions.promenade, '.promenade', 'Y')) : null,
       this.appel,
     );
   }
@@ -190,105 +198,36 @@ export class Tableau {
   }
 }
 
-// ───────────────────────── Le grand récit ─────────────────────────
-
-/** L'enfant raconte l'histoire, une page par phrase, puis répond à une question. */
-export async function recit(
-  r: Recit,
-  audio: Audio,
-  feuille: HTMLElement,
-  retours: { reussite: () => void; hesitation: () => void },
-): Promise<{ juste: boolean; ecoute: boolean }> {
-  let juste = true;
-  let ecoute = false;
-  await audio.dire('recit_lis');
-  for (let lecture = 0; ; lecture++) {
-    // Le livre a pu être refermé pendant la consigne.
-    if (!feuille.isConnected) return new Promise(() => {});
-    for (const [i, p] of r.phrases.entries()) {
-      const { element } = afficherPhrase(p.texte, p.mots, { audio });
-      const suite = h<HTMLButtonElement>('button.tourner', { type: 'button', 'aria-label': 'Page suivante', 'data-touche': 'A', disabled: true }, fleche());
-      const ecouter = h<HTMLButtonElement>(
-        'button.rond.ecouter',
-        {
-          type: 'button',
-          'aria-label': 'Écouter la phrase',
-          'data-touche': 'Y',
-          disabled: true,
-          onclick: () => {
-            ecoute = true;
-            void audio.dire({ voix: p.voix });
-          },
-        },
-        image('1F50A'),
-      );
-      feuille.replaceChildren(
-        h('div.page', {}, h('span.numero', {}, `${i + 1} / ${r.phrases.length}`), element, h('div.bas', {}, ecouter, suite)),
-      );
-      audio.page();
-      animer(feuille, 'tourne');
-      // Le temps de lire d'abord soi-même.
-      const temps = lecture ? 300 : 900 + p.mots.length * 450;
-      setTimeout(() => (suite.disabled = false), temps);
-      setTimeout(() => (ecouter.disabled = false), temps * 2);
-      await new Promise((ok) => suite.addEventListener('click', ok, { once: true }));
-      audio.taire();
-    }
-    const cartes = r.reponses.map((x, i) => h<HTMLButtonElement>('button.carte.vue', { type: 'button', 'aria-label': `Réponse ${i + 1}` }, image(x.valeur)));
-    feuille.replaceChildren(
-      h('div.page.question', {}, rond('1F50A', 'Réécouter la question', () => void audio.dire({ texte: r.question }), '', 'Y'), h('div.cartes', {}, ...cartes)),
-    );
-    void audio.dire('recit_question', { silence: 150 }, { texte: r.question });
-    const i = await new Promise<number>((ok) => cartes.forEach((c, k) => c.addEventListener('click', () => ok(k), { once: true })));
-    if (r.reponses[i]!.juste) {
-      cartes[i]!.classList.add('juste');
-      audio.reussite();
-      retours.reussite();
-      await attendre(1200);
-      return { juste, ecoute };
-    }
-    juste = false;
-    audio.presque();
-    retours.hesitation();
-    animer(cartes[i]!, 'non');
-    await audio.dire({ silence: 300 }, 'recit_erreur');
-  }
-}
-
 // ───────────────────────── Le livre des sons ─────────────────────────
 
 export function livreDesSons(cgp: CgpProgres[], audio: Audio, fermer: () => void): HTMLElement {
   const connus = cgp.filter((c) => c.reussites + c.erreurs > 0 || c.vu);
-  return h(
-    'section.voile',
-    { onclick: (e: Event) => e.target === e.currentTarget && fermer() },
-    h(
-      'div.livre',
-      { role: 'dialog', 'aria-label': 'Le livre des sons' },
-      h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', 'data-touche': 'B', onclick: fermer }, '×'),
-      connus.length
-        ? h(
-            'div.sons',
-            {},
-            ...connus.map((c) => {
-              const b = h(
-                `button.son${c.acquis ? '.acquis' : ''}${c.son ? '' : '.muet'}`,
-                {
-                  type: 'button',
-                  onclick: () => {
-                    animer(b, 'pose');
-                    if (c.son) void audio.dire({ son: c.son }, { silence: 300 }, { texte: c.exemple });
-                    else audio.presque();
-                  },
+  return fenetre(
+    'Le livre des sons',
+    '',
+    fermer,
+    connus.length
+      ? h(
+          'div.sons',
+          {},
+          ...connus.map((c) => {
+            const b = h(
+              `button.son${c.acquis ? '.acquis' : ''}${c.son ? '' : '.muet'}`,
+              {
+                type: 'button',
+                onclick: () => {
+                  animer(b, 'pose');
+                  if (c.son) void audio.dire({ son: c.son }, { silence: 300 }, { texte: c.exemple });
+                  else audio.presque();
                 },
-                h('b', {}, c.graphie),
-                h('small', {}, c.exemple),
-              );
-              return b;
-            }),
-          )
-        : h('p.vide', {}, image('1F43E')),
-    ),
+              },
+              h('b', {}, c.graphie),
+              h('small', {}, c.exemple),
+            );
+            return b;
+          }),
+        )
+      : h('p.vide', {}, image('1F43E')),
   );
 }
 

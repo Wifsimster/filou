@@ -23,10 +23,21 @@ export interface RegionVue {
   quetes: QueteVue[];
 }
 
+/** Un petit livre, tel qu'il se range dans la bibliothèque. */
+export interface LivreVu {
+  etape: string;
+  region: string;
+  titre: string;
+  couverture: string;
+  ouvert: boolean;
+  lu: boolean;
+}
+
 export interface Aventure {
   enfant: Enfant;
   niveau: string;
   regions: RegionVue[];
+  livres: LivreVu[];
   a_revoir: number;
 }
 
@@ -70,16 +81,36 @@ export type Muette = Commun & { genre: 'muette'; cgp: string; mot: Mot };
 export type Sort = Commun & { genre: 'sort'; mot: Mot; reponses: Reponse<string>[] };
 export type Forge = Commun & { genre: 'forge'; mot: Mot; tuiles: Tuile[] };
 export type Image = Commun & { genre: 'image'; mot: Mot; reponses: Reponse<string>[] };
-export type Phrase = Commun & { genre: 'phrase'; texte: string; mots: Mot[]; voix: string; reponses: Reponse<string[]>[] };
-export type Epreuve = Pierre | Chasse | Muette | Sort | Forge | Image | Phrase;
+/** Un texte à lire, et des suites d'images dont une seule convient. */
+export type Scenes = Commun & {
+  genre: 'phrase' | 'devinette';
+  texte: string;
+  mots: Mot[];
+  voix: string;
+  reponses: Reponse<string[]>[];
+};
+export type Train = Commun & { genre: 'train'; texte: string; mots: Mot[]; voix: string; tuiles: Mot[] };
+export type Epreuve = Pierre | Chasse | Muette | Sort | Forge | Image | Scenes | Train;
 
-export interface Recit {
-  intro: string;
-  fin: string;
-  phrases: { texte: string; voix: string; mots: Mot[] }[];
-  question: string;
+export interface Page {
+  texte: string;
+  voix: string;
+  mots: Mot[];
+  images: string[];
+}
+
+export interface Question {
+  texte: string;
   reponses: Reponse<string>[];
 }
+
+export interface Histoire {
+  pages: Page[];
+  questions: Question[];
+}
+
+export type Recit = Histoire & { intro: string; fin: string };
+export type Livre = Histoire & { titre: string; couverture: string };
 
 export interface CgpProgres {
   cgp: string;
@@ -100,6 +131,7 @@ export interface Progres {
   confusions: { attendu: string; lu: string; fois: number }[];
   journees: { jour: string; epreuves: number; justes: number }[];
   fluences: { jour: string; titre: string; mots_par_minute: number; prepare: boolean }[];
+  livres: LivreVu[];
 }
 
 export interface TexteFluence {
@@ -153,6 +185,7 @@ export const api = {
   quete: (id: number, etape: string) => appeler<Epreuve[]>('GET', `/enfants/${id}/quetes/${etape}`),
   promenade: (id: number) => appeler<Epreuve[]>('GET', `/enfants/${id}/promenade`),
   recit: (region: string) => appeler<Recit>('GET', `/recits/${region}`),
+  livre: (etape: string) => appeler<Livre>('GET', `/livres/${etape}`),
   progres: (id: number) => appeler<Progres>('GET', `/enfants/${id}/progres`),
   noterVus: (id: number, cgp: string[]) => appeler<void>('PUT', `/enfants/${id}/vus`, { cgp }),
   fluences: () => appeler<TexteFluence[]>('GET', '/fluences'),

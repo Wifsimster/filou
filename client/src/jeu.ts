@@ -1,11 +1,12 @@
 /** Le fil du jeu : d'un écran à l'autre, de la carte au monde, du monde aux épreuves. */
 
-import { api, ErreurServeur, type Aventure, type Enfant, type Epreuve, type RegionVue } from './api';
+import { api, ErreurServeur, type Aventure, type Enfant, type Epreuve, type Histoire, type Livre, type LivreVu, type RegionVue } from './api';
 import { derouler } from './epreuves/deroule';
 import { Feuille, type Resultat } from './epreuves/feuille';
 import { Envois } from './envois';
 import { attendre, h } from './interface/dom';
 import * as ecrans from './interface/ecrans';
+import * as livres from './interface/livres';
 import { vibrer } from './interface/manette';
 import { espaceParent, portillon } from './interface/parent';
 import type { Lieu, Monde } from './monde/monde';
@@ -26,6 +27,8 @@ export class Jeu {
   /** Un changement d'écran est en cours : les autres touchers attendent. */
   private occupe = false;
   private readonly envois = new Envois();
+  /** Les histoires que le jeu a lues à voix haute : elles ne prouvent plus rien. */
+  private readonly entendues = new Set<string>();
 
   constructor(
     private readonly racine: HTMLElement,
@@ -221,9 +224,10 @@ export class Jeu {
       {
         carte: () => void this.passer(() => this.carte(), explorer),
         livre: () => void this.passer(() => this.livre(), explorer),
+        bibliotheque: () => void this.passer(() => this.bibliotheque(), explorer),
         promenade: () => void this.passer(() => this.promenade(), explorer),
       },
-      this.aventure?.a_revoir ?? 0,
+      { revoir: !!this.aventure?.a_revoir, livreNeuf: !!this.aventure?.livres.some((l) => l.ouvert && !l.lu) },
     );
     this.montrer(this.tableau.element);
     this.monde.reprendre();
@@ -294,8 +298,31 @@ export class Jeu {
     });
     if (!finie) return void (await this.revenir());
     this.envois.quete(this.enfant!.id, etape);
+    const gagne = this.aventure!.livres.find((l) => l.etape === etape && !l.lu);
+    // Le livre arrive pendant la fête. Sans lui, la quête reste une victoire.
+    const livre = gagne && api.livre(etape).catch((e: unknown) => (console.warn(e), null));
     await this.feter(lieu, 'quete_finie');
+    const contenu = await livre;
+    if (gagne && contenu && (await this.offrir(gagne))) await this.lire(gagne, contenu);
     if ((await this.revenir()) && this.monde.prochain()?.genre === 'recit') void this.audio.dire('recit_ouvert');
+  }
+
+  /** Le livre de la quête, en cadeau. `true` si l'enfant veut le lire tout de suite. */
+  private async offrir(livre: LivreVu): Promise<boolean> {
+    void this.audio.dire({ silence: 300 }, 'livre_gagne');
+    const oui = await new Promise<boolean>((r) => this.montrer(livres.cadeau(livre, () => r(true), () => r(false))));
+    this.audio.taire();
+    return oui;
+  }
+
+  /** L'enfant lit un petit livre, puis le range. */
+  private async lire({ etape, lu }: LivreVu, contenu: Livre): Promise<void> {
+    this.monde.commencer(this.monde.lieuDePromenade());
+    if (!(await this.raconter(`livre-${etape}`, !lu, contenu, contenu))) return;
+    this.envois.livre(this.enfant!.id, etape);
+    for (const l of this.aventure!.livres) if (l.etape === etape) l.lu = true;
+    this.audio.victoire();
+    await this.audio.dire({ silence: 900 }, 'livre_fini');
   }
 
   private async recit(): Promise<void> {
@@ -304,40 +331,51 @@ export class Jeu {
     this.monde.commencer({ genre: 'recit' });
     this.montrer();
     const histoire = await api.recit(r.id);
-    const page = h('div.livre-ouvert');
-    let quitter = () => {};
-    let gagne = false;
-    // Refermer le livre pendant le bravo ne reprend pas l'histoire à l'enfant.
-    const abandon = new Promise<null>((ok) => (quitter = () => gagne || ok(null)));
-    this.montrer(h('section.recit', {}, h('button.rond.fermer', { type: 'button', 'aria-label': 'Arrêter', 'data-touche': '☰', onclick: () => quitter() }, '×'), page));
-    const lu = await Promise.race([
-      ecrans.recit(histoire, this.audio, page, {
-        reussite: () => {
-          gagne = true;
-          this.reussir();
-        },
-        hesitation: () => this.monde.encourager(),
-      }),
-      abandon,
-    ]);
-    this.montrer();
-    this.audio.taire();
-    if (!lu) return void (await this.revenir());
-    const { id } = this.enfant!;
-    // Un récit écouté reste un plaisir, mais ne prouve pas que l'enfant l'a lu.
-    if (!lu.ecoute) {
-      const acquis = ['comprehension:recit'];
-      this.envois.reponse(id, lu.juste ? acquis : [], lu.juste ? [] : [{ attendu: acquis[0]!, lu: null }]);
-    }
-    this.envois.recit(id, r.id);
+    if (!(await this.raconter(`recit-${r.id}`, !r.finie, histoire))) return void (await this.revenir());
+    this.envois.recit(this.enfant!.id, r.id);
     await this.feter({ genre: 'recit' }, { texte: histoire.fin });
     if (this.aventure!.regions.every((x) => x.finie)) await this.audio.dire('tout_fini');
     if (!(await this.assez())) await this.carte();
   }
 
+  /**
+   * Ouvre une histoire à l'écran. `false` si l'enfant la referme avant la fin.
+   * Seul le premier essai est noté, même si le livre est refermé puis rouvert :
+   * relire son histoire préférée est un plaisir, plus une preuve.
+   */
+  private async raconter(cle: string, notee: boolean, histoire: Histoire, couverture?: Livre): Promise<boolean> {
+    const { id } = this.enfant!;
+    const unique = `${id}/${cle}`;
+    const feuille = h('div.livre-ouvert');
+    let quitter = () => {};
+    let gagne = false;
+    // Refermer le livre pendant le bravo ne reprend pas l'histoire à l'enfant.
+    const abandon = new Promise<false>((ok) => (quitter = () => gagne || ok(false)));
+    this.montrer(h('section.recit', {}, h('button.rond.fermer', { type: 'button', 'aria-label': 'Arrêter', 'data-touche': '☰', onclick: () => quitter() }, '×'), feuille));
+    const lu = await Promise.race([
+      livres.raconter(histoire, { audio: this.audio, feuille, retours: {
+        reussite: () => {
+          gagne = true;
+          this.reussir();
+        },
+        hesitation: () => this.monde.encourager(),
+        ecoute: () => this.entendues.add(unique),
+        premier: (juste) => {
+          if (!notee || this.entendues.has(unique)) return;
+          const attendu = 'comprehension:recit';
+          this.envois.reponse(id, juste ? [attendu] : [], juste ? [] : [{ attendu, lu: null }], cle);
+        },
+      } }, couverture).then(() => true),
+      abandon,
+    ]);
+    this.montrer();
+    this.audio.taire();
+    return lu;
+  }
+
   /** Avance dans l'aventure sans attendre le serveur : la fête n'attend pas le wifi. */
   private avancer(lieu: Lieu): void {
-    const { regions } = this.aventure!;
+    const { regions, livres: etagere } = this.aventure!;
     const i = regions.findIndex((x) => x.id === this.monde.region.id);
     const region = regions[i]!;
     if (lieu.genre === 'recit') {
@@ -348,7 +386,9 @@ export class Jeu {
         suivante.quetes[0]!.ouverte = true;
       }
     } else {
-      region.quetes[lieu.numero]!.faite = true;
+      const quete = region.quetes[lieu.numero]!;
+      quete.faite = true;
+      for (const l of etagere) if (l.etape === quete.etape) l.ouvert = true;
       const suivante = region.quetes[lieu.numero + 1];
       if (suivante) suivante.ouverte = true;
       region.recit_ouvert ||= region.quetes.every((q) => q.faite);
@@ -394,16 +434,48 @@ export class Jeu {
     void this.audio.dire({ silence: 900 }, 'promenade_finie');
   }
 
+  /** Tous les livres gagnés, à relire quand on veut. */
+  private async bibliotheque(): Promise<void> {
+    this.audio.page();
+    const aventure = this.aventure!;
+    const page = livres.bibliotheque(aventure, {
+      ouvrir: (l) => {
+        this.audio.toucher();
+        const lire = async () => {
+          const contenu = await api.livre(l.etape);
+          // Refermée pendant que le livre arrivait : l'enfant marche déjà.
+          if (!page.isConnected) return;
+          await this.lire(l, contenu);
+          await this.revenir();
+        };
+        void this.passer(lire, () => this.explorer());
+      },
+      ferme: () => void this.audio.dire('livre_ferme'),
+      fermer: () => this.decouvrir(page),
+    });
+    this.couvrir(page);
+    void this.audio.dire(aventure.livres.some((l) => l.ouvert) ? 'bibliotheque' : 'bibliotheque_vide');
+  }
+
   private async livre(): Promise<void> {
     this.audio.page();
     const { cgp } = await api.progres(this.enfant!.id);
-    const livre = ecrans.livreDesSons(cgp, this.audio, () => {
-      this.audio.taire();
-      livre.remove();
-      this.monde.promenade = true;
-    });
-    this.monde.promenade = false;
-    this.racine.append(livre);
+    const livre = ecrans.livreDesSons(cgp, this.audio, () => this.decouvrir(livre));
+    this.couvrir(livre);
     void this.audio.dire('livre_sons');
+  }
+
+  /** Pose une fenêtre sur le monde, qui attend derrière sans plus répondre. */
+  private couvrir(fenetre: HTMLElement): void {
+    this.monde.promenade = false;
+    this.tableau!.element.inert = true;
+    this.racine.append(fenetre);
+  }
+
+  private decouvrir(fenetre: HTMLElement): void {
+    this.audio.taire();
+    fenetre.remove();
+    this.tableau!.element.inert = false;
+    this.monde.promenade = true;
   }
 }

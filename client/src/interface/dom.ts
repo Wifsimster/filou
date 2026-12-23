@@ -41,6 +41,24 @@ export function fleche(): SVGSVGElement {
   return svg;
 }
 
+/** Le second coup d'un double toucher tombe à côté de la fenêtre qui vient de s'ouvrir. */
+const DOUBLE_TOUCHER = 400;
+
+/** Une fenêtre par-dessus le monde, refermée par sa croix ou en touchant à côté. */
+export function fenetre(nom: string, classe: string, fermer: () => void, ...contenu: Enfants): HTMLElement {
+  const ouverte = performance.now();
+  return h(
+    'section.voile',
+    { onclick: (e: Event) => e.target === e.currentTarget && performance.now() - ouverte > DOUBLE_TOUCHER && fermer() },
+    h(
+      `div.livre${classe}`,
+      { role: 'dialog', 'aria-label': nom },
+      h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', 'data-touche': 'B', onclick: fermer }, '×'),
+      ...contenu,
+    ),
+  );
+}
+
 export const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Rejoue une animation CSS, même si elle vient d'avoir lieu. */

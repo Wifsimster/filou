@@ -35,3 +35,11 @@
   caméra recule bien plus loin qu'en promenade.
 - Blender lancé en arrière-plan résout les chemins relatifs depuis la racine du
   disque. Toujours `Path(...).resolve()`.
+- Un texte écrit avec peu de mots retombe sur les mêmes phrases. Comparer toute
+  nouvelle histoire à ce que le jeu dit déjà à voix haute : le chargement s'en
+  charge.
+- « L'enfant connaît ces lettres » se vérifie sur toutes les étapes d'avant, pas
+  sur la dernière seule.
+- Photographier aussi en 1024 × 768 : c'est le format le plus serré, et celui de
+  beaucoup de tablettes.
+- Noter le premier essai au moment où il a lieu. À la fin, l'enfant a pu fermer.

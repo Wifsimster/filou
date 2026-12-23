@@ -2,8 +2,9 @@
 
 import type { Epreuve } from '../api';
 import { h, image } from '../interface/dom';
+import { forge, train } from './ecriture';
 import type { Feuille, Resultat } from './feuille';
-import { forge, lireImage, phrase, sort } from './lecture';
+import { lireImage, scenes, sort } from './lecture';
 import { chasse, muette, pierre } from './lettres';
 
 export function jouer(e: Epreuve, f: Feuille): Promise<Resultat> {
@@ -21,14 +22,27 @@ export function jouer(e: Epreuve, f: Feuille): Promise<Resultat> {
     case 'image':
       return lireImage(e, f);
     case 'phrase':
-      return phrase(e, f);
+    case 'devinette':
+      return scenes(e, f);
+    case 'train':
+      return train(e, f);
   }
 }
 
 function dessins(e: Epreuve): string[] {
-  if (e.genre === 'phrase') return e.reponses.flatMap((r) => r.valeur);
-  if (e.genre === 'image') return e.reponses.map((r) => r.valeur);
-  return e.genre !== 'chasse' && e.mot.image ? [e.mot.image] : [];
+  switch (e.genre) {
+    case 'phrase':
+    case 'devinette':
+      return e.reponses.flatMap((r) => r.valeur);
+    case 'image':
+      return e.reponses.map((r) => r.valeur);
+    case 'train':
+      return ['1F682'];
+    case 'chasse':
+      return [];
+    default:
+      return e.mot.image ? [e.mot.image] : [];
+  }
 }
 
 /**
@@ -45,8 +59,10 @@ export async function derouler(
   let parti = false;
   void abandon.then(() => (parti = true));
   // Tous les dessins d'avance : une coupure en pleine quête n'en laisse aucun vide.
+  // Les phrases à écrire aussi : sans elles, l'enfant ne saurait pas quoi écrire.
   const reserve = [...new Set(epreuves.flatMap(dessins))].map((d) => image(d));
   f.element.append(h('div', { hidden: true }, ...reserve));
+  f.audio.prevoir(...epreuves.flatMap((e) => (e.genre === 'train' ? [{ texte: e.texte }] : [])));
   for (const [i, e] of epreuves.entries()) {
     f.avancement(i, epreuves.length);
     // Partir pendant le bravo n'efface pas la réussite : on le laisse finir.

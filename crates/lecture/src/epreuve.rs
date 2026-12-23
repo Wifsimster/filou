@@ -1,12 +1,12 @@
 //! Le choix des épreuves d'une quête.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde::Serialize;
 
-use crate::contenu::{Contenu, Nature, Phrase, code_image};
+use crate::contenu::{Contenu, Nature, Phrase, Question};
 use crate::hasard::{Hasard, empreinte};
-use crate::invente::{Formule, formules};
+use crate::invente::{Formule, formules, prononciation};
 use crate::maitrise::{Carnet, competence_cgp};
 use crate::mot::Mot;
 
@@ -62,8 +62,26 @@ pub enum Epreuve {
     /// Lire un mot, choisir son image.
     Image { mot: MotVu, reponses: Vec<Reponse<String>> },
     /// Lire une phrase, choisir la scène.
-    Phrase { texte: String, mots: Vec<MotVu>, voix: String, reponses: Vec<Reponse<Vec<String>>> },
+    Phrase(Scenes),
+    /// Lire des indices, trouver de qui ou de quoi ils parlent.
+    Devinette(Scenes),
+    /// Entendre une phrase, remettre ses mots dans l'ordre.
+    Train { texte: String, mots: Vec<MotVu>, voix: String, tuiles: Vec<MotVu> },
 }
+
+/// Un texte à lire, et des suites d'images dont une seule convient.
+#[derive(Debug, Clone, Serialize)]
+pub struct Scenes {
+    pub texte: String,
+    pub mots: Vec<MotVu>,
+    pub voix: String,
+    pub reponses: Vec<Reponse<Vec<String>>>,
+}
+
+/// Les compétences qui ne sont pas des correspondances.
+pub const COMPREHENSION_PHRASE: &str = "comprehension:phrase";
+pub const COMPREHENSION_RECIT: &str = "comprehension:recit";
+pub const ECRITURE_PHRASE: &str = "ecriture:phrase";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Tuile {
@@ -90,7 +108,8 @@ impl Epreuve {
                 vues.dedup();
                 vues
             }
-            Self::Phrase { .. } => vec!["comprehension:phrase".to_owned()],
+            Self::Phrase(_) | Self::Devinette(_) => vec![COMPREHENSION_PHRASE.to_owned()],
+            Self::Train { .. } => vec![ECRITURE_PHRASE.to_owned()],
         }
     }
 }
@@ -98,12 +117,17 @@ impl Epreuve {
 pub struct Compositeur<'a> {
     contenu: &'a Contenu,
     formules: Vec<Vec<Formule>>,
+    /// Ce qu'on entend quand le mot est dit, sans les nuances que beaucoup de
+    /// familles ne font pas (« et » et « est », « les » et « lait »).
+    a_l_oreille: HashMap<&'a str, String>,
 }
 
 impl<'a> Compositeur<'a> {
     pub fn new(contenu: &'a Contenu) -> Self {
         let formules = (0..contenu.etapes.len()).map(|e| formules(contenu, e)).collect();
-        Self { contenu, formules }
+        let entendu = |m| prononciation(contenu, m).replace('ɛ', "e").replace('ɔ', "o").replace('œ', "ø");
+        let a_l_oreille = contenu.lexique.iter().map(|m| (m.texte.as_str(), entendu(m))).collect();
+        Self { contenu, formules, a_l_oreille }
     }
 
     pub fn formules(&self) -> impl Iterator<Item = &Formule> {
@@ -142,7 +166,8 @@ impl<'a> Compositeur<'a> {
                 _ => None,
             })
             .collect();
-        let phrases = self.phrases_a_lire(etape, 2, hasard);
+        let phrases = au_plus_pres(&self.contenu.phrases, etape, hasard);
+        let devinettes = au_plus_pres(&self.contenu.devinettes, etape, hasard);
         let mut sorts = self.formules_a_lire(etape, hasard).into_iter();
 
         epreuves.extend(sorts.next().map(|f| self.sort(f, hasard)));
@@ -153,15 +178,28 @@ impl<'a> Compositeur<'a> {
         epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
         epreuves.extend(self.revision(etape, carnet, maintenant, &sonores, &mut deja, hasard));
         epreuves.extend(sorts.next().map(|f| self.sort(f, hasard)));
-        if let Some(p) = phrases.first() {
-            epreuves.push(self.phrase(p, hasard));
+        let mut phrases = phrases.into_iter();
+        if let Some(p) = phrases.next() {
+            epreuves.push(Epreuve::Phrase(self.scenes(p, hasard)));
             deja.extend(crate::mot::mots_de(&p.texte).iter().map(|m| m.to_lowercase()));
         }
-        epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard));
+        // Écrire une phrase entière ; au tout début de l'année, un mot de plus.
+        match phrases.find_map(|p| self.train(p, etape, hasard)) {
+            Some(train) => {
+                if let Epreuve::Train { mots, .. } = &train {
+                    deja.extend(mots.iter().map(|m| m.texte.to_lowercase()));
+                }
+                epreuves.push(train);
+            }
+            None => epreuves.extend(self.forge_parmi(&mots, &mut deja, etape, hasard)),
+        }
         if let Some(mot) = images.find(|m| !deja.contains(&m.cle())) {
             epreuves.push(self.image(mot, hasard));
         }
-        epreuves.extend(phrases.get(1).map(|p| self.phrase(p, hasard)));
+        epreuves.extend(match devinettes.first() {
+            Some(d) => Some(Epreuve::Devinette(self.scenes(d, hasard))),
+            None => phrases.next().map(|p| Epreuve::Phrase(self.scenes(p, hasard))),
+        });
         epreuves
     }
 
@@ -181,7 +219,11 @@ impl<'a> Compositeur<'a> {
         let mut deja = HashSet::new();
         let mut epreuves: Vec<Epreuve> =
             dues.iter().take(5).filter_map(|c| self.revoir(c, etape, &mut deja, hasard)).collect();
-        epreuves.extend(self.phrases_a_lire(etape, 2, hasard).iter().map(|p| self.phrase(p, hasard)));
+        let mut phrases = toutes(&self.contenu.phrases, etape, hasard).into_iter();
+        epreuves.extend(phrases.next().map(|p| Epreuve::Phrase(self.scenes(p, hasard))));
+        epreuves.extend(phrases.find_map(|p| self.train(p, etape, hasard)));
+        let devinettes = toutes(&self.contenu.devinettes, etape, hasard);
+        epreuves.extend(devinettes.first().map(|d| Epreuve::Devinette(self.scenes(d, hasard))));
         epreuves
     }
 
@@ -294,7 +336,7 @@ impl<'a> Compositeur<'a> {
         hasard.melanger(&mut autres);
         // Les mots qui se ressemblent d'abord : impossible de répondre en ne
         // regardant que la première lettre.
-        autres.sort_by_key(|m| std::cmp::Reverse(ressemblance(mot, m)));
+        autres.sort_by_cached_key(|m| std::cmp::Reverse(ressemblance(mot, m)));
         let mut vues = HashSet::from([bonne.clone()]);
         autres.retain(|m| vues.insert(m.image.clone().unwrap_or_default()));
         let mut reponses = vec![Reponse { valeur: bonne, juste: true, ecarts: vec![] }];
@@ -311,7 +353,7 @@ impl<'a> Compositeur<'a> {
         Epreuve::Image { mot: self.vue(mot), reponses }
     }
 
-    fn phrase(&self, phrase: &Phrase, hasard: &mut Hasard) -> Epreuve {
+    fn scenes(&self, phrase: &Phrase, hasard: &mut Hasard) -> Scenes {
         let mut reponses: Vec<_> = phrase
             .options
             .iter()
@@ -319,12 +361,41 @@ impl<'a> Compositeur<'a> {
             .map(|(i, images)| Reponse { valeur: images.clone(), juste: i == 0, ecarts: vec![] })
             .collect();
         hasard.melanger(&mut reponses);
-        Epreuve::Phrase {
+        Scenes {
             texte: phrase.texte.clone(),
             mots: self.vues_du_texte(&phrase.texte),
             voix: voix(&phrase.texte),
             reponses,
         }
+    }
+
+    /// Une phrase courte et sans piège d'ordre : aucun mot en double, aucune
+    /// élision, et un intrus qui ne sonne comme aucun des mots entendus.
+    fn train(&self, phrase: &Phrase, etape: usize, hasard: &mut Hasard) -> Option<Epreuve> {
+        let nue = phrase.texte.trim_end_matches(['.', '!', '?', ' ']);
+        if !nue.chars().all(|c| c.is_alphabetic() || c == ' ') {
+            return None;
+        }
+        let mots: Vec<&Mot> = nue.split(' ').map(|m| self.contenu.mot(m)).collect::<Option<_>>()?;
+        let sons: HashSet<&String> = mots.iter().map(|m| &self.a_l_oreille[m.texte.as_str()]).collect();
+        if !(3..=7).contains(&mots.len()) || sons.len() < mots.len() {
+            return None;
+        }
+        let mut intrus: Vec<&Mot> = self
+            .mots_jusqu_a(etape)
+            .filter(|m| !m.texte.contains('\'') && m.graphemes().filter(|g| !g.muet).count() > 1)
+            .filter(|m| !sons.contains(&self.a_l_oreille[m.texte.as_str()]))
+            .collect();
+        hasard.melanger(&mut intrus);
+        intrus.truncate(60);
+        intrus.sort_by_cached_key(|i| std::cmp::Reverse(mots.iter().map(|m| ressemblance(m, i)).max()));
+        intrus.truncate(4);
+
+        let ecrits = self.vues_du_texte(&phrase.texte);
+        let mut tuiles = ecrits.clone();
+        tuiles.extend(hasard.choisir(&intrus).map(|m| self.vue(m)));
+        hasard.melanger(&mut tuiles);
+        Some(Epreuve::Train { texte: phrase.texte.clone(), mots: ecrits, voix: voix(&phrase.texte), tuiles })
     }
 
     fn revision(
@@ -402,15 +473,6 @@ impl<'a> Compositeur<'a> {
         liste
     }
 
-    fn phrases_a_lire(&self, etape: usize, combien: usize, hasard: &mut Hasard) -> Vec<&'a Phrase> {
-        let contenu = self.contenu;
-        let mut phrases: Vec<&'a Phrase> = contenu.phrases.iter().filter(|p| p.etape <= etape).collect();
-        hasard.melanger(&mut phrases);
-        phrases.sort_by_key(|p| std::cmp::Reverse(p.etape));
-        phrases.truncate(combien);
-        phrases
-    }
-
     pub fn vue(&self, mot: &Mot) -> MotVu {
         MotVu {
             texte: mot.texte.clone(),
@@ -461,16 +523,17 @@ impl<'a> Compositeur<'a> {
         let c = self.contenu;
         let mut textes: Vec<(String, Option<String>)> = Vec::new();
         textes.extend(c.lexique.iter().filter(|m| !m.texte.contains('\'')).map(|m| {
-            (m.texte.clone(), Some(crate::invente::prononciation(c, m)))
+            (m.texte.clone(), Some(prononciation(c, m)))
         }));
-        textes.extend(c.phrases.iter().map(|p| (p.texte.clone(), None)));
-        for r in &c.recits {
-            textes.extend([&r.intro, &r.fin, &r.question].map(|t| (t.clone(), None)));
-            textes.extend(r.phrases.iter().map(|t| (t.clone(), None)));
+        textes.extend(c.phrases.iter().chain(&c.devinettes).map(|p| (p.texte.clone(), None)));
+        textes.extend(c.recits.iter().flat_map(|r| [&r.intro, &r.fin]).map(|t| (t.clone(), None)));
+        for h in c.histoires() {
+            textes.extend(h.pages.iter().map(|p| (p.texte.clone(), None)));
+            textes.extend(h.questions.iter().map(|q| (q.texte.clone(), None)));
         }
         for f in self.formules() {
             for mot in std::iter::once(&f.cible).chain(f.leurres.iter().map(|l| &l.mot)) {
-                let api = crate::invente::prononciation(c, mot);
+                let api = prononciation(c, mot);
                 textes.push((mot.texte.clone(), Some(api)));
             }
         }
@@ -478,6 +541,20 @@ impl<'a> Compositeur<'a> {
         textes.retain(|(t, _)| vus.insert(t.clone()));
         textes
     }
+}
+
+/// Les phrases accessibles, dans le désordre.
+fn toutes<'a>(phrases: &'a [Phrase], etape: usize, hasard: &mut Hasard) -> Vec<&'a Phrase> {
+    let mut phrases: Vec<&Phrase> = phrases.iter().filter(|p| p.etape <= etape).collect();
+    hasard.melanger(&mut phrases);
+    phrases
+}
+
+/// Les phrases accessibles, celles de l'étape d'abord.
+fn au_plus_pres<'a>(phrases: &'a [Phrase], etape: usize, hasard: &mut Hasard) -> Vec<&'a Phrase> {
+    let mut phrases = toutes(phrases, etape, hasard);
+    phrases.sort_by_key(|p| std::cmp::Reverse(p.etape));
+    phrases
 }
 
 /// Lettres souvent confondues à l'œil ou à l'oreille.
@@ -532,12 +609,14 @@ fn ressemblance(a: &Mot, b: &Mot) -> usize {
     (2 * communs + 2 * debut + fin + 4).saturating_sub(longueur)
 }
 
-/// Les réponses d'une question de compréhension sur un récit.
-pub fn reponses_du_recit(bonne: &str, mauvaises: &[String], hasard: &mut Hasard) -> Vec<Reponse<String>> {
-    let mut reponses = vec![Reponse { valeur: code_image(bonne), juste: true, ecarts: vec![] }];
-    reponses.extend(
-        mauvaises.iter().map(|m| Reponse { valeur: code_image(m), juste: false, ecarts: vec![] }),
-    );
+/// Les réponses d'une question sur une histoire, dans le désordre.
+pub fn reponses_a(question: &Question, hasard: &mut Hasard) -> Vec<Reponse<String>> {
+    let mut reponses: Vec<_> = question
+        .reponses
+        .iter()
+        .enumerate()
+        .map(|(i, image)| Reponse { valeur: image.clone(), juste: i == 0, ecarts: vec![] })
+        .collect();
     hasard.melanger(&mut reponses);
     reponses
 }

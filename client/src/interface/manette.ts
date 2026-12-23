@@ -20,7 +20,7 @@ const JEU_DU_STICK = 0.22;
 const PREMIERE_REPETITION = 420;
 const REPETITION = 190;
 
-const CHOIX = 'button:enabled:is(.carte, .bulle, .tuile, .profil, .son), .a-toucher .graphe';
+const CHOIX = 'button:enabled:is(.carte, .bulle, .tuile, .profil, .son, .tome), .a-toucher .graphe';
 /** Un bouton qui a sa propre touche ne se choisit pas au stick : A ne ferme rien par accident. */
 const ACTIFS = "button:enabled:not([data-touche]), button:enabled[data-touche='A'], input:enabled, .a-toucher .graphe";
 

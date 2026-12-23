@@ -1,0 +1,105 @@
+# Devinettes : l'enfant lit des indices et trouve de quoi on parle.
+#
+#   étape | devinette | bonne image | mauvaise image | mauvaise image
+#
+# La réponse n'est jamais écrite : reconnaître un mot ne suffit pas, il faut
+# comprendre les indices et les réunir (l'inférence, dit le programme). Une
+# mauvaise image peut convenir à un indice, jamais à tous.
+
+# ── Période 2 ──
+2-3 | Je l'ouvre, je le lis. | 📕 | 🧃 | 🚲
+2-3 | Il vole, il rit, il joue. | 🦜 | 🐶 | 🐸
+2-4 | Le chat le veut. Il a peur, il file ! | 🐀 | 🐺 | 🐴
+2-4 | Il va par la rue. Il roule. | 🚲 | 🐴 | 🐺
+2-5 | Il vole tout l'or ! | 🏴‍☠️ | 👶 | 🐱
+2-5 | Il vole. Il porte le pilote. | ✈️ | 🐔 | 🚲
+2-6 | Le jour, il dort. Plus tard, il vole. | 🦉 | 🐔 | 🐢
+2-6 | Il a deux roues. Il roule vite ! | 🚲 | 🚀 | 🐴
+2-7 | Il a mal. Il dort tout le jour. | 🤒 | 😂 | 🥋
+2-7 | Il vole. Il imite papa ! | 🦜 | 🐔 | 🦙
+2-8 | Animal du zoo, il dort. Zut, il mord ! | 🐊 | 🐔 | 🪰
+2-8 | Je l'ouvre, je note ligne par ligne. | 📒 | 🚪 | 🥘
+2-9 | Il a une bosse sur le dos. | 🐪 | 🐴 | 🐻
+2-9 | Il passe sous la porte. Il a peur du chat. | 🐀 | 🐻 | 🐶
+2-9 | Il veut l'os. Il mord ! | 🐶 | 🐔 | 🐢
+2-9 | Il file sur le mur. La mouche a peur ! | 🦎 | 🐢 | 🐮
+2-10 | Il est sur la table. Il a des roses. | 🏺 | 🥗 | 🍵
+2-10 | Il est dur. Loulou l'adore. | 🦴 | 🌹 | 🍌
+2-10 | Il est sur le nid. Il a des plumes. | 🐦 | 🐻 | 🦎
+
+# ── Période 3 ──
+3-1 | L'école est finie : il est sur le dos. | 🎒 | ⛑️ | 🔑
+3-1 | Il est caché sur l'arbre. Il dort. | 🐨 | 🐊 | 🦀
+3-2 | Qui pique et vole ? | 🦟 | 🦆 | 🦀
+3-2 | Qui a une coque et va sur le lac ? | 🚣 | 🚌 | 🚲
+3-3 | Il est gros. Il est gris. | 🐘 | 🦀 | 🐯
+3-3 | Il glisse sur les vagues. | 🏄 | 🎿 | 🚗
+3-4 | Boum, boum ! Tu tapes, maman danse. | 🥁 | 🎸 | 🎤
+3-4 | Il glisse sur la banquise. | 🐧 | 🐼 | 🐯
+3-5 | Tu l'entends. Il emporte tout ! | 🌬️ | 🥁 | ⛺
+3-5 | Tic, tac ! Le temps passe. | 🕰️ | 📺 | 🪔
+3-6 | On monte. Il vole. Il a un pilote. | ✈️ | 🚛 | 🐉
+3-6 | Il gronde, il mord. Le mouton a peur. | 🦁 | 🐑 | 🐷
+3-6 | On l'a sur les jambes. | 👖 | ⌚ | 🧤
+3-7 | Le matin, il chante : cocorico ! | 🐓 | 🐰 | 🦈
+3-7 | Un petit malin ! Sa maman est la poule. | 🐤 | 🐰 | 🦈
+3-8 | Le soir, on la voit. Le matin, on ne la voit plus. | ⭐ | 🚗 | 🍐
+3-8 | Tu te regardes. Tu te vois ! | 🪞 | 🚪 | 🍐
+3-9 | On l'ouvre sous la pluie. | ☂️ | 📕 | 🚪
+3-9 | Le jour est fini. Je suis noire. | 🌃 | 🌧️ | 🍎
+3-9 | Je pousse sur un arbre, puis on me croque. | 🍎 | 🌾 | 🍄
+
+# ── Période 4 ──
+4-1 | Il est là, dans ton sac. Il a de l'encre. | 🖊️ | 🍫 | 🔑
+4-1 | Je suis un cousin du cheval. | 🫏 | 🐷 | 🐺
+4-2 | Il va sur l'eau. Il a une voile. | ⛵ | 🏰 | 🎩
+4-2 | Il est beau. Le roi y dort. | 🏰 | 🎂 | 🎩
+4-3 | Il galope. Même sa tête a un pyjama ! | 🦓 | 🐐 | 🐺
+4-3 | Il y a des arbres, des loups et des lutins. | 🌲 | 🎉 | 🪟
+4-4 | La poule le couve. | 🥚 | ❤️ | 🐂
+4-4 | Il bat, boum, boum, dans ton corps. | ❤️ | 🥁 | 🥚
+4-5 | Il n'a pas de pattes. Il glisse sur le ventre. | 🐍 | 🐱 | 🐞
+4-5 | Elle est contre le mur. On y monte. | 🪜 | 🗑️ | 🧦
+4-6 | Il porte sa maison sur son dos. | 🐌 | 🐍 | 🐝
+4-6 | Elle fait une toile et aime les mouches. | 🕷️ | 🐋 | 👸
+4-6 | Elle est dans la mer. Elle est très, très grosse. | 🐋 | 🪑 | 🕷️
+4-7 | Il a un casque. Il va arrêter le feu. | 🧑‍🚒 | 👨‍🍳 | 🤴
+4-7 | Il est sur ta figure. Il peut couler. | 👃 | 👄 | 🧢
+4-8 | Il a une trompe et une petite queue. | 🐘 | 🦭 | 🦔
+4-8 | Son dos pique. Il dort tout l'hiver. | 🦔 | 🐬 | 🐘
+4-8 | Il dort le jour et chante la nuit : hou, hou ! | 🦉 | 🐔 | 🦞
+4-9 | Il est jaune et acide. | 🍋 | 🍓 | 🍇
+4-9 | C'est froid et c'est doux. On la lèche. | 🍨 | 🍋 | 🧦
+4-9 | Ils coupent le papier. | ✂️ | 🖊️ | 📏
+4-9 | On y voit des films dans le noir. | 🎬 | 🎪 | 🏊
+4-10 | Elle a un cou de géant. | 🦒 | 🐒 | 🕊️
+4-10 | La souris le mange. Il a des trous. | 🧀 | 🍊 | 🕯️
+4-10 | Il vole sans ailes et il fait de la pluie. | ☁️ | 🕊️ | ✈️
+
+# ── Période 5 ──
+5-1 | C'est le gardien de la maison. Il aime les os. | 🐕 | 🐝 | 🐭
+5-1 | Elle a un balai et un chapeau pointu. | 🧙‍♀️ | 👸 | 💂
+5-1 | L'ours l'aime bien. Il est jaune et il colle. | 🍯 | 🍌 | 🧼
+5-2 | On lui fait signe dans la rue, puis on monte. | 🚕 | 🚂 | ✈️
+5-2 | C'est un sport. On tape avec de gros gants. | 🥊 | 🥋 | 🎿
+5-3 | Il a une locomotive et part de la gare. | 🚂 | 🚕 | ✈️
+5-3 | Elle a un pouce. On la serre pour dire salut. | ✋ | 🦵 | 👂
+5-3 | On y entre tout sale, on en sort tout propre. | 🛁 | 🛏️ | 🚂
+5-4 | La sorcière la remue. Elle fume, on la boit. | 🧪 | 🧹 | 🍨
+5-4 | Attention à l'essence ! Les voitures y boivent. | ⛽ | 🏰 | 🛁
+5-5 | Il monte, il revient, au bout d'un fil. | 🪀 | ✏️ | 🧳
+5-5 | Les habits sont dedans. On part, joyeux ! | 🧳 | 👑 | ✏️
+5-6 | Elle fait du miel et elle pique. | 🐝 | 🐛 | 🐿️
+5-6 | Avant, c'était une chenille. Il vole ! | 🦋 | 🐝 | 🐛
+5-6 | Il a une belle queue. Il cache ses noix. | 🐿️ | 🐸 | 🐝
+5-6 | Il brille. Il est très loin et très chaud. | ☀️ | 🌙 | 🕯️
+5-7 | Elle est verte et bonne. Elle pousse sur un arbre. | 🍏 | 🌽 | 🍓
+5-7 | Elle donne du lait et mange de l'herbe. | 🐮 | 🐔 | 🐸
+5-8 | Il est drôle : il passe dans les murs et fait bouh ! | 👻 | 🤡 | 🦔
+5-8 | C'est de la terre, avec de l'eau tout autour. | 🏝️ | ⛵ | 🏥
+5-8 | On y va quand on est très malade. | 🏥 | 🎪 | 🏰
+5-9 | Les feuilles tombent. Il y a des marrons. | 🍂 | ⛄ | 🏖️
+5-9 | Ce sont le marteau, la scie et leurs amis. | 🛠️ | 🍴 | ✏️
+5-10 | Il a une drôle de peau et il est vert dedans. | 🥝 | 🍋 | 🍓
+5-10 | C'est du pain, du fromage et du pain. | 🥪 | 🥝 | 🥗
+5-10 | Il suit la locomotive. | 🚃 | 🚕 | 🛷

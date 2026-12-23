@@ -12,143 +12,319 @@
 1-4 | Lili a ri. | 👧 😂 | 👧 📖 | 👦 😂
 1-4 | Léo rira. | 👦 😂 | 👦 📖 | 🐶 😂
 1-4 | L'ara a ri. | 🦜 😂 | 🦊 😂 | 🦜 📖
+1-4 | Lulu a ri. | 🐸 😂 | 🐸 📖 | 👧 😂
+1-4 | L'ara a lu. | 🦜 📖 | 🦜 😂 | 👦 📖
+1-4 | Lili lira. | 👧 📖 | 👧 😂 | 👦 📖
 1-5 | Léo a filé. | 👦 💨 | 👦 😂 | 👧 💨
 1-5 | L'ara a filé. | 🦜 💨 | 🐸 💨 | 🦜 📖
+1-5 | Lili a filé. | 👧 💨 | 👧 😂 | 👦 💨
+1-5 | Lulu a filé. | 🐸 💨 | 🐸 📖 | 🦜 💨
 1-6 | Lili a l'or. | 👧 🪙 | 👧 📖 | 👦 🪙
 1-6 | L'ara joli a ri. | 🦜 😂 | 🦜 💨 | 👧 😂
+1-6 | Léo a l'or. | 👦 🪙 | 👦 💨 | 👧 🪙
+1-6 | L'ara a l'or. | 🦜 🪙 | 🦜 📖 | 🐸 🪙
+1-6 | Lulu a l'or. | 🐸 🪙 | 🐸 😂 | 🦜 🪙
 1-7 | Filou a joué. | 🦊 🎮 | 🦊 📖 | 👧 🎮
 1-7 | Loulou a filé. | 🐶 💨 | 🐸 💨 | 🐶 😂
 1-7 | Lulu a roulé. | 🐸 🛞 | 🐸 📖 | 🦊 🛞
+1-7 | Loulou a joué. | 🐶 🎮 | 🐶 💨 | 🦊 🎮
+1-7 | Filou a filé. | 🦊 💨 | 🦊 🎮 | 🐶 💨
+1-7 | Léo a roulé. | 👦 🛞 | 👦 🎮 | 👧 🛞
+1-7 | Filou a lu. | 🦊 📖 | 🦊 😂 | 🐶 📖
 1-8 | Filou a le feu. | 🦊 🔥 | 🦊 🎮 | 👧 🔥
 1-8 | Léo a le joujou. | 👦 🧸 | 👦 🔥 | 👧 🧸
 1-8 | Lili a le jeu. | 👧 🎮 | 👧 🔥 | 👦 🎮
+1-8 | Filou a le jeu. | 🦊 🎮 | 🦊 🔥 | 🐶 🎮
+1-8 | Loulou a le joujou. | 🐶 🧸 | 🐶 🔥 | 🦊 🧸
+1-8 | L'ara a le joujou. | 🦜 🧸 | 🦜 🪙 | 🐸 🧸
+1-8 | Léo a relu. | 👦 📖 | 👦 🎮 | 👧 📖
 
 # ── Période 2 ──
 2-1 | Lili a la fleur. | 👧 🌸 | 👧 🔥 | 👦 🌸
 2-1 | Léo a le fil. | 👦 🧵 | 👦 🌸 | 👧 🧵
 2-1 | Lulu a la fleur. | 🐸 🌸 | 🐸 🧵 | 🐶 🌸
+2-1 | Filou a la fleur. | 🦊 🌸 | 🦊 🧵 | 🐶 🌸
+2-1 | L'ara a le fil. | 🦜 🧵 | 🦜 🌸 | 🐸 🧵
+2-1 | Loulou a le fil. | 🐶 🧵 | 🐶 🔥 | 🦊 🧵
 2-2 | La fée rit. | 🧚 😂 | 🧚 📖 | 👧 😂
 2-2 | Le rat file. | 🐀 💨 | 🐀 📖 | 🐶 💨
 2-2 | Lili lit. | 👧 📖 | 👧 😂 | 👦 📖
 2-2 | Léo a le jus. | 👦 🧃 | 👦 🌸 | 👧 🧃
+2-2 | Le rat rit. | 🐀 😂 | 🐀 💨 | 🦜 😂
+2-2 | La fée file. | 🧚 💨 | 🧚 📖 | 👧 💨
+2-2 | Le rat a le jus. | 🐀 🧃 | 🐀 🌸 | 🧚 🧃
+2-2 | Loulou a le lit. | 🐶 🛏️ | 🐶 🧃 | 🐀 🛏️
+2-2 | Filou joue. | 🦊 🎮 | 🦊 😂 | 🧚 🎮
 2-3 | Lili a le vélo. | 👧 🚲 | 👧 📕 | 👦 🚲
 2-3 | Léo a le foulard. | 👦 🧣 | 👦 🚲 | 👧 🧣
 2-3 | Le rat veut l'olive. | 🐀 🫒 | 🐀 🧣 | 🐸 🫒
+2-3 | La fée a le livre. | 🧚 📕 | 🧚 🚲 | 🐀 📕
+2-3 | L'ara vole. | 🦜 💨 | 🦜 📕 | 🐀 💨
+2-3 | Loulou veut le foulard. | 🐶 🧣 | 🐶 📕 | 🦊 🧣
+2-3 | Le rat ouvre le livre. | 🐀 📕 | 🐀 🫒 | 🦜 📕
 2-4 | Le chat a peur. | 🐱 😨 | 🐱 😂 | 🐺 😨
 2-4 | La poule a le vélo. | 🐔 🚲 | 🐮 🚲 | 🐔 📕
 2-4 | Papa lit le livre. | 👨 📕 | 👨 🧃 | 🐱 📕
 2-4 | Le loup veut la poule. | 🐺 🐔 | 🐱 🐔 | 🐺 🐮
+2-4 | Le cheval a le foulard. | 🐴 🧣 | 🐴 📕 | 🐮 🧣
+2-4 | La vache a peur. | 🐮 😨 | 🐮 😂 | 🐴 😨
+2-4 | Papa a le chou. | 👨 🥬 | 👨 🪆 | 🐺 🥬
+2-4 | La poupée a le vélo. | 🪆 🚲 | 🪆 🧃 | 👨 🚲
+2-4 | Le chat part. | 🐱 💨 | 🐱 🛏️ | 🐺 💨
 2-5 | La tortue file. | 🐢 💨 | 🐢 📖 | 🐔 💨
 2-5 | Bébé a la tulipe. | 👶 🌷 | 👶 🥧 | 🐢 🌷
 2-5 | Le robot ouvre la porte. | 🤖 🚪 | 🤖 🥧 | 👶 🚪
 2-5 | Le chat veut la tarte. | 🐱 🥧 | 🐱 🌷 | 🐢 🥧
+2-5 | Le pirate a la tarte. | 🏴‍☠️ 🥧 | 🏴‍☠️ 🥣 | 👶 🥧
+2-5 | Le robot touche l'arbre. | 🤖 🌳 | 🤖 🚪 | 🐢 🌳
+2-5 | Le pilote a le bol. | 🧑‍✈️ 🥣 | 🧑‍✈️ 🌷 | 🏴‍☠️ 🥣
+2-5 | Bébé veut le robot. | 👶 🤖 | 👶 🐢 | 🧑‍✈️ 🤖
+2-5 | Chut ! Le bébé lit. | 👶 📖 | 👶 😂 | 🐢 📖
 2-6 | Le bébé dort. | 👶 😴 | 👶 🚿 | 🐱 😴
 2-6 | Loulou dort. | 🐶 😴 | 🐶 🚿 | 🐱 😴
+2-6 | Le pirate dort. | 🏴‍☠️ 😴 | 🏴‍☠️ 🚿 | 🤖 😴
+2-6 | Le robot a la radio. | 🤖 📻 | 🤖 🎲 | 👶 📻
+2-6 | Papa a deux dés. | 👨 🎲 🎲 | 👨 📻 📻 | 🐶 🎲 🎲
+2-6 | Le petit chat dort. | 🐱 😴 | 🐱 🎲 | 🐺 😴
 2-7 | Le robot a une idée. | 🤖 💡 | 🤖 😴 | 👶 💡
 2-7 | Le lama a une moto. | 🦙 🏍️ | 🦙 🎹 | 👶 🏍️
 2-10 | Une tomate est sur le nid. | 🍅 🪺 | 🍌 🪺 | 🍅 🌙
 2-7 | Le lama joue du piano. | 🦙 🎹 | 🦙 🏍️ | 🐺 🎹
 2-7 | La poule a une banane. | 🐔 🍌 | 🐔 🍍 | 🪰 🍌
+2-7 | La mouche a peur du lama. | 🪰 😨 🦙 | 🪰 😂 🦙 | 🪰 😨 🐺
+2-7 | Papa a une marmite. | 👨 🥘 | 👨 🎹 | 🐔 🥘
+2-7 | Le robot a une plume. | 🤖 🪶 | 🤖 🍍 | 🪰 🪶
+2-7 | La tortue a une tomate. | 🐢 🍅 | 🐢 🍌 | 🦙 🍅
+2-7 | Le bébé malade dort. | 👶 🤒 😴 | 👶 😂 😴 | 🐱 🤒 😴
 2-8 | Le lézard dort. | 🦎 😴 | 🦎 🍇 | 🦙 😴
 2-8 | Le rat veut la vigne. | 🐀 🍇 | 🐀 🌙 | 🦎 🍇
+2-8 | Le lézard a une moto. | 🦎 🏍️ | 🦎 🪶 | 🦙 🏍️
+2-8 | Le lama du zoo rit. | 🦙 😂 | 🦙 🍇 | 🦎 😂
+2-8 | La mouche a vu le lézard. | 🪰 👀 🦎 | 🪰 👀 🦙 | 🐢 👀 🦎
+2-8 | Zut ! Le lézard a la tarte. | 🦎 🥧 | 🦎 🍇 | 🐀 🥧
 2-9 | La souris a une tasse. | 🐭 🍵 | 🐭 🥗 | 🐻 🍵
 2-9 | L'ours lit. | 🐻 📖 | 🐻 🦴 | 🐭 📖
 2-9 | Loulou veut l'os. | 🐶 🦴 | 🐶 🥗 | 🐻 🦴
 2-9 | L'ours veut la salade. | 🐻 🥗 | 🐻 🚌 | 🐭 🥗
+2-9 | La souris lit sur le lit. | 🐭 📖 🛏️ | 🐭 🎮 🛏️ | 🐻 📖 🛏️
+2-9 | L'ours passe sous la porte. | 🐻 🚪 | 🐻 🌳 | 🐭 🚪
+2-9 | Le lézard a de la soupe. | 🦎 🍲 | 🦎 🥗 | 🐻 🍲
+2-9 | Loulou a la tasse de papa. | 🐶 🍵 | 🐶 🦴 | 👨 🍵
+2-9 | L'ours veut le soda. | 🐻 🥤 | 🐻 🚌 | 🐶 🥤
 2-10 | La souris est sur la fusée. | 🐭 🚀 | 🐭 🏺 | 🐻 🚀
 2-10 | Le chat a une chemise et une rose. | 🐱 👔 🌹 | 🐱 👗 🌹 | 🐱 👔 🎁
 2-10 | La fée a une surprise. | 🧚 🎁 | 🧚 🌹 | 🐻 🎁
 2-10 | L'ours est sur le vélo. | 🐻 🚲 | 🐻 🚀 | 🐱 🚲
+2-10 | Le robot est sous le lit. | 🤖 🛏️ | 🤖 🚪 | 🐭 🛏️
+2-10 | Le vase est sur le piano. | 🏺 🎹 | 🏺 🛏️ | 🌹 🎹
+2-10 | Le lama pose le vase. | 🦙 🏺 | 🦙 🎁 | 🐻 🏺
+2-10 | Bébé veut des bisous. | 👶 😘 | 👶 🎁 | 🤖 😘
 
 # ── Période 3 ──
 3-1 | Le canard a le sac. | 🦆 🎒 | 🦆 🔑 | 🐊 🎒
 3-1 | Le koala a la clé. | 🐨 🔑 | 🐨 🍫 | 🦆 🔑
 3-1 | Le crocodile a une carte. | 🐊 🗺️ | 🐊 🎿 | 🦆 🗺️
 3-1 | Le crabe veut le chocolat. | 🦀 🍫 | 🦀 🏫 | 🐨 🍫
+3-1 | Le koala court. | 🐨 🏃 | 🐨 😴 | 🦀 🏃
+3-1 | Le crabe a le café de papa. | 🦀 ☕ | 🦀 🍫 | 🐊 ☕
+3-1 | Le crocodile est sur les skis. | 🐊 🎿 | 🐊 🚲 | 🦆 🎿
+3-1 | Le chat cache la clé. | 🐱 🔑 | 🐱 🎒 | 🐨 🔑
 3-2 | Le crabe a une barque. | 🦀 🚣 | 🦀 🎭 | 🐱 🚣
 3-2 | Qui a le masque ? Le canard ! | 🦆 🎭 | 🦆 ⛑️ | 🐨 🎭
 3-2 | Le moustique pique la vache. | 🦟 🐮 | 🦟 🐴 | 🦀 🐮
+3-2 | Le canard écoute le disque. | 🦆 💿 | 🦆 🎭 | 🦟 💿
+3-2 | Qui a le casque ? Le crocodile ! | 🐊 ⛑️ | 🐊 🎭 | 🐨 ⛑️
+3-2 | La souris est sur la barque. | 🐭 🚣 | 🐭 🚲 | 🦟 🚣
 3-3 | Le tigre a une guitare. | 🐯 🎸 | 🐯 💍 | 🐨 🎸
 3-3 | Le tigre est sur la vague. | 🐯 🌊 | 🐯 🚉 | 🦆 🌊
 3-3 | La souris a une bague. | 🐭 💍 | 🐭 🎸 | 🐯 💍
+3-3 | Le loup gris joue de la guitare. | 🐺 🎸 | 🐺 🥦 | 🐯 🎸
+3-3 | Le gros tigre dort. | 🐯 😴 | 🐯 🚉 | 🐊 😴
+3-3 | Le koala regarde les légumes. | 🐨 👀 🥦 | 🐨 👀 🍫 | 🐯 👀 🥦
+3-3 | Le crabe est sur la vague. | 🦀 🌊 | 🦀 🚉 | 🐯 🌊
 3-4 | Le panda danse. | 🐼 💃 | 🐼 🎤 | 🐧 💃
 3-4 | Maman chante. | 👩 🎤 | 👩 🥁 | 🐼 🎤
 3-4 | Le manchot a un tambour. | 🐧 🥁 | 🐧 🧤 | 🐼 🥁
 3-4 | Le chat est devant l'écran. | 🐱 📺 | 🐱 🪔 | 🐧 📺
+3-4 | Le panda a un gant. | 🐼 🧤 | 🐼 🪴 | 🐧 🧤
+3-4 | Maman est devant la banque. | 👩 🏦 | 👩 🚲 | 🐼 🏦
+3-4 | Le manchot danse dans la rue. | 🐧 💃 🛣️ | 🐧 😴 🛣️ | 🐼 💃 🛣️
+3-4 | Le tigre a un diamant. | 🐯 💎 | 🐯 🥩 | 🐧 💎
 3-5 | L'enfant est dans la tente. | 🧒 ⛺ | 🧒 🏫 | 🐼 ⛺
 3-5 | Le crocodile a une grande dent. | 🐊 🦷 | 🐊 🦵 | 🐧 🦷
 3-5 | Le vent emporte la tente. | 🌬️ ⛺ | 🌬️ 🧒 | 🦷 ⛺
+3-5 | L'enfant a peur du vent. | 🧒 😨 🌬️ | 🧒 😨 🐺 | 🐱 😨 🌬️
+3-5 | Le panda tremble dans la tente. | 🐼 🥶 ⛺ | 🐼 😴 ⛺ | 🧒 🥶 ⛺
+3-5 | Le manchot a une pendule. | 🐧 🕰️ | 🐧 ⛺ | 🧒 🕰️
+3-5 | L'enfant entend le tambour. | 🧒 👂 🥁 | 🧒 👂 📻 | 🐼 👂 🥁
 3-6 | Le lion a un pantalon. | 🦁 👖 | 🦁 ⌚ | 🐷 👖
 3-6 | Le dragon est sur le pont. | 🐉 🌉 | 🐉 ⛰️ | 🐑 🌉
 3-6 | Le mouton monte dans un avion. | 🐑 ✈️ | 🐑 🚛 | 🦁 ✈️
 3-6 | Le cochon a un savon. | 🐷 🧼 | 🐷 🍬 | 🐑 🧼
+3-6 | Le lion a une montre. | 🦁 ⌚ | 🦁 🍬 | 🐷 ⌚
+3-6 | Le cochon joue du violon. | 🐷 🎻 | 🐷 🥁 | 🐉 🎻
+3-6 | Le dragon a peur du mouton. | 🐉 😨 🐑 | 🐉 😨 🐷 | 🦁 😨 🐑
+3-6 | Le camion passe sur le pont. | 🚛 🌉 | 🚲 🌉 | 🚛 ⛰️
+3-6 | L'ourson a un biberon. | 🐻 🍼 | 🐻 🍬 | 🐑 🍼
 3-7 | Le lapin est dans le jardin. | 🐰 🏡 | 🐰 🎄 | 🐤 🏡
 3-7 | Le poussin est sous le sapin. | 🐤 🎄 | 🐤 🏡 | 🦈 🎄
 3-7 | Le requin a un patin. | 🦈 🛼 | 🦈 🎻 | 🐰 🛼
+3-7 | Le lutin grimpe sur le sapin. | 🧝 🎄 | 🧝 🏡 | 🐤 🎄
+3-7 | Le requin a un violon. | 🦈 🎻 | 🦈 🛼 | 🐰 🎻
+3-7 | Le lapin invite la dinde. | 🐰 🦃 | 🐰 🦈 | 🧝 🦃
+3-7 | Le matin, le poussin est dans le jardin. | 🌅 🐤 🏡 | 🌙 🐤 🏡 | 🌅 🦈 🏡
 3-8 | Le roi voit une poire. | 🤴 🍐 | 🤴 🐟 | 🐰 🍐
 3-8 | Le poisson voit trois étoiles. | 🐟 ⭐ | 🐟 🚗 | 🪿 ⭐
 3-8 | Le roi a une voiture. | 🤴 🚗 | 🤴 🪞 | 🐷 🚗
+3-8 | Le roi a froid. | 🤴 🥶 | 🤴 😂 | 🐰 🥶
+3-8 | La voiture du roi est sur le pont. | 🚗 🌉 | 🚗 🏡 | 🚛 🌉
+3-8 | Le poussin voit une étoile. | 🐤 ⭐ | 🐤 🚗 | 🐟 ⭐
+3-8 | Le lion a trois poires. | 🦁 3️⃣ 🍐 | 🦁 4️⃣ 🍐 | 🪿 3️⃣ 🍐
+3-8 | L'oie se voit dans le miroir. | 🪿 🪞 | 🪿 🚗 | 🤴 🪞
 3-9 | Il pleut ! Le lapin a un parapluie. | 🐰 ☂️ | 🐰 🌾 | 🤴 ☂️
 3-9 | L'oie est loin dans la nuit. | 🪿 🌃 | 🪿 🌾 | 🐟 🌃
 3-9 | Le lion fuit le bruit. | 🦁 📢 | 🦁 🍎 | 🐰 📢
+3-9 | La nuit, le lapin dort dans le foin. | 🌃 🐰 🌾 | 🌅 🐰 🌾 | 🌃 🪿 🌾
+3-9 | Le roi a un fruit. | 🤴 🍎 | 🤴 ☂️ | 🦁 🍎
+3-9 | Le mouton est sous la pluie. | 🐑 🌧️ | 🐑 ☀️ | 🪿 🌧️
+3-9 | L'oie a un gros parapluie. | 🪿 ☂️ | 🪿 🌾 | 🐰 ☂️
 
 # ── Période 4 ──
 4-1 | L'âne a un stylo. | 🫏 🖊️ | 🫏 ☂️ | 🐼 🖊️
 4-1 | Il y a un âne dans l'école. | 🫏 🏫 | 🫏 🌉 | 🦁 🏫
+4-1 | L'âne va à la gare. | 🫏 🚉 | 🫏 🏫 | 🐼 🚉
+4-1 | Le lion a un stylo. | 🦁 🖊️ | 🦁 🎻 | 🫏 🖊️
+4-1 | Le mouton est là, sur le pont. | 🐑 🌉 | 🐑 🏫 | 🫏 🌉
+4-1 | L'âne monte à la montagne. | 🫏 ⛰️ | 🫏 🌉 | 🦁 ⛰️
 4-2 | L'oiseau est sur le bateau. | 🐦 ⛵ | 🐦 🏰 | 🫏 ⛵
 4-2 | La souris a un gâteau. | 🐭 🎂 | 🐭 🎩 | 🐦 🎂
 4-2 | Le roi est dans le château. | 🤴 🏰 | 🤴 ⛵ | 🐭 🏰
 4-2 | L'ours a un manteau et un chapeau. | 🐻 🧥 🎩 | 🐻 🧥 🎂 | 🐻 👖 🎩
+4-2 | L'oiseau a un drapeau. | 🐦 🚩 | 🐦 🔨 | 🤴 🚩
+4-2 | Le mouton saute dans l'eau. | 🐑 🤸 💧 | 🐑 😴 💧 | 🫏 🤸 💧
+4-2 | Le roi a un marteau. | 🤴 🔨 | 🤴 🎂 | 🐭 🔨
+4-2 | Le chapeau est sur le gâteau. | 🎩 🎂 | 🎩 ⛵ | 🧥 🎂
 4-3 | Le zèbre est à la fenêtre. | 🦓 🪟 | 🦓 🎉 | 🐐 🪟
 4-3 | La chèvre veut une crêpe. | 🐐 🥞 | 🐐 🍑 | 🦓 🥞
 4-3 | Le zèbre a peur dans la forêt. | 🦓 😨 🌲 | 🦓 😴 🌲 | 🦓 😨 🏰
+4-3 | La chèvre rêve d'une crêpe. | 🐐 💭 🥞 | 🐐 💭 🍑 | 🦓 💭 🥞
+4-3 | Le zèbre est en colère. | 🦓 😡 | 🦓 😴 | 🐐 😡
+4-3 | Le roi est à la fête. | 🤴 🎉 | 🤴 🌲 | 🦓 🎉
+4-3 | L'oiseau est près de la fenêtre. | 🐦 🪟 | 🐦 🌲 | 🐐 🪟
 4-4 | Le bœuf a un œuf. | 🐂 🥚 | 🐂 ❤️ | 🦓 🥚
 4-4 | Les moutons sautent et les ânes dansent. | 🐑 🤸 🫏 💃 | 🐑 😴 🫏 💃 | 🐑 🤸 🐐 💃
 4-4 | Les chats chantent. | 🐱 🎤 | 🐱 😴 | 🐂 🎤
+4-4 | Ma sœur a un œuf. | 👧 🥚 | 👧 🍓 | 🐂 🥚
+4-4 | Les ânes chantent. | 🫏 🎤 | 🫏 🤸 | 🐂 🎤
+4-4 | Les moutons dansent. | 🐑 💃 | 🐑 🎤 | 🐱 💃
+4-4 | Les chats jouent du tambour. | 🐱 🥁 | 🐱 🎸 | 🐂 🥁
 4-5 | Le serpent a une chaussette. | 🐍 🧦 | 🐍 👢 | 🐌 🧦
 4-5 | L'escargot monte à l'échelle. | 🐌 🪜 | 🐌 🎈 | 🐞 🪜
 4-5 | Elle cherche une carotte. | 👧 🔍 🥕 | 👧 🔍 🍐 | 👦 🔍 🥕
 4-5 | Le lapin a une trompette. | 🐰 🎺 | 🐰 🥕 | 🐍 🎺
+4-5 | Le serpent est dans la botte. | 🐍 👢 | 🐍 🗑️ | 🐌 👢
+4-5 | L'escargot a une casquette. | 🐌 🧢 | 🐌 🧦 | 🐍 🧢
+4-5 | La chèvre a des lunettes. | 🐐 👓 | 🐐 🎺 | 🐞 👓
+4-5 | Le roi arrive avec un ballon. | 🤴 🎈 | 🤴 🥕 | 🐍 🎈
+4-5 | La lettre est dans la poubelle. | ✉️ 🗑️ | ✉️ 👢 | 🥕 🗑️
 4-6 | La reine aime les fraises. | 👸 😍 🍓 | 👸 😍 🍐 | 🤴 😍 🍓
 4-6 | L'araignée est sur la chaise. | 🕷️ 🪑 | 🕷️ 🧹 | 🐋 🪑
 4-6 | La baleine a un balai. | 🐋 🧹 | 🐋 🪑 | 👸 🧹
+4-6 | L'araignée a des chaussettes. | 🕷️ 🧦 | 🕷️ 🥛 | 🐋 🧦
+4-6 | Le chat boit du lait. | 🐱 🥛 | 🐱 🍵 | 🐋 🥛
+4-6 | La baleine est dans la maison ! | 🐋 🏠 | 🐋 ⛵ | 👸 🏠
+4-6 | La reine fait une tarte. | 👸 🥧 | 👸 🧹 | 🕷️ 🥧
 4-7 | Le pompier va sauter. | 🧑‍🚒 🤸 | 🧑‍🚒 😴 | 👸 🤸
 4-7 | Papa a un bouquet et un panier. | 👨 💐 🧺 | 👨 💐 📄 | 👩 💐 🧺
 4-7 | Le criquet est sur le rocher. | 🦗 🪨 | 🦗 🧺 | 🕷️ 🪨
+4-7 | Papa va chercher le balai. | 👨 🔍 🧹 | 👨 🔍 🧺 | 👸 🔍 🧹
+4-7 | Le pompier a mal au nez. | 🧑‍🚒 👃 | 🧑‍🚒 🦷 | 🐺 👃
+4-7 | Le criquet va chanter. | 🦗 🎤 | 🦗 😴 | 🧑‍🚒 🎤
+4-7 | La reine a un bouquet. | 👸 💐 | 👸 🧺 | 🧑‍🚒 💐
 4-8 | L'éléphant a un téléphone. | 🐘 📱 | 🐘 📷 | 🐬 📱
 4-8 | Le dauphin est près du phare. | 🐬 🗼 | 🐬 🚁 | 🦭 🗼
 4-8 | Le hibou est dans l'hélicoptère. | 🦉 🚁 | 🦉 🗼 | 🦔 🚁
 4-8 | Le hérisson a froid en hiver. | 🦔 ⛄ | 🦔 🏖️ | 🐘 ⛄
+4-8 | L'éléphant boit du thé. | 🐘 🫖 | 🐘 🥛 | 🦔 🫖
+4-8 | Le phoque écoute la radio. | 🦭 📻 | 🦭 📱 | 🐬 📻
+4-8 | Le homard a un cahier. | 🦞 📒 | 🦞 📷 | 🦉 📒
+4-8 | La panthère dort dans l'herbe. | 🐆 😴 🌿 | 🐆 😋 🌿 | 🦉 😴 🌿
+4-8 | Le hibou a une photo. | 🦉 📷 | 🦉 🫖 | 🐘 📷
 4-9 | Le cygne est à la piscine. | 🦢 🏊 | 🦢 🎬 | 🐘 🏊
 4-9 | La princesse a une glace. | 👸 🍨 | 👸 🍋 | 🦢 🍨
 4-9 | L'éléphant est au cirque. | 🐘 🎪 | 🐘 🎬 | 🦉 🎪
+4-9 | Le garçon a des ciseaux. | 👦 ✂️ | 👦 🍋 | 👸 ✂️
+4-9 | Le prince est au cinéma. | 🤴 🎬 | 🤴 🎪 | 🦢 🎬
+4-9 | L'éléphant a une cerise. | 🐘 🍒 | 🐘 🍋 | 👦 🍒
+4-9 | Le hérisson est dans la piscine. | 🦔 🏊 | 🦔 🎪 | 🦢 🏊
 4-10 | La girafe mange une orange. | 🦒 😋 🍊 | 🦒 😋 🧀 | 🐒 😋 🍊
 4-10 | Le singe est sur la luge. | 🐒 🛷 | 🐒 ☁️ | 🕊️ 🛷
 4-10 | Le pigeon a une bougie rouge. | 🕊️ 🕯️ | 🕊️ 🧀 | 🦒 🕯️
+4-10 | Le singe mange du fromage. | 🐒 😋 🧀 | 🐒 😋 🍊 | 🦒 😋 🧀
+4-10 | La girafe est dans les nuages. | 🦒 ☁️ | 🦒 🏘️ | 🕊️ ☁️
+4-10 | Le pigeon fait de la luge. | 🕊️ 🛷 | 🕊️ 🕯️ | 🦒 🛷
+4-10 | Le singe plonge dans la piscine. | 🐒 🏊 | 🐒 🛷 | 🦢 🏊
 
 # ── Période 5 ──
 5-1 | Le chien aime le miel. | 🐕 😍 🍯 | 🐕 😍 🧀 | 🐻 😍 🍯
 5-1 | Le magicien est près de la rivière. | 🧙‍♂️ 🏞️ | 🧙‍♂️ 🏰 | 💂 🏞️
 5-1 | Le gardien dit adieu au chien. | 💂 👋 🐕 | 💂 👋 🐱 | 🧙‍♂️ 👋 🐕
+5-1 | La sorcière a un chien. | 🧙‍♀️ 🐕 | 🧙‍♀️ 🐱 | 💂 🐕
+5-1 | Le gardien cherche le magicien. | 💂 🔍 🧙‍♂️ | 💂 🔍 🐕 | 🐱 🔍 🧙‍♂️
+5-1 | L'ours aime bien le miel. | 🐻 😍 🍯 | 🐻 😍 🍨 | 🐕 😍 🍯
+5-1 | Le chien saute dans la rivière. | 🐕 🤸 🏞️ | 🐕 😴 🏞️ | 💂 🤸 🏞️
 5-2 | Le singe est dans le taxi. | 🐒 🚕 | 🐒 🚂 | 🐕 🚕
 5-2 | Le hibou joue du saxophone. | 🦉 🎷 | 🦉 🎻 | 🐒 🎷
+5-2 | Le dauphin joue du saxophone. | 🐬 🎷 | 🐬 🎻 | 🦉 🎷
+5-2 | La sorcière est dans un taxi. | 🧙‍♀️ 🚕 | 🧙‍♀️ ✈️ | 🐕 🚕
+5-2 | Le lion fait de la boxe. | 🦁 🥊 | 🦁 🎷 | 🐒 🥊
 5-3 | Le daim monte dans le train. | 🦌 🚂 | 🦌 🚕 | 🐘 🚂
 5-3 | Le canard a pris un bain. | 🦆 🛁 | 🦆 🍞 | 🦌 🛁
 5-3 | Le vilain a du pain à la main. | 🦹 🍞 | 🦹 🎨 | 🧙‍♂️ 🍞
+5-3 | Le singe mange du pain. | 🐒 🍞 | 🐒 🧀 | 🦆 🍞
+5-3 | Le daim prend un bain. | 🦌 🛁 | 🦌 🎨 | 🦹 🛁
+5-3 | Le chien est dans le train. | 🐕 🚂 | 🐕 🚕 | 🦌 🚂
+5-3 | Le vilain a la peinture du roi. | 🦹 🎨 | 🦹 🍞 | 🧙‍♂️ 🎨
 5-4 | La sorcière a une potion. | 🧙‍♀️ 🧪 | 🧙‍♀️ 🧹 | 🦹 🧪
 5-4 | Attention, le lion arrive ! | ⚠️ 🦁 | ⚠️ 🐰 | ✅ 🦁
+5-4 | Le magicien a une invitation. | 🧙‍♂️ 💌 | 🧙‍♂️ 🧪 | 🦌 💌
+5-4 | Le taxi est à la station. | 🚕 ⛽ | 🚕 🌉 | 🚂 ⛽
+5-4 | Attention, la potion est chaude ! | ⚠️ 🧪 🥵 | ⚠️ 🧪 ❄️ | ⚠️ 🍞 🥵
+5-4 | Le dragon boit la potion. | 🐉 🧪 | 🐉 🥛 | 🧙‍♀️ 🧪
 5-5 | Le panda fait du yoga. | 🐼 🧘 | 🐼 🪀 | 🦌 🧘
 5-5 | Le dragon part en voyage avec un crayon. | 🐉 🧳 ✏️ | 🐉 🧳 🪀 | 🐻 🧳 ✏️
+5-5 | Le roi fait du yoga. | 🤴 🧘 | 🤴 🪀 | 🐼 🧘
+5-5 | Le chien joyeux a un yoyo. | 🐕 🪀 | 🐕 ✏️ | 🐉 🪀
+5-5 | La reine a un gros crayon. | 👸 ✏️ | 👸 🧳 | 🐼 ✏️
+5-5 | Le singe part en voyage. | 🐒 🧳 | 🐒 🧘 | 🐕 🧳
 5-6 | L'abeille est sur la feuille. | 🐝 🍃 | 🐝 🛋️ | 🐛 🍃
 5-6 | L'écureuil dort dans le fauteuil. | 🐿️ 😴 🛋️ | 🐿️ 😋 🛋️ | 🐸 😴 🛋️
 5-6 | Le papillon vole vers le soleil. | 🦋 ☀️ | 🦋 🌙 | 🐝 ☀️
+5-6 | La grenouille est sur le fauteuil. | 🐸 🛋️ | 🐸 🍃 | 🐿️ 🛋️
+5-6 | La chenille mange une feuille. | 🐛 😋 🍃 | 🐛 😴 🍃 | 🐸 😋 🍃
+5-6 | Le papillon a de grandes oreilles. | 🦋 👂 | 🦋 👁️ | 🐿️ 👂
+5-6 | L'écureuil mange des nouilles. | 🐿️ 😋 🍝 | 🐿️ 😋 🌰 | 🐝 😋 🍝
 5-7 | La grenouille mange une pomme. | 🐸 😋 🍏 | 🐸 😋 🍝 | 🐿️ 😋 🍏
 5-7 | L'escargot sonne la cloche. | 🐌 🔔 | 🐌 🔢 | 🐸 🔔
+5-7 | Le singe donne une pomme au roi. | 🐒 🍏 🤴 | 🐒 🍞 🤴 | 🐒 🍏 👸
+5-7 | La sorcière a la grippe. | 🧙‍♀️ 🤧 | 🧙‍♀️ 😂 | 🐸 🤧
+5-7 | Le lapin sonne à la porte. | 🐰 🔔 🚪 | 🐰 🔔 🌳 | 🐌 🔔 🚪
+5-7 | L'abeille est sur la pomme. | 🐝 🍏 | 🐝 🔔 | 🐸 🍏
 5-8 | Le fantôme est à l'hôpital. | 👻 🏥 | 👻 🏝️ | 🤡 🏥
 5-8 | Où est la tortue ? Sur l'île ! | 🐢 🏝️ | 🐢 🏥 | 👻 🏝️
 5-8 | La poule mange du maïs. | 🐔 😋 🌽 | 🐔 😋 🍏 | 🐢 😋 🌽
+5-8 | Le fantôme mange du maïs. | 👻 😋 🌽 | 👻 😋 🍏 | 🐔 😋 🌽
+5-8 | Le singe est seul sur une île. | 🐒 🏝️ | 🐒 🏥 | 👻 🏝️
+5-8 | Où est le chien ? À l'hôpital. | 🐕 🏥 | 🐕 🏝️ | 🤡 🏥
+5-8 | Le pompier a vu un fantôme. | 🧑‍🚒 👀 👻 | 🧑‍🚒 👀 🤡 | 🐢 👀 👻
 5-9 | Le hérisson a des outils. | 🦔 🛠️ | 🦔 🍂 | 👻 🛠️
 5-9 | En automne, l'écureuil cherche des noix. | 🍂 🐿️ 🌰 | ⛄ 🐿️ 🌰 | 🍂 🦉 🌰
+5-9 | Le pompier a ses outils. | 🧑‍🚒 🛠️ | 🧑‍🚒 🍂 | 🦔 🛠️
+5-9 | En automne, le hérisson dort. | 🍂 🦔 😴 | 🍂 🦔 💃 | ☀️ 🦔 😴
+5-9 | Le fantôme cherche ses outils. | 👻 🔍 🛠️ | 👻 🔍 ✏️ | 🧑‍🚒 🔍 🛠️
 5-10 | Le koala mange un kiwi dans le wagon. | 🐨 🥝 🚃 | 🐨 🥪 🚃 | 🐨 🥝 🚕
 5-10 | La femme sent une orchidée. | 👩 🌺 | 👩 🌷 | 👨 🌺
 5-10 | Monsieur Dragon a dix sandwichs ! | 🐉 🔟 🥪 | 🐉 6️⃣ 🥪 | 🦁 🔟 🥪
+5-10 | Le kiwi est dans le sandwich. | 🥝 🥪 | 🥝 🚃 | 🍏 🥪
+5-10 | Monsieur Lapin a six carottes. | 🐰 6️⃣ 🥕 | 🐰 🔟 🥕 | 🐻 6️⃣ 🥕
+5-10 | La femme est dans le wagon. | 👩 🚃 | 👩 🚕 | 🐨 🚃

@@ -53,7 +53,7 @@ des pastilles apparaissent sur les boutons de l'écran.
 | X | livre des sons | colorer les syllabes |
 | Y | promenade avec Filou | réécouter |
 | ☰ | carte | arrêter |
-| B | | refermer un livre, revenir |
+| B | bibliothèque | refermer un livre, revenir |
 
 Le prénom, à la création du profil, se tape au clavier. Certains navigateurs
 gardent le son coupé tant que personne n'a cliqué : le jeu demande alors un
@@ -72,11 +72,25 @@ ou une adresse `https://`.
 | Sort | déchiffrer un mot inventé, donc impossible à deviner |
 | Image | lire un mot et le comprendre |
 | Forge | écrire un mot entendu |
-| Phrase, récit | lire sans aide, puis montrer qu'on a compris |
+| Phrase | lire sans aide, puis montrer qu'on a compris |
+| Devinette | réunir des indices : la réponse n'est jamais écrite |
+| Train des mots | écrire une phrase entendue, dans l'ordre, avec un mot de trop |
+| Livre, récit | lire une histoire entière et répondre à des questions |
+
+### Les petits livres
+
+Chaque quête, à partir de la troisième, offre un petit livre fait avec les
+lettres que l'enfant connaît : 45 en tout. Il se range dans la bibliothèque et
+se relit quand on veut. Cocher les sons vus en classe ouvre aussi les livres
+correspondants.
+
+![Le train des mots, une devinette, une page de livre et la bibliothèque](docs/livres.jpg)
 
 Les règles, vérifiées par les tests quand c'est possible :
 
-- le jeu ne valide jamais une lecture qu'il vient de dire à voix haute ;
+- le jeu ne valide jamais une lecture qu'il vient de dire à voix haute : une
+  page de livre écoutée, ou une phrase déjà entendue en épreuve, ne compte pas ;
+- le dessin d'une page n'apparaît qu'une fois la page lue ;
 - tout texte à lire est entièrement déchiffrable à cette étape ;
 - ni vies, ni chronomètre, ni score négatif ; une erreur éclaire la lettre mal
   lue, la suivante montre la fusion des sons lentement ;
@@ -85,7 +99,7 @@ Les règles, vérifiées par les tests quand c'est possible :
 
 ## L'espace parent
 
-Derrière une petite multiplication : les progrès et les confusions, les sons
+Derrière une petite multiplication : les progrès et les confusions, les livres lus, les sons
 déjà vus en classe (le jeu suit alors l'école), une mesure de fluence, et
 l'enregistrement de votre voix pour les sons isolés, que la synthèse dit moins
 bien qu'une personne.
@@ -94,7 +108,7 @@ bien qu'une personne.
 
 | Dossier | Contenu |
 |---|---|
-| `contenu/cp/` | la progression, le lexique découpé, les phrases, les récits, les images à ne pas confondre |
+| `contenu/cp/` | la progression, le lexique découpé, les phrases, les devinettes, les petits livres, les récits, les images à ne pas confondre |
 | `crates/lecture/` | le moteur : déchiffrabilité, maîtrise, choix des épreuves |
 | `crates/serveur/` | l'API, la base SQLite, le client embarqué |
 | `client/` | le monde en 3D (Three.js), les épreuves, l'interface |
@@ -122,7 +136,13 @@ outils/.venv/Scripts/pip install -r outils/exigences.txt   # bin/pip hors de Win
 outils/.venv/Scripts/python outils/voix.py
 ```
 
-L'outil réécoute chaque fichier et liste ceux à vérifier à l'oreille.
+L'outil réécoute chaque fichier et liste ceux à vérifier à l'oreille. Avec
+`--croiser`, il cherche les mots que la synthèse lit autrement que le lexique ne
+les découpe (« dos » devenait « dosse ») : à lancer avant de fabriquer.
+
+Un livre ou une devinette s'ajoute en quelques lignes de texte, dont le format
+est expliqué en tête de `contenu/cp/livres.txt` et `devinettes.txt`. Le
+chargement refuse un mot pas encore déchiffrable, et dit lequel.
 
 Après un nouveau mot illustré, copier son image. Si elle peut aussi convenir à
 un autre mot, l'ajouter à `contenu/cp/images.txt` : les deux ne seront jamais

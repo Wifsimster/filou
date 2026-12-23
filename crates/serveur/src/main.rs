@@ -208,6 +208,8 @@ mod tests {
             ("POST", "/api/enfants/9/quetes/1-1", None, StatusCode::NOT_FOUND),
             ("GET", "/api/enfants/9/quetes/9-9", None, StatusCode::NOT_FOUND),
             ("GET", "/api/sons/..%2Ffilou.db", None, StatusCode::NOT_FOUND),
+            ("GET", "/api/livres/1-1", None, StatusCode::NOT_FOUND),
+            ("POST", "/api/enfants/9/livres/1-3", None, StatusCode::NOT_FOUND),
             ("GET", "/api/rien", None, StatusCode::NOT_FOUND),
         ];
         for (methode, chemin, corps, attendu) in cas {
@@ -256,8 +258,55 @@ mod tests {
         for region in ["prairie", "foret", "montagne", "rivage", "nuages"] {
             let (statut, recit) = appeler(&app, "GET", &format!("/api/recits/{region}"), None).await;
             assert_eq!(statut, StatusCode::OK);
-            let reponses = recit["reponses"].as_array().unwrap();
-            assert_eq!(reponses.iter().filter(|r| r["juste"] == true).count(), 1, "{region}");
+            assert_une_histoire(&recit);
         }
+    }
+
+    fn assert_une_histoire(histoire: &Value) {
+        let pages = histoire["pages"].as_array().unwrap();
+        assert!(pages.iter().all(|p| !p["images"].as_array().unwrap().is_empty() && p["mots"][0]["texte"].is_string()));
+        for question in histoire["questions"].as_array().unwrap() {
+            let reponses = question["reponses"].as_array().unwrap();
+            assert_eq!(reponses.iter().filter(|r| r["juste"] == true).count(), 1, "{question}");
+        }
+    }
+
+    #[tokio::test]
+    async fn une_quete_finie_offre_son_livre() {
+        let app = jeu_de_test("livres");
+        appeler(&app, "POST", "/api/enfants", zoe()).await;
+        let etagere = async || {
+            let (_, aventure) = appeler(&app, "GET", "/api/enfants/1/aventure", None).await;
+            aventure["livres"][0].clone()
+        };
+        let livre = etagere().await;
+        assert_eq!((&livre["etape"], &livre["ouvert"], &livre["lu"]), (&json!("1-3"), &json!(false), &json!(false)));
+        appeler(&app, "POST", "/api/enfants/1/quetes/1-3", None).await;
+        assert_eq!(etagere().await["ouvert"], true);
+
+        let titre = livre["titre"].clone();
+        let (_, livre) = appeler(&app, "GET", "/api/livres/1-3", None).await;
+        assert_eq!(livre["titre"], titre);
+        assert_une_histoire(&livre);
+        // Relire son livre préféré ne pose pas de problème.
+        for _ in 0..2 {
+            assert_eq!(appeler(&app, "POST", "/api/enfants/1/livres/1-3", None).await.0, StatusCode::NO_CONTENT);
+        }
+        assert_eq!(etagere().await["lu"], true);
+        let (_, progres) = appeler(&app, "GET", "/api/enfants/1/progres", None).await;
+        assert_eq!(progres["livres"].as_array().unwrap().iter().filter(|l| l["lu"] == true).count(), 1);
+    }
+
+    /// Écrire une phrase est suivi comme le reste, pas ignoré en silence.
+    #[tokio::test]
+    async fn les_trains_comptent_dans_le_suivi() {
+        let app = jeu_de_test("trains");
+        appeler(&app, "POST", "/api/enfants", zoe()).await;
+        for (envoi, competence) in [("a", "ecriture:phrase"), ("b", "comprehension:recit"), ("c", "invente:rien")] {
+            let reponse = json!({"envoi": envoi, "retard": 0, "acquis": [competence], "rates": []});
+            appeler(&app, "POST", "/api/enfants/1/reponses", Some(reponse)).await;
+        }
+        let (_, progres) = appeler(&app, "GET", "/api/enfants/1/progres", None).await;
+        assert_eq!(progres["journees"][0]["justes"], 2);
     }
 }
