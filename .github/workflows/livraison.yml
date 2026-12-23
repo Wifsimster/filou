@@ -15,9 +15,15 @@ on:
       - crates/**
       - Cargo.*
       - .github/workflows/livraison.yml
-  # Une PR qui change ce fichier compile tout, sans rien publier.
+  # Une PR qui peut casser l'application Windows, que la CI ordinaire ne compile
+  # pas, fabrique tout sans rien publier.
   pull_request:
     paths:
+      - crates/application/**
+      - crates/serveur/**
+      - Cargo.*
+      - client/package.json
+      - outils/essai-msi.ps1
       - .github/workflows/livraison.yml
 
 concurrency:
@@ -88,6 +94,23 @@ jobs:
           cat journal.txt
           # Aucune erreur, même en cherchant une mise à jour ; la toute première version n'a rien à trouver.
           ! grep -E "ERROR|WARN" journal.txt | grep -vF "status: 404"
+      - name: Mettre le jeu dans sa fenêtre, et la fenêtre dans un installateur
+        if: runner.os == 'Windows'
+        working-directory: crates/application
+        run: |
+          ../../client/node_modules/.bin/tauri build --target ${{ matrix.cible }} --bundles msi \
+            --config "{\"version\":\"$FILOU_VERSION\"}" -- --locked
+          cp ../../target/${{ matrix.cible }}/release/Filou.exe ../../livraison/filou-application-windows-x86_64.exe
+          cp ../../target/${{ matrix.cible }}/release/bundle/msi/Filou_${FILOU_VERSION}_x64_fr-FR.msi ../../livraison/filou.msi
+      - name: Installer, jouer et désinstaller comme le ferait une famille
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-Process filou-windows-x86_64 -ErrorAction Ignore | Stop-Process -Force
+          # Cette machine est administrateur : WebView2 n'y écoute que cette clé, pas la variable de l'essai.
+          $cle = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $cle -Force | New-ItemProperty -Name Filou.exe -Value '--remote-debugging-port=0' | Out-Null
+          ./outils/essai-msi.ps1 livraison/filou.msi $env:FILOU_VERSION
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.fichier }}
@@ -111,7 +134,9 @@ jobs:
           sha256sum filou-* | jq -Rn --arg version "$FILOU_VERSION" \
             '{$version, sha256: [inputs | split("  ") | {(.[1]): .[0]}] | add}' > filou.json
           cat filou.json
-      - run: gh release create "v$FILOU_VERSION" livraison/* --target "$GITHUB_SHA" --title "Filou $FILOU_VERSION" --generate-notes
+      - run: gh release create "v$FILOU_VERSION" livraison/* --target "$GITHUB_SHA" --title "Filou $FILOU_VERSION" --notes "$NOTES" --generate-notes
         env:
+          NOTES: |
+            **Windows : télécharger `filou.msi`, puis l'ouvrir.** Les autres fichiers servent aux mises à jour, à Linux et au serveur sans fenêtre.
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

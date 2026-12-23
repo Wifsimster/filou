@@ -148,3 +148,32 @@ jamais lu à voix haute ; une seule bonne réponse par question.
   de haut : le logo laisse maintenant leur place au bouton et au lien.
 - L'image d'aperçu des liens se dépose à la main dans les réglages du dépôt
   GitHub : `docs/banniere.jpg` est au bon format.
+
+# Application Windows
+
+- [x] A. Le serveur devient une bibliothèque ; l'application Tauri l'ouvre dans sa fenêtre
+- [x] B. `filou.msi` : sans mot de passe ni question, raccourcis, puis le jeu s'ouvre
+- [x] C. Mise à jour : téléchargée pendant la partie, installée à l'ouverture
+      suivante, avec le même retour en arrière
+- [x] D. Livraison : MSI installé, ouvert, fermé et désinstallé avant de publier
+- [x] E. Répétition sur un vrai Windows, de l'installation à la mise à jour
+
+## Bilan
+
+- L'outil de mise à jour de Tauri a été écarté : son MSI s'installe pour tout
+  l'ordinateur, demande un mot de passe à chaque version, et ferme le jeu en pleine
+  partie. Celui de Filou existait déjà, avec le retour en arrière en plus.
+- La nouvelle version s'installe à l'ouverture, pas à la fermeture : l'ancien
+  lanceur est encore là pour la remplacer si elle ne démarre pas.
+- Un enfant clique cinq fois sur l'icône. Chaque clic lançait un lanceur entier, et
+  deux d'entre eux pouvaient installer en même temps : un verrou l'empêche.
+- La relecture a trouvé que la deuxième livraison aurait échoué : le cache de la CI
+  garde l'installateur précédent, et `*.msi` en désignait alors deux.
+- Répéter l'installation des dizaines de fois, jeu ouvert, a montré un échec : le
+  fichier n'était pas encore libéré. D'où trois secondes de pause.
+- Sur ce même PC, elle attendait parfois plusieurs minutes. Trois explications
+  plausibles étaient fausses ; regarder ce que faisait Windows Installer a donné la
+  bonne en une mesure : il passait en revue 1,4 million de fichiers ouverts, dont
+  1,1 par un OneDrive malade. Observer d'abord, comparer des chronos ensuite.
+- Pas vérifié sur un ordinateur sans WebView2 : l'installateur de Microsoft est
+  embarqué, mais ce PC et la machine de la CI l'ont déjà.

@@ -1,6 +1,6 @@
 [package]
 name = "filou-serveur"
-description = "Serveur de Filou : API, sauvegardes, voix et client embarqué"
+description = "Le jeu derrière une adresse : API, sauvegardes, voix et client embarqué"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true

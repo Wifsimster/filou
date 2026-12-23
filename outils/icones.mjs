@@ -1,8 +1,9 @@
 // Fabrique les icônes de l'application à partir de client/public/icone.svg,
 // posée sur le papier du jeu. Les tablettes ne savent pas toutes afficher une
-// icône SVG sur leur écran d'accueil.
+// icône SVG sur leur écran d'accueil. Fabrique aussi l'icône de l'application
+// Windows, sur fond transparent.
 //   node outils/icones.mjs
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,5 +35,29 @@ for (const { nom, taille, part, coins } of icones) {
   await page.screenshot({ path: join(cible, nom), omitBackground: true });
   await page.close();
 }
+
+// Un fichier .ico est une table des matières suivie d'images PNG.
+const images = [];
+for (const taille of [16, 24, 32, 48, 64, 128, 256]) {
+  const page = await navigateur.newPage({ viewport: { width: taille, height: taille } });
+  await page.setContent(`<style>body { margin: 0 } img { display: block; width: 100% }</style><img src="data:image/svg+xml;base64,${filou}">`);
+  await page.locator("img").evaluate((i) => i.decode());
+  images.push({ taille, png: await page.screenshot({ omitBackground: true }) });
+  await page.close();
+}
 await navigateur.close();
-console.log(icones.map((i) => i.nom).join(", "));
+const entete = Buffer.alloc(6 + 16 * images.length);
+entete.writeUInt16LE(1, 2);
+entete.writeUInt16LE(images.length, 4);
+let position = entete.length;
+images.forEach(({ taille, png }, i) => {
+  const ligne = 6 + 16 * i;
+  entete[ligne] = entete[ligne + 1] = taille % 256; // 0 veut dire 256
+  entete.writeUInt16LE(1, ligne + 4);
+  entete.writeUInt16LE(32, ligne + 6);
+  entete.writeUInt32LE(png.length, ligne + 8);
+  entete.writeUInt32LE(position, ligne + 12);
+  position += png.length;
+});
+writeFileSync(join(racine, "crates/application/filou.ico"), Buffer.concat([entete, ...images.map((i) => i.png)]));
+console.log([...icones.map((i) => i.nom), "filou.ico"].join(", "));

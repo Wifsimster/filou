@@ -1,6 +1,7 @@
 # Filou
 
-Jeu 3D de lecture pour le CP : serveur Rust (axum, SQLite), client Three.js.
+Jeu 3D de lecture pour le CP : serveur Rust (axum, SQLite), client Three.js,
+application Windows (Tauri) installée par un MSI.
 Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
 
 ## Règles pédagogiques, à ne jamais casser
@@ -26,6 +27,10 @@ Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
 - Fusionner sur `main`, c'est livrer : les exécutables installés se mettent à jour
   seuls (`crates/serveur/src/maj.rs`). Les tables SQLite ne font que s'ajouter,
   car la version précédente doit pouvoir reprendre la main.
+- L'application Windows est le serveur dans une fenêtre, rien de plus : le jeu
+  doit rester entier dans un simple navigateur, pour la tablette.
+- `filou.msi` s'installe pour une seule personne, jamais dans « Program Files » : le
+  jeu remplace lui-même son exécutable, sans mot de passe d'administrateur.
 - Le logo suit `docs/identite.md` : une couleur par son, donc une seule pour « ou ».
 - Code en MIT, contenu en CC BY-SA 4.0. Une image, un son ou un texte venu
   d'ailleurs doit le permettre, et se cite dans « Sources et crédits ».

@@ -143,7 +143,7 @@ export interface TexteFluence {
 
 export interface Version {
   version: string;
-  /** Celle qui s'installera quand personne ne jouera. */
+  /** Celle qui s'installera entre deux parties. */
   prete: string | null;
 }
 

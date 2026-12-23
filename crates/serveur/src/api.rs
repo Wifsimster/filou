@@ -104,12 +104,12 @@ pub fn routes(jeu: Arc<Jeu>) -> Router {
 #[derive(Serialize)]
 struct Version {
     version: &'static str,
-    /// Celle qui s'installera quand personne ne jouera.
+    /// Celle qui s'installera entre deux parties.
     prete: Option<String>,
 }
 
 async fn version(State(jeu): Partage) -> Json<Version> {
-    Json(Version { version: maj::version(), prete: jeu.veille.prete().map(str::to_owned) })
+    Json(Version { version: maj::version(), prete: jeu.veille.prete() })
 }
 
 fn maintenant() -> i64 {

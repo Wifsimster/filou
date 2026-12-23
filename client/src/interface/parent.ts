@@ -340,7 +340,7 @@ async function studio(c: Contexte): Promise<HTMLElement> {
     try {
       flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
     } catch {
-      statut.textContent = 'Le navigateur n’a pas accès au micro. Autorisez-le dans la barre d’adresse.';
+      statut.textContent = 'Pas d’accès au micro. Autorisez-le dans les réglages du navigateur ou de l’appareil.';
       return;
     }
     const format = ['audio/webm', 'audio/mp4', 'audio/ogg'].find((m) => MediaRecorder.isTypeSupported(m));
@@ -463,7 +463,7 @@ async function reglages(c: Contexte, enfant: Enfant | null): Promise<HTMLElement
   const version = h('p');
   api.version().then(
     (v) => {
-      const suite = v.prete ? ` La version ${v.prete} s’installera quand personne ne jouera.` : '';
+      const suite = v.prete ? ` La version ${v.prete} est prête : elle s’installera entre deux parties, ou à la prochaine ouverture du jeu.` : '';
       version.textContent = `Filou, version ${v.version}.${suite}`;
     },
     () => version.remove(),
