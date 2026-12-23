@@ -141,6 +141,12 @@ export interface TexteFluence {
   mots: number;
 }
 
+export interface Version {
+  version: string;
+  /** Celle qui s'installera quand personne ne jouera. */
+  prete: string | null;
+}
+
 export interface Son {
   id: string;
   conseil: string;
@@ -194,4 +200,5 @@ export const api = {
   sons: () => appeler<Son[]>('GET', '/sons'),
   enregistrerSon: (id: string, audio: Blob) => appeler<void>('PUT', `/sons/${id}`, audio),
   effacerSon: (id: string) => appeler<void>('DELETE', `/sons/${id}`),
+  version: () => appeler<Version>('GET', '/version'),
 };

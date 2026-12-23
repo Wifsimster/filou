@@ -11,6 +11,7 @@ import { Monde } from './monde/monde';
 import { Coloriage } from './rendu/coloriage';
 import { Moteur } from './rendu/moteur';
 import { Audio } from './son/audio';
+import { suivreLaVersion } from './version';
 
 /** Le décor de l'écran titre : une prairie à moitié coloriée. */
 const VITRINE: RegionVue = {
@@ -56,6 +57,7 @@ async function demarrer(): Promise<void> {
   const jeu = new Jeu(racine, moteur, monde, new Audio());
   await jeu.titre();
   new Manette(document.body, monde);
+  suivreLaVersion(racine);
   document.body.dataset.pret = 'oui';
   if (import.meta.env.DEV) Object.assign(window, { moteur, monde, jeu });
 }

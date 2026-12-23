@@ -43,3 +43,7 @@
 - Photographier aussi en 1024 × 768 : c'est le format le plus serré, et celui de
   beaucoup de tablettes.
 - Noter le premier essai au moment où il a lieu. À la fin, l'enfant a pu fermer.
+- `Child::wait` ferme l'entrée du processus avant d'attendre. Pour la garder
+  ouverte, la sortir d'abord avec `stdin.take()`.
+- Une répétition avec de vrais exécutables dit ce qu'un test simulé ne dit pas :
+  fichiers occupés sous Windows, processus orphelins, durée de la coupure.

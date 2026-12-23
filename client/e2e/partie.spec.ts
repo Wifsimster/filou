@@ -250,6 +250,35 @@ test("l'espace parent est protégé, et les sons vus en classe ouvrent la suite"
     .toBeGreaterThan(6);
 });
 
+test('la page suit une nouvelle version du serveur, sans couper une lecture', async ({ page, request }) => {
+  await creer(request, 'Tom');
+  let version = 'dev';
+  await page.route('**/api/version', (r) => r.fulfill({ json: { version, prete: null } }));
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Tom');
+  await robot.marcher();
+  await page.locator('.appel').click();
+  await expect(page.locator('.feuille')).toBeVisible();
+
+  version = '9.9.9';
+  const reveiller = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await reveiller();
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.feuille')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Arrêter' }).click();
+  await robot.retour();
+  const demande = page.waitForEvent('load');
+  await reveiller();
+  await demande;
+  await page.waitForSelector('body[data-pret]', { timeout: 90_000 });
+  // Toujours différente après le rechargement : ne pas tourner en rond.
+  await reveiller();
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole('button', { name: 'Jouer' })).toBeVisible();
+});
+
 test('un dessin corrigé arrive tout de suite, les autres ne se rechargent pas', async ({ request }) => {
   const adresse = '/images/couleur/1F98A.svg';
   const { etag, 'cache-control': cache } = (await request.get(adresse)).headers() as Record<string, string>;

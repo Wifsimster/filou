@@ -101,3 +101,28 @@ les mêmes, et une fois le château atteint il n'y a plus rien à lire.
 Règles tenues : tout est déchiffrable à son étape (le chargement le vérifie) ; le
 dessin d'une page n'apparaît qu'après la lecture ; le titre d'un livre n'est
 jamais lu à voix haute ; une seule bonne réponse par question.
+
+# Mise à jour automatique
+
+- [x] A. Une version publiée à chaque changement du jeu sur `main` : Windows et
+      Linux, avec les empreintes
+- [x] B. Le serveur cherche, vérifie, essaie et attend un quart d'heure de calme
+- [x] C. Le lanceur installe, et revient en arrière si la version tombe dans ses
+      dix premières minutes, même après une coupure de courant
+- [x] D. La page suit au retour à l'écran titre, jamais pendant une lecture
+- [x] E. Version visible dans l'espace parent, `FILOU_MAJ=non` pour refuser
+
+## Bilan
+
+- Répétée sous Windows avec deux exécutables réels et une copie locale des
+  publications : 0.1.1 devient 0.1.2 en 130 ms de coupure ; une 0.1.3 qui tombe
+  est écartée et la 0.1.2 reprend ; un enfant qui joue retarde l'installation.
+- L'exécutable garde son nom et sa place. Le ranger dans un dossier par version
+  aurait été plus simple, mais le pare-feu de Windows autorise un fichier précis :
+  la tablette aurait perdu l'accès à chaque mise à jour.
+- Une relecture indépendante a trouvé ce que la répétition ne montrait pas : la
+  page ouverte pendant le téléchargement recevait la moitié d'une autre version,
+  un antivirus pouvait bloquer le retour en arrière, et l'ancienne version était
+  effacée trop tôt. L'essai est maintenant noté sur le disque.
+- L'empreinte vient du même endroit que le fichier : elle protège d'un
+  téléchargement abîmé, pas d'un compte GitHub volé.
