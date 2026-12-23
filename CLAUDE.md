@@ -10,6 +10,8 @@ Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
 - Tout texte montré à l'enfant est déchiffrable à son étape, ou dit à voix haute.
 - Mauvaises réponses visuellement proches ; ni vies, ni chronomètre, ni score négatif.
 - Seul le premier essai compte. La découverte d'une lettre n'est pas notée.
+- Chaque exercice porte un énoncé écrit pour le parent (`epreuves/enonces.ts`) :
+  une phrase, en petit, qui ne donne jamais la réponse.
 
 ## Code
 
