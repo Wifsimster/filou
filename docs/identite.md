@@ -8,8 +8,8 @@
 crayon, que la couleur remplit son par son.
 
 - **Une couleur par son, pas par lettre.** « Filou » a cinq lettres et quatre
-  sons : f, i, l, ou. « ou » n'a donc qu'une couleur. C'est la première chose que
-  le jeu apprend à voir.
+  sons : f, i, l, ou. « ou » n'a donc qu'une couleur : c'est la première graphie
+  de deux lettres que l'enfant apprend.
 - **La queue de Filou est le pinceau.** Elle pose sous le mot les quatre
   couleurs, dans l'ordre où on les lit.
 - **Filou se cache derrière « ou »** et regarde l'enfant : c'est un filou, et
@@ -30,6 +30,8 @@ Le liseré couleur papier fait partie du logo : il le détache de n'importe quel
 fond, clair, sombre ou coloré.
 
 ## Les couleurs
+
+Les lettres ajoutent à chaque couleur un léger dégradé, plus clair en haut.
 
 | Nom | Valeur | Dans le logo |
 |---|---|---|
@@ -54,8 +56,8 @@ et au décor, pas à écrire des phrases : le miel, surtout, est trop clair.
 
 Pendant le chargement, le mot n'est qu'un trait de crayon. Puis chaque son se
 remplit, le pinceau passe, la queue se déploie et Filou montre son nez. La scène
-dure moins de trois secondes, ne se répète pas, et ne bloque jamais le bouton.
-Ensuite, Filou cligne des yeux, rien de plus.
+dure moins de trois secondes, une fois par arrivée sur l'écran titre, et ne bloque
+jamais le bouton. Ensuite, Filou cligne des yeux, rien de plus.
 
 ## À ne pas faire
 

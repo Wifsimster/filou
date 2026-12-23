@@ -25,9 +25,9 @@ repeint tout entière.
 ![La prairie, la forêt, la montagne, le rivage, le château des nuages, et un chemin à moitié colorié](docs/regions.jpg)
 
 Une région par période de l'année scolaire, de « a » dans la prairie aux
-dernières graphies du château des nuages. En tout : 47 quêtes, 116 graphies,
-45 petits livres et 5 récits. Chaque texte est entièrement déchiffrable au moment
-où l'enfant le rencontre.
+dernières graphies du château des nuages. En tout : 47 quêtes, 116
+correspondances entre lettres et sons, 45 petits livres et 5 récits. Chaque texte
+est entièrement déchiffrable au moment où l'enfant le rencontre.
 
 ## Installer
 

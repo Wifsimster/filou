@@ -140,9 +140,11 @@ jamais lu à voix haute ; une seule bonne réponse par question.
 - Une couleur par lettre était jolie et fausse : « ou » est un seul son. Le logo
   suit maintenant la même règle que le jeu.
 - Filmer la fin d'un récit a montré que la vague de couleur, le plus beau moment
-  du jeu, passait en une demi-seconde. Elle part maintenant doucement et se voit
-  pendant trois secondes.
+  du jeu, passait en une demi-seconde. Elle part maintenant doucement, et on la
+  voit atteindre l'arbre, la mer, puis le phare.
 - Photographier l'espace parent avec une vraie semaine de jeu a montré des dates
   sur une ou deux lignes, donc des barres qui n'étaient plus à la même hauteur.
+- La relecture a trouvé le bouton « Jouer » écrasé en ovale sur un écran de 520 px
+  de haut : le logo laisse maintenant leur place au bouton et au lien.
 - L'image d'aperçu des liens se dépose à la main dans les réglages du dépôt
   GitHub : `docs/banniere.jpg` est au bon format.

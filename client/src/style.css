@@ -256,8 +256,13 @@ img {
   justify-content: space-between;
 }
 
+.titre .grand-bouton {
+  flex: none;
+}
+
 .logo {
-  width: min(88vw, 94vh, 760px);
+  /* 290 px : la place du bouton et du lien en dessous ; 1.72 : la forme du logo. */
+  width: min(88vw, 94vh, 760px, (100dvh - 290px) * 1.72);
   line-height: 0;
 }
 
@@ -1863,6 +1868,10 @@ img {
   ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .logo * {
+    animation-delay: 0s !important;
   }
 }
 
