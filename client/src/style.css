@@ -256,42 +256,106 @@ img {
   justify-content: space-between;
 }
 
+.titre .grand-bouton {
+  flex: none;
+}
+
 .logo {
-  display: flex;
-  margin-top: 2vh;
-  font-size: clamp(110px, 24vmin, 230px);
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  /* 290 px : la place du bouton et du lien en dessous ; 1.72 : la forme du logo. */
+  width: min(88vw, 94vh, 760px, (100dvh - 290px) * 1.72);
+  line-height: 0;
 }
 
-.logo span {
-  position: relative;
-  color: transparent;
-  -webkit-text-stroke: 10px var(--encre);
-  paint-order: stroke fill;
-  transform: rotate(calc((var(--rang) - 2) * 2.4deg)) translateY(calc(var(--rang) * var(--rang) * 1px - 6px));
+.logo svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.logo span::after {
-  content: attr(data-l);
-  position: absolute;
-  inset: 0;
-  color: var(--papier);
-  -webkit-text-stroke: 0;
-  background: linear-gradient(to top, var(--teinte) 50%, var(--papier) 58%) 0 0 / 100% 230%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: colorier 1.6s cubic-bezier(0.3, 0, 0.2, 1) calc(0.7s + var(--rang) * 0.32s) both;
+/* Pendant le chargement, le mot n'est encore qu'un dessin au crayon. */
+.attente :is(.peinture, .crayon, .trait, .queue, .filou-tete, .pattes) {
+  visibility: hidden;
 }
 
-@keyframes colorier {
+/* Puis chaque son se remplit, le pinceau passe, et Filou montre son nez. */
+.titre:not(.attente) .logo {
+  .peinture {
+    animation: remplir 1.1s cubic-bezier(0.3, 0, 0.2, 1) calc(0.3s + var(--rang) * 0.38s) backwards;
+  }
+
+  .crayon {
+    animation: paraitre 0.5s calc(1s + var(--rang) * 0.38s) backwards;
+  }
+
+  .trait {
+    animation: peindre 1.5s cubic-bezier(0.4, 0, 0.3, 1) 0.4s backwards;
+  }
+
+  .queue {
+    transform-origin: 1030px 440px;
+    animation: deployer 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 1.65s backwards;
+  }
+
+  .filou-tete {
+    animation: surgir 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 2.05s backwards;
+  }
+
+  .pattes {
+    animation: paraitre 0.15s 2.1s backwards;
+  }
+
+  .yeux {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cligner 5.2s 3.4s infinite;
+  }
+}
+
+@keyframes remplir {
   from {
-    background-position: 0 0;
+    transform: translateY(1900px);
+  }
+}
+
+@keyframes paraitre {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes peindre {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
   }
   to {
-    background-position: 0 100%;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes deployer {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes surgir {
+  from {
+    transform: translateY(260px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes cligner {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
   }
 }
 
@@ -1805,6 +1869,10 @@ img {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+
+  .logo * {
+    animation-delay: 0s !important;
+  }
 }
 
 /* ───────────── Espace parent ───────────── */
@@ -2027,6 +2095,12 @@ img {
   align-items: center;
   gap: 2px;
   font-size: 15px;
+}
+
+/* « 12 » au-dessus de « déc. » pour toutes : les barres gardent le même sol. */
+.jours small {
+  width: min-content;
+  text-align: center;
 }
 
 .barre {

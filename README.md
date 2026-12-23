@@ -1,13 +1,80 @@
 # Filou
 
-Une aventure 3D dans le navigateur pour apprendre à lire au CP.
+![Filou, le héros et les Chuts devant une pierre de son, entre le dessin au crayon et la couleur](docs/banniere.jpg)
+
+**Une aventure 3D dans le navigateur pour apprendre à lire au CP.**
 
 Les Chuts ont volé les sons, et le monde n'est plus qu'un dessin au crayon.
 Quand l'enfant lit, la couleur revient.
 
-![Le monde avant : un dessin au crayon](docs/dessin.jpg)
+**[Télécharger pour Windows](https://github.com/Wifsimster/filou/releases/latest/download/filou-windows-x86_64.exe)** ·
+[Installer](#installer) · [Les épreuves](#ce-que-lenfant-fait) ·
+[L'espace parent](#lespace-parent) · [Travailler dessus](#travailler-dessus) ·
+[L'identité visuelle](docs/identite.md)
 
-![Les cinq régions, une par période de l'année scolaire](docs/regions.jpg)
+## Lire colorie le monde
+
+<img src="docs/couleur.webp" width="100%" alt="L'enfant répond juste, et la couleur se répand : l'arbre, la mer, puis le phare">
+
+La couleur n'est pas une récompense à côté de la lecture : c'est la lecture qui
+la fait couler. D'une épreuve à l'autre, les Chuts retrouvent leur voix. Une
+quête finie colorie un bout du chemin, et l'histoire lue à la fin d'une région la
+repeint tout entière.
+
+## Cinq régions, une année de CP
+
+![La prairie, la forêt, la montagne, le rivage, le château des nuages, et un chemin à moitié colorié](docs/regions.jpg)
+
+Une région par période de l'année scolaire, de « a » dans la prairie aux
+dernières graphies du château des nuages. En tout : 47 quêtes, 116
+correspondances entre lettres et sons, 45 petits livres et 5 récits. Chaque texte
+est entièrement déchiffrable au moment où l'enfant le rencontre.
+
+## Ce que l'enfant fait
+
+![Six épreuves : tracer, chasser le son, jeter un sort, choisir l'image, forger le mot, lire la phrase](docs/epreuves.jpg)
+
+| Épreuve | Ce qu'elle travaille |
+|---|---|
+| Pierre de son | découvrir une graphie, l'entendre, la tracer |
+| Chasse | reconnaître la graphie d'un son parmi des voisines |
+| Lettre muette | repérer ce qui ne se prononce pas |
+| Sort | déchiffrer un mot inventé, donc impossible à deviner |
+| Image | lire un mot et le comprendre |
+| Forge | écrire un mot entendu |
+| Phrase | lire sans aide, puis montrer qu'on a compris |
+| Devinette | réunir des indices : la réponse n'est jamais écrite |
+| Train des mots | écrire une phrase entendue, dans l'ordre, avec un mot de trop |
+| Livre, récit | lire une histoire entière et répondre à des questions |
+
+### Les petits livres
+
+Chaque quête, à partir de la troisième, offre un petit livre fait avec les
+lettres que l'enfant connaît. Il se range dans la bibliothèque et
+se relit quand on veut. Cocher les sons vus en classe ouvre aussi les livres
+correspondants.
+
+![Le train des mots, une devinette, une page de livre et la bibliothèque](docs/livres.jpg)
+
+Les règles, vérifiées par les tests quand c'est possible :
+
+- le jeu ne valide jamais une lecture qu'il vient de dire à voix haute : une
+  page de livre écoutée, ou une phrase déjà entendue en épreuve, ne compte pas ;
+- le dessin d'une page n'apparaît qu'une fois la page lue ;
+- tout texte à lire est entièrement déchiffrable à cette étape ;
+- ni vies, ni chronomètre, ni score négatif ; une erreur éclaire la lettre mal
+  lue, la suivante montre la fusion des sons lentement ;
+- chaque son revient à intervalles croissants ;
+- une pause est proposée après quinze minutes.
+
+## L'espace parent
+
+![Les progrès : confusions à surveiller, réussite des derniers jours, sons acquis et en cours](docs/parent.jpg)
+
+Derrière une petite multiplication : les progrès et les confusions, les livres
+lus, les sons déjà vus en classe (le jeu suit alors l'école), une mesure de
+fluence, et l'enregistrement de votre voix pour les sons isolés, que la synthèse
+dit moins bien qu'une personne.
 
 ## Installer
 
@@ -78,50 +145,6 @@ Le prénom, à la création du profil, se tape au clavier. Certains navigateurs
 gardent le son coupé tant que personne n'a cliqué : le jeu demande alors un
 clic, une seule fois. Comme WebGPU et le micro, la manette demande `localhost`
 ou une adresse `https://`.
-
-## Ce que l'enfant fait
-
-![Six épreuves : tracer, chasser le son, jeter un sort, choisir l'image, forger le mot, lire la phrase](docs/epreuves.jpg)
-
-| Épreuve | Ce qu'elle travaille |
-|---|---|
-| Pierre de son | découvrir une graphie, l'entendre, la tracer |
-| Chasse | reconnaître la graphie d'un son parmi des voisines |
-| Lettre muette | repérer ce qui ne se prononce pas |
-| Sort | déchiffrer un mot inventé, donc impossible à deviner |
-| Image | lire un mot et le comprendre |
-| Forge | écrire un mot entendu |
-| Phrase | lire sans aide, puis montrer qu'on a compris |
-| Devinette | réunir des indices : la réponse n'est jamais écrite |
-| Train des mots | écrire une phrase entendue, dans l'ordre, avec un mot de trop |
-| Livre, récit | lire une histoire entière et répondre à des questions |
-
-### Les petits livres
-
-Chaque quête, à partir de la troisième, offre un petit livre fait avec les
-lettres que l'enfant connaît : 45 en tout. Il se range dans la bibliothèque et
-se relit quand on veut. Cocher les sons vus en classe ouvre aussi les livres
-correspondants.
-
-![Le train des mots, une devinette, une page de livre et la bibliothèque](docs/livres.jpg)
-
-Les règles, vérifiées par les tests quand c'est possible :
-
-- le jeu ne valide jamais une lecture qu'il vient de dire à voix haute : une
-  page de livre écoutée, ou une phrase déjà entendue en épreuve, ne compte pas ;
-- le dessin d'une page n'apparaît qu'une fois la page lue ;
-- tout texte à lire est entièrement déchiffrable à cette étape ;
-- ni vies, ni chronomètre, ni score négatif ; une erreur éclaire la lettre mal
-  lue, la suivante montre la fusion des sons lentement ;
-- chaque son revient à intervalles croissants ;
-- une pause est proposée après quinze minutes.
-
-## L'espace parent
-
-Derrière une petite multiplication : les progrès et les confusions, les livres lus, les sons
-déjà vus en classe (le jeu suit alors l'école), une mesure de fluence, et
-l'enregistrement de votre voix pour les sons isolés, que la synthèse dit moins
-bien qu'une personne.
 
 ## Organisation
 

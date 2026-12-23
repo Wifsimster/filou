@@ -39,6 +39,7 @@ interface Croissance {
   arrivee: number;
   debut: number;
   duree: number;
+  vague: boolean;
 }
 
 export class Coloriage {
@@ -53,8 +54,11 @@ export class Coloriage {
     this.peindreCiel(0, 0);
   }
 
-  /** Fait grandir (ou pose d'un coup, si `duree` vaut 0) la tache d'un lieu. */
-  etendre(numero: number, x: number, z: number, rayon: number, duree = 2.4): void {
+  /**
+   * Fait grandir (ou pose d'un coup, si `duree` vaut 0) la tache d'un lieu.
+   * Une `vague`, elle, part doucement : c'est le spectacle, il faut la voir passer.
+   */
+  etendre(numero: number, x: number, z: number, rayon: number, duree = 2.4, vague = false): void {
     const tache = taches[numero];
     if (!tache) return;
     const depart = tache.z === ABSENTE ? -3 : tache.z;
@@ -66,7 +70,7 @@ export class Coloriage {
       return;
     }
     tache.z = depart;
-    this.croissances.set(numero, { tache, depart, arrivee: rayon, debut: this.temps, duree });
+    this.croissances.set(numero, { tache, depart, arrivee: rayon, debut: this.temps, duree, vague });
   }
 
   peindreCiel(valeur: number, duree = 4): void {
@@ -84,7 +88,7 @@ export class Coloriage {
     for (const [numero, c] of this.croissances) {
       const p = Math.min(1, (this.temps - c.debut) / c.duree);
       // L'aquarelle file vite puis ralentit en séchant.
-      c.tache.z = c.depart + (c.arrivee - c.depart) * (1 - (1 - p) ** 3);
+      c.tache.z = c.depart + (c.arrivee - c.depart) * (c.vague ? p * p : 1 - (1 - p) ** 3);
       if (p >= 1) this.croissances.delete(numero);
     }
     const { depart, arrivee, debut, duree } = this.ciel;

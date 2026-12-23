@@ -26,6 +26,7 @@ Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
 - Fusionner sur `main`, c'est livrer : les exécutables installés se mettent à jour
   seuls (`crates/serveur/src/maj.rs`). Les tables SQLite ne font que s'ajouter,
   car la version précédente doit pouvoir reprendre la main.
+- Le logo suit `docs/identite.md` : une couleur par son, donc une seule pour « ou ».
 - Budget : 60 images/s sur tablette, moins de 150 appels de dessin, moins de
   5 Mo au premier chargement. Vérifier avec `?webgl` et `?qualite=basse`.
 

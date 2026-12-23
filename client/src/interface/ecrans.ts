@@ -4,22 +4,18 @@ import type { Aventure, CgpProgres, Enfant, RegionVue } from '../api';
 import { HEROS } from '../monde/personnages';
 import type { Audio } from '../son/audio';
 import { animer, fenetre, fleche, h, image, rond } from './dom';
+import dessin from './logo.svg?raw';
 import { portrait } from './portrait';
 
-const TEINTES_TITRE = ['#f0693f', '#f2a93b', '#5fae5a', '#3f93b8', '#c65b7c'];
-
-/** Le logo : un tracé au crayon que la couleur remplit lettre par lettre. */
+/**
+ * Le logo raconte le jeu : un mot au crayon, que la couleur remplit son par son.
+ * « ou » n'a qu'une couleur, parce qu'il ne fait qu'un son. Les règles du logo
+ * sont dans docs/identite.md.
+ */
 export function logo(): HTMLElement {
-  return h(
-    'h1.logo',
-    { 'aria-label': 'Filou' },
-    ...[...'Filou'].map((l, i) => {
-      const e = h('span', { 'data-l': l }, l);
-      e.style.setProperty('--teinte', TEINTES_TITRE[i]!);
-      e.style.setProperty('--rang', String(i));
-      return e;
-    }),
-  );
+  const titre = h('h1.logo', { 'aria-label': 'Filou' });
+  titre.innerHTML = dessin;
+  return titre;
 }
 
 export function titre(jouer: () => void, parent: () => void): HTMLElement {

@@ -126,3 +126,25 @@ jamais lu à voix haute ; une seule bonne réponse par question.
   effacée trop tôt. L'essai est maintenant noté sur le disque.
 - L'empreinte vient du même endroit que le fichier : elle protège d'un
   téléchargement abîmé, pas d'un compte GitHub volé.
+
+# Identité et vitrine
+
+- [x] A. Le logo : un son, une couleur ; la queue de Filou sert de pinceau
+- [x] B. L'icône, l'écran titre animé, le mot au crayon pendant le chargement
+- [x] C. `docs/identite.md` : l'idée, les couleurs, les polices, les interdits
+- [x] D. Le README montre le jeu avant de l'expliquer : bannière, couleur qui se
+      répand, régions, épreuves, livres, espace parent
+
+## Bilan
+
+- Une couleur par lettre était jolie et fausse : « ou » est un seul son. Le logo
+  suit maintenant la même règle que le jeu.
+- Filmer la fin d'un récit a montré que la vague de couleur, le plus beau moment
+  du jeu, passait en une demi-seconde. Elle part maintenant doucement, et on la
+  voit atteindre l'arbre, la mer, puis le phare.
+- Photographier l'espace parent avec une vraie semaine de jeu a montré des dates
+  sur une ou deux lignes, donc des barres qui n'étaient plus à la même hauteur.
+- La relecture a trouvé le bouton « Jouer » écrasé en ovale sur un écran de 520 px
+  de haut : le logo laisse maintenant leur place au bouton et au lien.
+- L'image d'aperçu des liens se dépose à la main dans les réglages du dépôt
+  GitHub : `docs/banniere.jpg` est au bon format.
