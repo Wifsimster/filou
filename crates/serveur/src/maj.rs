@@ -6,6 +6,10 @@
 //! joue, il s'arrête avec [`CODE_RELANCE`]. Le lanceur met alors la nouvelle à la
 //! place de l'ancienne. Elle est à l'essai : si elle tombe, l'ancienne revient.
 //!
+//! L'application Windows suit le même chemin, à une chose près : sa fenêtre ne se
+//! ferme jamais toute seule. La nouvelle version s'installe au lancement suivant,
+//! par l'ancien lanceur, qui reste là pour la surveiller.
+//!
 //! L'exécutable garde son nom et sa place : le pare-feu, qui autorise la
 //! tablette, et les raccourcis le reconnaissent toujours.
 //!
@@ -16,7 +20,7 @@ use std::error::Error;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
@@ -24,6 +28,7 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
 use crate::api::Jeu;
+use crate::base::{self, Base};
 
 const VERSION: Option<&str> = option_env!("FILOU_VERSION");
 const PUBLICATIONS: &str = "https://github.com/Wifsimster/filou/releases";
@@ -39,6 +44,8 @@ const PATIENTER: &str = "FILOU_PATIENTER";
 const CODE_RELANCE: i32 = 75;
 /// « L'adresse d'écoute est prise ou absente » : la version n'y est pour rien.
 pub const CODE_ADRESSE: i32 = 76;
+/// Windows ferme la session, ou la console : la version n'y est pour rien non plus.
+const ARRETS_DE_WINDOWS: [i32; 2] = [0x4001_0004, 0xC000_013A_u32 as i32];
 
 const PERIODE: Duration = Duration::from_hours(6);
 /// Après un échec : la connexion est souvent absente au démarrage de l'ordinateur.
@@ -51,6 +58,26 @@ const ESSAI: Duration = Duration::from_mins(10);
 const REPRISE: Duration = if cfg!(test) { Duration::ZERO } else { Duration::from_millis(500) };
 const TAILLE_MAXIMALE: u64 = 300 << 20;
 const COPIES_GARDEES: usize = 3;
+
+/// Ce qui est installé sur cet ordinateur.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Edition {
+    /// Le serveur seul, sans fenêtre.
+    Serveur,
+    /// L'application Windows, posée par `filou.msi`.
+    Application,
+}
+
+impl Edition {
+    /// Son nom parmi les fichiers publiés.
+    fn fichier(self) -> String {
+        let nom = match self {
+            Self::Serveur => "filou",
+            Self::Application => "filou-application",
+        };
+        format!("{nom}-{}-{}{}", env::consts::OS, env::consts::ARCH, env::consts::EXE_SUFFIX)
+    }
+}
 
 pub fn version() -> &'static str {
     VERSION.unwrap_or("dev")
@@ -67,7 +94,8 @@ fn source() -> Option<String> {
     }
 }
 
-fn sous_lanceur() -> bool {
+/// Ce processus est-il celui que le lanceur a démarré ?
+pub fn sous_lanceur() -> bool {
     env::var_os(LANCEUR).is_some()
 }
 
@@ -82,7 +110,7 @@ pub fn est_lanceur() -> bool {
 #[derive(Default)]
 pub struct Veille {
     visite: Mutex<Option<Instant>>,
-    prete: OnceLock<String>,
+    prete: Mutex<Option<String>>,
 }
 
 impl Veille {
@@ -96,15 +124,18 @@ impl Veille {
         self.visite.lock().unwrap_or_else(PoisonError::into_inner).is_none_or(|v| v.elapsed() > CALME)
     }
 
-    /// La version qui attend que plus personne ne joue.
-    pub fn prete(&self) -> Option<&str> {
-        self.prete.get().map(String::as_str)
+    /// La version déjà téléchargée, qui attend son moment.
+    pub fn prete(&self) -> Option<String> {
+        self.prete.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    fn annoncer(&self, version: String) {
+        *self.prete.lock().unwrap_or_else(PoisonError::into_inner) = Some(version);
     }
 }
 
-/// À appeler une fois l'adresse ouverte. `copies` recevra les progrès des
-/// enfants avant chaque installation.
-pub fn accompagner(jeu: &Arc<Jeu>, copies: PathBuf) {
+/// À appeler une fois l'adresse ouverte.
+pub fn accompagner(jeu: &Arc<Jeu>, edition: Edition, donnees: &Path) {
     if sous_lanceur() {
         let jeu = jeu.clone();
         thread::spawn(move || {
@@ -122,23 +153,24 @@ pub fn accompagner(jeu: &Arc<Jeu>, copies: PathBuf) {
         });
     }
     if let Some(source) = source() {
-        let jeu = jeu.clone();
-        thread::spawn(move || surveiller(&source, &jeu, &copies));
+        let (jeu, donnees) = (jeu.clone(), donnees.to_owned());
+        thread::spawn(move || surveiller(&source, &jeu, edition, &donnees));
     }
 }
 
 /// Cherche une nouvelle version au démarrage, puis toutes les six heures.
-fn surveiller(source: &str, jeu: &Jeu, copies: &Path) {
+fn surveiller(source: &str, jeu: &Jeu, edition: Edition, donnees: &Path) {
     if env::var_os(PATIENTER).is_some() {
         thread::sleep(PERIODE_APRES_ECHEC);
     }
     loop {
-        let trouvee = env::current_exe().map_err(Into::into).and_then(|exe| preparer(source, &exe, version()));
+        let trouvee = env::current_exe().map_err(Into::into).and_then(|exe| preparer(source, edition, &exe, version()));
         let fait = trouvee.and_then(|nouvelle| {
             let Some(nouvelle) = nouvelle else { return Ok(()) };
-            tracing::info!("la version {nouvelle} s'installera quand personne ne jouera");
-            let _ = jeu.veille.prete.set(nouvelle);
-            ceder_la_place(jeu, copies)
+            let moment = if edition == Edition::Serveur { "quand personne ne jouera" } else { "au prochain lancement" };
+            tracing::info!("la version {nouvelle} s'installera {moment}");
+            jeu.veille.annoncer(nouvelle);
+            if edition == Edition::Serveur { ceder_la_place(jeu, donnees) } else { Ok(()) }
         });
         thread::sleep(match fait {
             Ok(()) => PERIODE,
@@ -152,16 +184,21 @@ fn surveiller(source: &str, jeu: &Jeu, copies: &Path) {
 
 /// Attend le calme, met les progrès à l'abri et s'arrête. Ne revient que si la
 /// copie des progrès a échoué.
-fn ceder_la_place(jeu: &Jeu, copies: &Path) -> Result<(), Box<dyn Error>> {
+fn ceder_la_place(jeu: &Jeu, donnees: &Path) -> Result<(), Box<dyn Error>> {
     while !jeu.veille.calme() {
         thread::sleep(Duration::from_secs(30));
     }
     // Tenue jusqu'à l'arrêt : aucune écriture ne peut être coupée en deux.
     let base = jeu.base();
-    fs::create_dir_all(copies)?;
-    base.copier(&copies.join(format!("filou-{}.db", version())))?;
-    oublier_les_vieilles_copies(copies)?;
+    mettre_a_l_abri(&base, donnees)?;
     std::process::exit(CODE_RELANCE);
+}
+
+fn mettre_a_l_abri(base: &Base, donnees: &Path) -> Result<(), Box<dyn Error>> {
+    let copies = donnees.join("copies");
+    fs::create_dir_all(&copies)?;
+    base.copier(&copies.join(format!("filou-{}.db", version())))?;
+    Ok(oublier_les_vieilles_copies(&copies)?)
 }
 
 /// Plusieurs copies : un défaut peut abîmer les progrès sans se voir tout de suite.
@@ -193,8 +230,9 @@ fn empreinte(octets: &[u8]) -> String {
 }
 
 /// Range la dernière version à côté de l'exécutable, prête à prendre sa place.
+/// Elle n'y porte son nom de « nouvelle » qu'une fois entière, vérifiée et essayée.
 /// `None` s'il n'y a rien de plus récent.
-fn preparer(source: &str, exe: &Path, actuelle: &str) -> Result<Option<String>, Box<dyn Error>> {
+fn preparer(source: &str, edition: Edition, exe: &Path, actuelle: &str) -> Result<Option<String>, Box<dyn Error>> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_mins(20)))
         .https_only(source.starts_with("https:"))
@@ -205,7 +243,7 @@ fn preparer(source: &str, exe: &Path, actuelle: &str) -> Result<Option<String>, 
     if rang(&livraison.version) <= rang(actuelle) {
         return Ok(None);
     }
-    let fichier = format!("filou-{}-{}{}", env::consts::OS, env::consts::ARCH, env::consts::EXE_SUFFIX);
+    let fichier = edition.fichier();
     let attendue = livraison.sha256.get(&fichier).ok_or("aucune version publiée pour cet ordinateur")?;
     let est_la = |chemin: &Path| fs::read(chemin).is_ok_and(|o| empreinte(&o) == *attendue);
     if est_la(&voisin(exe, "refusee")) {
@@ -213,9 +251,14 @@ fn preparer(source: &str, exe: &Path, actuelle: &str) -> Result<Option<String>, 
     }
 
     let nouvelle = voisin(exe, "nouvelle");
-    if !est_la(&nouvelle) {
+    if est_la(&nouvelle) {
+        return Ok(Some(livraison.version));
+    }
+    let recue = voisin(exe, "recue");
+    // Déjà reçue, mais un antivirus l'a peut-être empêchée de démarrer.
+    if !est_la(&recue) {
         // Avant de télécharger : le dossier est peut-être protégé.
-        let mut ecriture = fs::File::create(&nouvelle)?;
+        let mut ecriture = fs::File::create(&recue)?;
         let adresse = format!("{source}/download/v{}/{fichier}", livraison.version);
         let octets = agent.get(adresse).call()?.body_mut().with_config().limit(TAILLE_MAXIMALE).read_to_vec()?;
         if empreinte(&octets) != *attendue {
@@ -225,13 +268,14 @@ fn preparer(source: &str, exe: &Path, actuelle: &str) -> Result<Option<String>, 
         ecriture.sync_all()?;
     }
     #[cfg(unix)]
-    fs::set_permissions(&nouvelle, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
+    fs::set_permissions(&recue, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
 
-    let essai = Command::new(&nouvelle).arg("--version").stdin(Stdio::null()).output()?;
+    let essai = Command::new(&recue).arg("--version").stdin(Stdio::null()).output()?;
     if String::from_utf8_lossy(&essai.stdout).trim() != livraison.version {
-        renommer(&nouvelle, &voisin(exe, "refusee"))?;
+        renommer(&recue, &voisin(exe, "refusee"))?;
         return Err(format!("la version {} ne démarre pas sur cet ordinateur", livraison.version).into());
     }
+    renommer(&recue, &nouvelle)?;
     Ok(Some(livraison.version))
 }
 
@@ -257,12 +301,15 @@ fn ancienne_a_retablir(exe: &Path) -> Option<PathBuf> {
 
 /// Démarre le serveur, et le redémarre à chaque nouvelle version. Rend son code
 /// de sortie quand il s'arrête pour de bon.
-pub fn lancer() -> io::Result<i32> {
+pub fn lancer(edition: Edition, donnees: &Path) -> io::Result<i32> {
     let exe = env::current_exe()?;
     if ancienne_a_retablir(&exe).is_none() {
         for n in 1..=2 {
             let _ = fs::remove_file(voisin(&exe, &format!("ancienne-{n}")));
         }
+    }
+    if edition == Edition::Application {
+        installer_en_attente(&exe, donnees);
     }
     veiller(&exe, |patienter| {
         let mut commande = Command::new(&exe);
@@ -274,6 +321,23 @@ pub fn lancer() -> io::Result<i32> {
         let _entree = serveur.stdin.take();
         Ok(serveur.wait()?.code().unwrap_or(1))
     })
+}
+
+/// Installe la version rangée pendant la partie précédente. En cas d'échec, celle
+/// en place reste, et on recommencera la prochaine fois.
+fn installer_en_attente(exe: &Path, donnees: &Path) {
+    if !voisin(exe, "nouvelle").is_file() {
+        return;
+    }
+    let progres = donnees.join(base::FICHIER);
+    let abri = if progres.is_file() {
+        Base::ouvrir(&progres).map_err(Into::into).and_then(|base| mettre_a_l_abri(&base, donnees))
+    } else {
+        Ok(())
+    };
+    if let Err(e) = abri.and_then(|()| Ok(installer(exe)?)) {
+        tracing::warn!("la nouvelle version attendra : {e}");
+    }
 }
 
 /// `demarrer` reçoit `true` quand la dernière installation a échoué.
@@ -294,6 +358,7 @@ fn veiller(exe: &Path, mut demarrer: impl FnMut(bool) -> io::Result<i32>) -> io:
             // Cette adresse marchait avant l'installation : elle reviendra.
             Ok(CODE_ADRESSE) if a_deja_servi => thread::sleep(REPRISE * 10),
             Ok(0 | CODE_ADRESSE) => return fin,
+            Ok(code) if ARRETS_DE_WINDOWS.contains(&code) => return Ok(0),
             _ => {
                 let Some(ancienne) = ancienne_a_retablir(exe) else { return fin };
                 tracing::warn!("la nouvelle version ne tient pas : retour à la précédente");
@@ -364,7 +429,7 @@ mod tests {
 
     /// Une copie des publications, qui annonce `annonce` et livre `octets`.
     fn publier(version: &'static str, annonce: &[u8], octets: &'static [u8]) -> String {
-        let fichier = format!("filou-{}-{}{}", env::consts::OS, env::consts::ARCH, env::consts::EXE_SUFFIX);
+        let fichier = Edition::Serveur.fichier();
         let liste = serde_json::json!({"version": version, "sha256": {&fichier: empreinte(annonce)}}).to_string();
         let ecoute = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         ecoute.set_nonblocking(true).unwrap();
@@ -391,7 +456,8 @@ mod tests {
     fn ne_prend_que_plus_recent() {
         let exe = installer_v1("recent");
         for (publiee, actuelle) in [("0.1.9", "0.1.12"), ("0.1.12", "0.1.12"), ("n'importe quoi", "0.1.0")] {
-            assert_eq!(preparer(&publier(publiee, b"v2", b"v2"), &exe, actuelle).unwrap(), None);
+            let source = publier(publiee, b"v2", b"v2");
+            assert_eq!(preparer(&source, Edition::Serveur, &exe, actuelle).unwrap(), None);
         }
         assert!(!voisin(&exe, "nouvelle").exists());
     }
@@ -399,8 +465,10 @@ mod tests {
     #[test]
     fn refuse_un_fichier_qui_n_est_pas_celui_annonce() {
         let exe = installer_v1("empreinte");
-        let erreur = preparer(&publier("0.1.13", b"v2", b"autre chose"), &exe, "0.1.12").unwrap_err();
+        let source = publier("0.1.13", b"v2", b"autre chose");
+        let erreur = preparer(&source, Edition::Serveur, &exe, "0.1.12").unwrap_err();
         assert!(erreur.to_string().contains("celui qui a été publié"), "{erreur}");
+        assert!(!voisin(&exe, "nouvelle").exists(), "le lanceur l'installerait");
         assert_eq!(lire(&exe).unwrap(), "v1");
     }
 
@@ -408,8 +476,10 @@ mod tests {
     fn ne_reprend_pas_une_version_refusee() {
         let exe = installer_v1("refusee");
         fs::write(voisin(&exe, "refusee"), "v2").unwrap();
-        assert_eq!(preparer(&publier("0.1.13", b"v2", b"v2"), &exe, "0.1.12").unwrap(), None);
-        assert!(preparer("http://127.0.0.1:9", &exe, "0.1.12").is_err(), "sans réseau, on réessaiera");
+        let source = publier("0.1.13", b"v2", b"v2");
+        assert_eq!(preparer(&source, Edition::Serveur, &exe, "0.1.12").unwrap(), None);
+        let hors_ligne = preparer("http://127.0.0.1:9", Edition::Serveur, &exe, "0.1.12");
+        assert!(hors_ligne.is_err(), "sans réseau, on réessaiera");
     }
 
     #[cfg(unix)]
@@ -417,11 +487,12 @@ mod tests {
     fn essaie_la_nouvelle_version_avant_de_la_proposer() {
         const BONNE: &[u8] = b"#!/bin/sh\necho 0.1.13\n";
         let exe = installer_v1("essai");
-        assert_eq!(preparer(&publier("0.1.13", BONNE, BONNE), &exe, "0.1.12").unwrap().unwrap(), "0.1.13");
+        let source = publier("0.1.13", BONNE, BONNE);
+        assert_eq!(preparer(&source, Edition::Serveur, &exe, "0.1.12").unwrap().unwrap(), "0.1.13");
         assert!(voisin(&exe, "nouvelle").exists());
 
         const MAUVAISE: &[u8] = b"#!/bin/sh\nexit 1\n";
-        assert!(preparer(&publier("0.1.14", MAUVAISE, MAUVAISE), &exe, "0.1.12").is_err());
+        assert!(preparer(&publier("0.1.14", MAUVAISE, MAUVAISE), Edition::Serveur, &exe, "0.1.12").is_err());
         assert!(voisin(&exe, "refusee").exists());
     }
 
@@ -467,6 +538,42 @@ mod tests {
         assert_eq!(jouer(&exe, &[("v1", CODE_RELANCE), ("v2", 0)]), 0);
         fs::remove_file(temoin_d_essai(&exe)).unwrap();
         assert_eq!(jouer(&exe, &[("v2", 1)]), 1, "elle a fait ses preuves");
+    }
+
+    #[test]
+    fn eteindre_l_ordinateur_n_accuse_pas_la_version() {
+        let exe = installer_v1("session");
+        for arret in ARRETS_DE_WINDOWS {
+            assert_eq!(jouer(&exe, &[("v1", CODE_RELANCE), ("v2", arret)]), 0);
+            assert_eq!(lire(&exe).unwrap(), "v2");
+            fs::write(&exe, "v1").unwrap();
+        }
+    }
+
+    /// L'application ne se ferme jamais pour se mettre à jour : elle attend.
+    #[test]
+    fn installe_entre_deux_parties_apres_avoir_copie_les_progres() {
+        let exe = installer_v1("attente");
+        let donnees = exe.with_file_name("donnees");
+        installer_en_attente(&exe, &donnees);
+        assert_eq!(lire(&exe).unwrap(), "v1", "rien n'attendait");
+
+        fs::write(voisin(&exe, "nouvelle"), "v2").unwrap();
+        installer_en_attente(&exe, &donnees);
+        assert_eq!(lire(&exe).unwrap(), "v2", "aucun progrès à copier au premier lancement");
+
+        fs::create_dir_all(&donnees).unwrap();
+        drop(Base::ouvrir(&donnees.join(base::FICHIER)).unwrap());
+        fs::write(voisin(&exe, "nouvelle"), "v3").unwrap();
+        installer_en_attente(&exe, &donnees);
+        assert_eq!(lire(&exe).unwrap(), "v3");
+        assert!(donnees.join("copies").join(format!("filou-{}.db", version())).is_file());
+
+        // Des progrès illisibles : mieux vaut rester à la version qui les connaît.
+        fs::write(donnees.join(base::FICHIER), "abîmé").unwrap();
+        fs::write(voisin(&exe, "nouvelle"), "v4").unwrap();
+        installer_en_attente(&exe, &donnees);
+        assert_eq!(lire(&exe).unwrap(), "v3");
     }
 
     #[test]

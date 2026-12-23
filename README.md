@@ -7,7 +7,7 @@
 Les Chuts ont volé les sons, et le monde n'est plus qu'un dessin au crayon.
 Quand l'enfant lit, la couleur revient.
 
-**[Télécharger pour Windows](https://github.com/Wifsimster/filou/releases/latest/download/filou-windows-x86_64.exe)** ·
+**[Télécharger pour Windows](https://github.com/Wifsimster/filou/releases/latest/download/filou.msi)** ·
 [Installer](#installer) · [Les épreuves](#ce-que-lenfant-fait) ·
 [L'espace parent](#lespace-parent) · [Travailler dessus](#travailler-dessus) ·
 [L'identité visuelle](docs/identite.md)
@@ -78,14 +78,49 @@ dit moins bien qu'une personne.
 
 ## Installer
 
-Un seul fichier contient tout le jeu. Le mettre dans un dossier à lui, le
-lancer, puis ouvrir <http://localhost:3717>.
+Sous Windows, télécharger
+[filou.msi](https://github.com/Wifsimster/filou/releases/latest/download/filou.msi)
+et l'ouvrir. Le jeu s'installe sans mot de passe d'administrateur, pose un
+raccourci sur le bureau et dans le menu Démarrer, puis s'ouvre dans sa fenêtre.
 
-- Windows : [filou-windows-x86_64.exe](https://github.com/Wifsimster/filou/releases/latest/download/filou-windows-x86_64.exe).
-  Il n'est pas signé : au premier lancement, Windows demande de confirmer
-  (« Informations complémentaires », puis « Exécuter quand même »).
+![Filou dans sa fenêtre, sous Windows](docs/fenetre.jpg)
+
+L'installateur n'est pas signé : Windows demande de confirmer la première fois
+(« Informations complémentaires », puis « Exécuter quand même »).
+
+Les progrès des enfants sont dans `%LOCALAPPDATA%\Filou`. Ils y restent quand on
+désinstalle le jeu ; pour tout effacer, supprimer ce dossier.
+
+Pour passer de l'exécutable seul à l'application en gardant les progrès : le fermer,
+et copier son dossier `donnees` dans `%LOCALAPPDATA%\Filou` avant d'ouvrir `filou.msi`.
+
+### Les mises à jour
+
+Filou se met à jour tout seul. Il regarde à l'ouverture, puis toutes les six
+heures, si une version plus récente est publiée ici, et la télécharge pendant que
+l'enfant joue. Elle s'installe à l'ouverture suivante, en une ou deux secondes :
+la fenêtre ne se ferme jamais toute seule.
+
+- Une version qui s'arrête en erreur dans ses dix premières minutes est écartée,
+  et la précédente reprend sa place.
+- Les progrès des enfants sont copiés avant chaque installation ; les trois
+  dernières copies restent dans `donnees\copies`. Pour en reprendre une : fermer
+  Filou, effacer `filou.db-wal` et `filou.db-shm`, et remplacer `filou.db`.
+- Si le jeu ne s'ouvre plus : le désinstaller, puis ouvrir de nouveau `filou.msi`.
+  Les progrès restent.
+- Rien n'est envoyé : le jeu ne fait que lire les publications de ce dépôt.
+
+La version installée s'affiche dans les réglages de l'espace parent. Windows, dans
+sa liste des applications, garde le numéro du dernier `filou.msi` ouvert.
+
+### Le serveur seul, pour Linux ou une tablette
+
+Le même jeu existe sans fenêtre, en un seul fichier : le mettre dans un dossier à
+lui, le lancer, puis ouvrir <http://localhost:3717> dans un navigateur.
+
+- Windows : [filou-windows-x86_64.exe](https://github.com/Wifsimster/filou/releases/latest/download/filou-windows-x86_64.exe)
 - Linux : [filou-linux-x86_64](https://github.com/Wifsimster/filou/releases/latest/download/filou-linux-x86_64),
-  à rendre exécutable avec `chmod +x`.
+  à rendre exécutable avec `chmod +x`
 
 | Variable | Rôle | Défaut |
 |---|---|---|
@@ -93,26 +128,12 @@ lancer, puis ouvrir <http://localhost:3717>.
 | `FILOU_DONNEES` | dossier des sauvegardes et des sons enregistrés | `./donnees` |
 | `FILOU_MAJ` | `non` pour ne jamais se mettre à jour | |
 
-### Les mises à jour
-
-Filou se met à jour tout seul. Il regarde au démarrage, puis toutes les six
-heures, si une version plus récente est publiée ici. Il la télécharge, puis
-l'installe quand personne n'a joué depuis un quart d'heure, ou au lancement
-suivant avant que la page soit ouverte. La coupure dure moins d'une seconde. La
-page ouverte sur la tablette suit à son réveil ou au retour à l'écran titre,
-jamais pendant une lecture.
-
-- Une version qui s'arrête en erreur dans ses dix premières minutes est écartée,
-  et la précédente reprend sa place.
-- Les progrès des enfants sont copiés avant chaque installation ; les trois
-  dernières copies restent dans `donnees/copies`. Pour en reprendre une : arrêter
-  Filou, effacer `filou.db-wal` et `filou.db-shm`, et remplacer `filou.db`.
-- Rien n'est envoyé : le jeu ne fait que lire les publications de ce dépôt.
-- Le dossier de l'exécutable doit être modifiable, donc pas « Program Files ».
-
-La version installée s'affiche dans les réglages de l'espace parent.
-
-### Sur une tablette
+L'application Windows suit les mêmes variables, mais range tout dans
+`%LOCALAPPDATA%\Filou`. Le serveur, lui, installe sa nouvelle version quand
+personne n'a joué depuis un quart d'heure, ou au lancement suivant, avant que la page
+soit ouverte. La coupure dure moins d'une seconde, et la page ouverte sur la tablette
+suit à son réveil ou au retour à l'écran titre, jamais pendant une lecture. Son
+dossier doit être modifiable, donc pas « Program Files ».
 
 Avec `FILOU_ADRESSE=0.0.0.0:3717`, ouvrir `http://<adresse du PC>:3717` depuis
 la tablette. Il n'y a pas de mot de passe : à réserver au réseau de la maison.
@@ -152,7 +173,8 @@ ou une adresse `https://`.
 |---|---|
 | `contenu/cp/` | la progression, le lexique découpé, les phrases, les devinettes, les petits livres, les récits, les images à ne pas confondre |
 | `crates/lecture/` | le moteur : déchiffrabilité, maîtrise, choix des épreuves |
-| `crates/serveur/` | l'API, la base SQLite, le client embarqué |
+| `crates/serveur/` | l'API, la base SQLite, le client embarqué, la mise à jour |
+| `crates/application/` | la fenêtre Windows (Tauri) et son installateur |
 | `client/` | le monde en 3D (Three.js), les épreuves, l'interface |
 | `outils/` | la fabrication des personnages, des images, des icônes et des voix |
 
@@ -173,6 +195,17 @@ cargo test --workspace                        # contenu, moteur, serveur
 cargo run -p filou-serveur                    # l'API, pour le client de développement
 cd client && pnpm dev                         # http://localhost:5317
 pnpm test && pnpm build && pnpm e2e           # parties complètes, jouées par un robot
+```
+
+Sous Windows, l'application et son installateur, une fois le client compilé :
+
+```sh
+cargo run -p filou-application                # la fenêtre, sans installer ; sauvegardes dans donnees/application
+
+export FILOU_VERSION=0.1.900                  # un numéro à soi, qui ne sera pas publié
+cd crates/application && ../../client/node_modules/.bin/tauri build --config "{\"version\":\"$FILOU_VERSION\"}" && cd ../..
+# Installe, joue, ferme et désinstalle ; les progrès de cet ordinateur restent.
+pwsh outils/essai-msi.ps1 target/release/bundle/msi/Filou_0.1.900_x64_fr-FR.msi 0.1.900
 ```
 
 Après un changement de texte (`contenu/` ou `client/src/consignes.json`), il

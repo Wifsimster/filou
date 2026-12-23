@@ -1,0 +1,18 @@
+[package]
+name = "filou-application"
+description = "Filou dans sa fenêtre, pour Windows"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# Ailleurs que sous Windows, ce paquet est vide : ni fenêtre ni dépendance.
+[target.'cfg(windows)'.dependencies]
+filou-serveur = { path = "../serveur" }
+tauri = { version = "2.13", features = ["custom-protocol"] }
+tokio = { version = "1", features = ["net"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-build = { version = "2", features = [] }

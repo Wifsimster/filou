@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Filou",
+  "mainBinaryName": "Filou",
+  "identifier": "fr.wifsimster.filou",
+  "app": {
+    "windows": []
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi"],
+    "publisher": "Wifsimster",
+    "homepage": "https://github.com/Wifsimster/filou",
+    "icon": ["filou.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "wix": {
+        "language": "fr-FR",
+        "template": "filou.wxs",
+        "upgradeCode": "B99A4DE5-3175-4FC4-8B6A-426ED1F23BA9"
+      }
+    }
+  }
+}

@@ -7,6 +7,9 @@ use filou_lecture::{Carnet, Suivi};
 use rusqlite::{Connection, OptionalExtension, Result, params};
 use serde::Serialize;
 
+/// Son nom, dans le dossier des sauvegardes.
+pub const FICHIER: &str = "filou.db";
+
 /// Un seul foyer aujourd'hui. La colonne existe pour pouvoir en accueillir
 /// d'autres plus tard sans migrer les données des enfants.
 const FOYER: i64 = 1;

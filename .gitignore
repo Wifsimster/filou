@@ -1,6 +1,7 @@
 /target
 node_modules
 /client/dist
+/crates/application/gen
 /donnees
 /outils/.venv
 /outils/modeles
