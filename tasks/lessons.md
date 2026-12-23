@@ -49,3 +49,9 @@
   fichiers occupés sous Windows, processus orphelins, durée de la coupure.
 - Un nouveau test de bout en bout partage le serveur des autres : prénom inédit, et
   suite entière avant de pousser, pas seulement le nouveau test.
+- `Math.sin(temps * vitesse)` ne vaut que si la vitesse est fixe. Sinon l'angle saute
+  à chaque changement, et de plus en plus fort quand la partie dure : la queue de
+  Filou s'affolait. Ajouter `dt * vitesse` d'image en image, et regarder les
+  animations après dix minutes de jeu, pas seulement au démarrage.
+- Un seuil unique entre « avancer » et « s'arrêter » fait trembler quand on le
+  frôle. En prévoir deux.

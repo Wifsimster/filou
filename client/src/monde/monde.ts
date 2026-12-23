@@ -29,6 +29,8 @@ const TACHE_RECIT = 11;
 const ECART_MAX = 4;
 /** Distance entre Filou et l'enfant, pour qu'on voie toujours les deux. */
 const PLACE_FILOU = 1.35;
+/** Filou fait demi-tour en une demi-seconde, sinon sa queue balaie l'écran d'un coup. */
+const VIRAGE_FILOU = 8;
 
 const amortir = (vitesse: number, dt: number) => 1 - Math.exp(-vitesse * dt);
 
@@ -45,6 +47,7 @@ export class Monde {
   private terrain!: Terrain;
   private enfant!: Enfant;
   private filou!: Filou;
+  private filouEnRoute = false;
   private pierres!: Pierres;
   private decor!: Decor;
   private chuts: Chut[][] = [];
@@ -534,14 +537,17 @@ export class Monde {
     const dx = but.x - f.position.x;
     const dz = but.y - f.position.z;
     const reste = Math.hypot(dx, dz);
-    const allure = reste > 0.35 ? Math.min(1.25, reste * 0.8) : 0;
+    // Parti, il va jusqu'au bout. Avec un seul seuil, il s'arrêtait et se retournait
+    // sans cesse devant un enfant qui marche lentement.
+    this.filouEnRoute = reste > (this.filouEnRoute ? 0.08 : 0.35);
+    const allure = this.filouEnRoute ? Math.min(1.25, reste * 0.8) : 0;
     this.filou.marche += (Math.min(1, allure) - this.filou.marche) * amortir(9, dt);
     if (allure > 0) {
       f.position.x += (dx / reste) * allure * VITESSE * dt;
       f.position.z += (dz / reste) * allure * VITESSE * dt;
-      this.filou.tourner(Math.atan2(dx, dz), dt, 10);
+      this.filou.tourner(Math.atan2(dx, dz), dt, 10, VIRAGE_FILOU);
     } else {
-      this.filou.tourner(Math.atan2(h.x - f.position.x, h.z - f.position.z + 2.5), dt, 5);
+      this.filou.tourner(Math.atan2(h.x - f.position.x, h.z - f.position.z + 2.5), dt, 5, VIRAGE_FILOU);
       if (this.libre && Math.sin(temps * 0.8) > 0.997) this.filou.sauter(0.25);
     }
     f.position.y += (this.terrain.hauteur(f.position.x, f.position.z) - f.position.y) * amortir(18, dt);
