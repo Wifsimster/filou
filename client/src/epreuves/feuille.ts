@@ -3,6 +3,7 @@
 import type { Ecart } from '../api';
 import { animer, attendre, h, rond } from '../interface/dom';
 import type { Audio, Consigne, Parole } from '../son/audio';
+import { ENONCES, type Exercice } from './enonces';
 
 /** Ce qu'une épreuve apprend sur l'enfant. Seul le premier essai compte. */
 export interface Resultat {
@@ -20,6 +21,7 @@ export class Feuille {
   readonly element: HTMLElement;
   private readonly corps = h('div.corps');
   private readonly points = h('div.points', { 'aria-hidden': 'true' });
+  private readonly enonce = h('p.enonce');
   private bravo = 0;
   private fermee = false;
   /** La bonne réponse est donnée ; il ne reste que le bravo. */
@@ -53,7 +55,7 @@ export class Feuille {
         {},
         rond('1F50A', 'Réécouter', () => void audio.repeter(), '.reecouter', 'Y'),
         syllabes,
-        this.points,
+        h('div.fil', {}, this.points, this.enonce),
         h('button.rond.fermer', { type: 'button', 'aria-label': 'Arrêter', 'data-touche': '☰', onclick: quitter }, '×'),
       ),
       this.corps,
@@ -64,8 +66,9 @@ export class Feuille {
     this.points.replaceChildren(...Array.from({ length: total }, (_, i) => h(`i${i < fait ? '.fait' : i === fait ? '.ici' : ''}`)));
   }
 
-  poser(genre: string, ...contenu: Node[]): void {
+  poser(genre: Exercice, ...contenu: Node[]): void {
     this.gagnee = false;
+    this.enonce.textContent = ENONCES[genre];
     this.corps.className = `corps ${genre}`;
     this.corps.replaceChildren(...contenu);
     this.element.dataset.genre = genre;

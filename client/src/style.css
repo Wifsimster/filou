@@ -614,6 +614,7 @@ img {
 
 .points {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 5px;
 }
@@ -814,9 +815,25 @@ img {
   padding: 14px 16px 0;
 }
 
-.feuille > header .points {
+.feuille > header .fil {
   flex: 1;
-  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.fil {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+/* Pour le parent : lisible par-dessus l'épaule, sans attirer l'œil de l'enfant. */
+.enonce {
+  margin: 0;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--encre-douce);
 }
 
 .reecouter {
@@ -1203,6 +1220,11 @@ img {
 
 .muette > img {
   width: clamp(110px, 24vh, 210px);
+}
+
+/* Ses lettres sont espacées : un mot long sortait de la feuille. */
+.mot.grand.a-toucher {
+  font-size: clamp(56px, min(10.5vw, 19vh), 150px);
 }
 
 .a-toucher .graphe {

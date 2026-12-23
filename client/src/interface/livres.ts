@@ -1,6 +1,7 @@
 /** Les histoires : grands récits, petits livres, et la bibliothèque où ils se rangent. */
 
 import type { Aventure, Histoire, LivreVu, Page, Question } from '../api';
+import { ENONCES } from '../epreuves/enonces';
 import { afficherPhrase } from '../epreuves/lecture';
 import type { Audio } from '../son/audio';
 import { animer, attendre, fenetre, fleche, h, image, rond } from './dom';
@@ -72,7 +73,7 @@ const ouvert = (feuille: HTMLElement) => (feuille.isConnected ? Promise.resolve(
 /** La couverture. Son titre se lit aussi : le jeu ne le dit jamais. */
 async function ouvrir({ titre, couverture }: { titre: string; couverture: string }, { audio, feuille }: Livre): Promise<void> {
   const suite = tourner('Ouvrir le livre');
-  feuille.replaceChildren(h('div.page.couverture', {}, h('h2', {}, titre), image(couverture), h('div.bas', {}, h('span'), suite)));
+  feuille.replaceChildren(h('div.page.couverture', {}, h('p.enonce', {}, ENONCES.couverture), h('h2', {}, titre), image(couverture), h('div.bas', {}, h('span'), suite)));
   void audio.dire({ silence: 300 }, 'recit_lis');
   permettre(suite, 1200);
   await touche(suite);
@@ -101,7 +102,7 @@ async function lirePage(page: Page, numero: string, relecture: boolean, { audio,
     },
     image('1F50A'),
   );
-  feuille.replaceChildren(h('div.page', {}, h('span.numero', {}, numero), element, h('div.bas', {}, ecouter, dessin, suite)));
+  feuille.replaceChildren(h('div.page', {}, h('div.fil', {}, h('span.numero', {}, numero), h('p.enonce', {}, ENONCES.page)), element, h('div.bas', {}, ecouter, dessin, suite)));
   audio.page();
   animer(feuille, 'tourne');
   // Le temps de lire d'abord soi-même.
@@ -125,7 +126,7 @@ async function demander(question: Question, encore: boolean, { audio, feuille, r
     h<HTMLButtonElement>('button.carte.vue', { type: 'button', 'aria-label': `Réponse ${i + 1}` }, image(x.valeur)),
   );
   feuille.replaceChildren(
-    h('div.page.question', {}, rond('1F50A', 'Réécouter la question', () => void audio.dire({ texte: question.texte }), '', 'Y'), h('div.cartes', {}, ...cartes)),
+    h('div.page.question', {}, h('p.enonce', {}, ENONCES.question), rond('1F50A', 'Réécouter la question', () => void audio.dire({ texte: question.texte }), '', 'Y'), h('div.cartes', {}, ...cartes)),
   );
   void audio.dire(encore ? 'recit_encore' : 'recit_question', { silence: 150 }, { texte: question.texte });
   const i = await new Promise<number>((ok) => cartes.forEach((c, k) => c.addEventListener('click', () => ok(k), { once: true })));
