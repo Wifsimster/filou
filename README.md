@@ -1,13 +1,33 @@
 # Filou
 
-Une aventure 3D dans le navigateur pour apprendre à lire au CP.
+![Filou, le héros et les Chuts devant une pierre de son, entre le dessin au crayon et la couleur](docs/banniere.jpg)
+
+**Une aventure 3D dans le navigateur pour apprendre à lire au CP.**
 
 Les Chuts ont volé les sons, et le monde n'est plus qu'un dessin au crayon.
 Quand l'enfant lit, la couleur revient.
 
-![Le monde avant : un dessin au crayon](docs/dessin.jpg)
+[Installer](#installer) · [Les épreuves](#ce-que-lenfant-fait) ·
+[L'espace parent](#lespace-parent) · [Travailler dessus](#travailler-dessus) ·
+[L'identité visuelle](docs/identite.md)
 
-![Les cinq régions, une par période de l'année scolaire](docs/regions.jpg)
+## Lire colorie le monde
+
+![L'enfant répond juste, et la couleur se répand : l'arbre, la mer, puis le phare](docs/couleur.webp)
+
+La couleur n'est pas une récompense à côté de la lecture : c'est la lecture qui
+la fait couler. D'une épreuve à l'autre, les Chuts retrouvent leur voix. Une
+quête finie colorie un bout du chemin, et l'histoire lue à la fin d'une région la
+repeint tout entière.
+
+## Cinq régions, une année de CP
+
+![La prairie, la forêt, la montagne, le rivage, le château des nuages, et un chemin à moitié colorié](docs/regions.jpg)
+
+Une région par période de l'année scolaire, de « a » dans la prairie aux
+dernières graphies du château des nuages. En tout : 47 quêtes, 116 graphies,
+45 petits livres et 5 récits. Chaque texte est entièrement déchiffrable au moment
+où l'enfant le rencontre.
 
 ## Installer
 
@@ -99,7 +119,7 @@ ou une adresse `https://`.
 ### Les petits livres
 
 Chaque quête, à partir de la troisième, offre un petit livre fait avec les
-lettres que l'enfant connaît : 45 en tout. Il se range dans la bibliothèque et
+lettres que l'enfant connaît. Il se range dans la bibliothèque et
 se relit quand on veut. Cocher les sons vus en classe ouvre aussi les livres
 correspondants.
 
@@ -118,10 +138,12 @@ Les règles, vérifiées par les tests quand c'est possible :
 
 ## L'espace parent
 
-Derrière une petite multiplication : les progrès et les confusions, les livres lus, les sons
-déjà vus en classe (le jeu suit alors l'école), une mesure de fluence, et
-l'enregistrement de votre voix pour les sons isolés, que la synthèse dit moins
-bien qu'une personne.
+![Les progrès : confusions à surveiller, réussite des derniers jours, sons acquis et en cours](docs/parent.jpg)
+
+Derrière une petite multiplication : les progrès et les confusions, les livres
+lus, les sons déjà vus en classe (le jeu suit alors l'école), une mesure de
+fluence, et l'enregistrement de votre voix pour les sons isolés, que la synthèse
+dit moins bien qu'une personne.
 
 ## Organisation
 

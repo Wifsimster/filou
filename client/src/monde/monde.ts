@@ -392,7 +392,7 @@ export class Monde {
       for (const c of this.chuts[lieu.numero]!) if (!c.libre) c.liberer();
       this.pierres.etat(lieu.numero, 'faite');
     } else {
-      this.coloriage.etendre(TACHE_RECIT, p.x, p.y, 170, 7);
+      this.coloriage.etendre(TACHE_RECIT, p.x, p.y, 170, 7, true);
     }
     this.coloriage.peindreCiel(this.partDuCiel(), 5);
     region.quetes.forEach((q, i) => {
