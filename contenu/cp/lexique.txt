@@ -25,7 +25,6 @@ j-e
 i-l
 l-u
 r-i
-r-a.l-é
 r-i.r-a
 l-i.r-a
 j-o.l-i
@@ -33,6 +32,7 @@ r-e.l-u
 r-ou.l-é
 f-i.l-é
 j-ou.é
+ou-f
 l-ou.é
 é.l-u
 
@@ -128,6 +128,11 @@ d-o-r-(t) 😴
 j-u.d-o 🥋
 i.d-é-(e) 💡
 r-a.d-i.o 📻
+d-o.d-o
+r-a.d-i-(s)
+a.d-o.r-(e)
+m-o-r-(d)
+t-a-r-(d)
 d-u-r
 d-u
 d-e
@@ -148,6 +153,14 @@ n-o.t-(e) 🎵
 b-a.n-a.n-(e) 🍌
 a.n-a.n-a-(s) 🍍
 p-l-u.m-(e) 🪶
+b-ou-m 💥
+t-a.p-é
+d-o.m-i.n-o
+f-a.r-i.n-(e)
+t-a-r.t-i.n-(e)
+i.m-i.t-(e)
+n-e
+m-o-(t)-(s)
 m-a-r.m-i.t-(e) 🥘
 f-u.m-é-(e) 💨
 a.m-i
@@ -169,6 +182,10 @@ z-é.r-o 0️⃣
 l-é.z-a-r-(d) 🦎
 l-i.gn-(e)
 z-o.o
+z-u-t
+z-o.n-(e)
+z-é.b-u
+b-a.z-a-r
 s-ou.r-i-(s) 🐭
 s-a.l-a.d-(e) 🥗
 t-a.ss-(e) 🍵
@@ -186,6 +203,12 @@ s-i
 s-o-l
 s-o-r-(t)
 t-i.ss-u
+t-ou.ss-(e)
+m-ou.ss-(e)
+s-eu-l
+s-a.l-u-(t)
+s-p-o-r-(t)
+s-a.l-(e)
 p-a.ss-(e)
 r-o.s=z-(e) 🌹
 m-u.s=z-é-(e) 🏛️
@@ -230,11 +253,21 @@ c-ou-r
 l-a-c
 c-ou.ch-(e)
 c-a.ch-(e)
+c-a.ch-é
+c-ou.c-ou
+c-ou.p-(e)
+c-ou.l-(e)
+c-r-a-c
+t-i-c
+t-a-c
 é.c-ou.t-(e)
 m-a-s.qu-(e) 🎭
 b-a-r.qu-(e) 🚣
 c-a-s.qu-(e) ⛑️
 m-ou-s.t-i.qu-(e) 🦟
+c-o.qu-(e)
+c-r-o.qu-(e)
+b-r-i.qu-(e) 🧱
 d-i-s.qu-(e) 💿
 m-u.s=z-i.qu-(e) 🎶
 qu-a.t-r-(e) 4️⃣
@@ -264,6 +297,7 @@ m-an.ch-o-(t) 🐧
 d-an.s-(e) 💃
 v-i.an.d-(e) 🥩
 b-an.qu-(e) 🏦
+b-an.qu-i.s=z-(e)
 l-an.gu-(e) 👅
 é.c-r-an 📺
 d-i.a.m-an-(t) 💎
@@ -352,6 +386,8 @@ n-oi-(x) 🌰
 m-i.r-oi-r 🪞
 t-r-oi-(s) 3️⃣
 s-oi-r 🌆
+v-oi.l-(e)
+t-oi.l-(e)
 t-oi-(t)
 m-oi
 t-oi
@@ -382,6 +418,12 @@ s-ui-(s)
 s-t-y.l-o 🖊️
 â.n-(e) 🫏
 p-y.j-a.m-a
+d-é.j-à
+r-â.l-é
+r-â.p-(e)
+p-â.t-(e)
+t-â.ch-(e)
+t-y.p-(e)
 b-â.t-on
 à
 l-à
@@ -602,7 +644,10 @@ f-i=y-è.r-(e)
 t-a.x=ks-i 🚕
 b-o.x=ks-(e) 🥊
 s-a.x=ks-o.ph-o.n-(e) 🎷
-k-l-a.x=ks-on 📯
+e=è-x=ks.t-r-a
+l-u.x=ks-(e)
+b-o.x=ks-eu-r
+t-e=è-x=ks.t-(e)
 e=è.x=gz-em.p-l-(e)
 e=è.x=gz-a-c-t
 e=è-x=ks.p-l-o.r-(e)
@@ -628,6 +673,9 @@ s-t-a.t=s-i=y-on ⛽
 in.v-i.t-a.t=s-i=y-on 💌
 r-é.c-r-é.a.t=s-i=y-on
 a-c.t=s-i=y-on
+é.m-o.t=s-i=y-on
+o.p-é.r-a.t=s-i=y-on
+n-a.t-a.t=s-i=y-on
 c-r-ay.on ✏️
 v-oy.a.g=j-(e) 🧳
 r-oy.au.m-(e) 👑
@@ -693,6 +741,8 @@ b-l-an-(c)
 p-l-om-(b)
 b-an-(c)
 g=j-en.t-i-(l)
+p-e=è-r.s-i-(l)
+f-u.s=z-i-(l)
 k-i.w-i 🥝
 w=v-a.g-on 🚃
 o-r.ch=k-i.d-é-(e) 🌺
@@ -732,3 +782,139 @@ c-l-o.ch-(e)
 s-en-(t)
 r-e.v-e.n-u
 p-a-(s)
+
+# ── Mots des petits livres, des devinettes et des textes de fluence ──
+ou
+p-ou-r
+r-ou-(e)-(s)
+d-u.r-(e)
+p-l-u.m-(e)-(s)
+m-u-r-(s)
+l-i.v-r-(e)-(s)
+a-r.b-r-(e)-(s)
+l-ou-(p)-(s)
+p-ou.l-(e)-(s)
+m-ou.ch-(e)-(s)
+t-ou.t-(e)
+t-ou-(s)
+b-ou-(t)
+b-a-(t)
+f-i.n-i
+f-i.n-i-(e)
+f-i.ch-u
+f-i.g-u.r-(e)
+t-ou-r
+p-a-r.t-i-r
+p-r-o.p-r-(e)
+f-i-l-m-(s)
+c-ou
+c-ou.v-(e)
+c-o-r-(p)-(s)
+c-r-i-(e)
+g-a.l-o.p-(e)
+c-o.c-o.r-i.c-o
+l-o.c-o.m-o.t-i.v-(e)
+t-a.p-(e)
+t-a.p-(e)-(s)
+r-e.g-a-r.d-(e)
+r-e.g-a-r.d-(e)-(s)
+r-e.m-u-(e)
+f-u.m-(e)
+qu-eu-(e)
+qu-an-(d)
+g-an-(t)-(s)
+j-am.b-(e)-(s)
+en.c-r-(e)
+en.t-en-(d)-(s)
+r-en-(d)
+p-r-en-(d)
+s-an-(s)
+d-e.d-an-(s)
+s-on-(t)
+f-on-(t)
+f-on-(d)
+m-on.d-(e)
+g-r-on.d-(e)
+t-r-om.p-(e)
+c-on.t-r-(e)
+en.f-in
+c-ou.s=z-in
+l-u.t-in-(s)
+ch-am.p-i.gn-on-(s)
+v-oi-(s)
+v-oi.t-u.r-(e)-(s)
+p-oi.r-(e)-(s)
+b-e.s=z-oin
+s-ui-(t)
+p-ou.ss-(e)
+g-r-o.ss-(e)
+g-r-i.s=z-(e)
+s-i.gn-(e)
+n-u.m-é.r-o
+ch-au.d-(e)
+au-(x)
+au.t-ou-r
+au.ss-i
+f-au-(t)
+p-eau
+a.n-i.m-au-(x)
+c-r-ê.p-(e)-(s)
+l-è.ch-(e)
+a.l-o-r-(s)
+c-ou.p-(ent)
+t-om.b-(ent)
+d-o-r.m-(ent)
+b-oi.v-(ent)
+r-i-(ent)
+ch-e=è-r.ch-(ent)
+a.rr-i.v-(ent)
+s-e=è.rr-(e)
+v-e=è-r.t-(e)
+p-a.tt-(e)-(s)
+c-a.r-o.tt-(e)-(s)
+ch-au.ss-e=è.tt-(e)-(s)
+c-o.ll-(e)
+c-a.ss-é
+c-a.ss-é-(e)
+m-a.rr-on-(s)
+ai.l-(e)-(s)
+b-ai.ss-(e)
+ai.m-e.r-ai-(t)
+m-et=è
+en.t-r-er=é
+a.rr-ê.t-er=é
+c-ou.l-er=é
+(h)-ou
+b-ou-(h)
+(h)-au-(t)
+(h)-eu.r-(e)-(s)
+(h)-a.b-i.t-(e)
+(h)-a.b-i-(t)-(s)
+(h)-o.m-a-r-(d)-(s)
+d-ou-(x)
+a.c=s-i.d-(e)
+e=è.ss-en.c=s-(e)
+o.r-a.g=j-(e)
+r-an.g=j-(e)
+p-a-r.t-a.g=j-(e)
+m-a.g=j-i.qu-(e)
+f-eu.ill=y-(e)-(s)
+r-é.v-e=è.ill=y-(e)
+l-en.d-e.m-ain
+a.pp-é.t-i-(t)
+a-t.ch-ou-m
+a.tt-r-a.p-(e)
+e=è.x=gz-a-c.t-(e)
+d-r-a-(p)
+a.m-i-(s)
+l-eu-r-(s)
+t-r-ou-(s)
+d-é-(s)
+s-k-i-(s)
+l-é.g-u.m-(e)-(s)
+g-r-an.d-(e)-(s)
+o.r-e=è.ill=y-(e)-(s)
+r-o.s=z-(e)-(s)
+b-i.s=z-ou-(s)
+d-i.r-(e)
+p-e=è-r.d-u-(e)

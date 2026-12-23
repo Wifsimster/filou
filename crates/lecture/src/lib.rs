@@ -22,6 +22,8 @@ pub fn contenu_cp() -> Result<Contenu, Vec<String>> {
         progression: include_str!("../../../contenu/cp/progression.toml"),
         lexique: include_str!("../../../contenu/cp/lexique.txt"),
         phrases: include_str!("../../../contenu/cp/phrases.txt"),
+        devinettes: include_str!("../../../contenu/cp/devinettes.txt"),
+        livres: include_str!("../../../contenu/cp/livres.txt"),
         recits: include_str!("../../../contenu/cp/recits.toml"),
         images: include_str!("../../../contenu/cp/images.txt"),
     })

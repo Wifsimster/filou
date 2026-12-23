@@ -35,6 +35,12 @@ const SCHEMA: &str = "
         region TEXT NOT NULL,
         PRIMARY KEY (enfant, niveau, region)
     );
+    CREATE TABLE IF NOT EXISTS livre_lu (
+        enfant INTEGER NOT NULL REFERENCES enfant(id) ON DELETE CASCADE,
+        niveau TEXT NOT NULL,
+        etape TEXT NOT NULL,
+        PRIMARY KEY (enfant, niveau, etape)
+    );
     CREATE TABLE IF NOT EXISTS suivi (
         enfant INTEGER NOT NULL REFERENCES enfant(id) ON DELETE CASCADE,
         competence TEXT NOT NULL,
@@ -171,6 +177,10 @@ impl Base {
         self.colonne("SELECT region FROM recit_lu WHERE enfant = ?1 AND niveau = ?2", enfant, niveau)
     }
 
+    pub fn livres_lus(&self, enfant: i64, niveau: &str) -> Result<HashSet<String>> {
+        self.colonne("SELECT etape FROM livre_lu WHERE enfant = ?1 AND niveau = ?2", enfant, niveau)
+    }
+
     fn colonne(&self, sql: &str, enfant: i64, niveau: &str) -> Result<HashSet<String>> {
         self.0.prepare(sql)?.query_map(params![enfant, niveau], |l| l.get(0))?.collect()
     }
@@ -188,6 +198,14 @@ impl Base {
         self.0.execute(
             "INSERT INTO recit_lu (enfant, niveau, region) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING",
             params![enfant, niveau, region],
+        )?;
+        Ok(())
+    }
+
+    pub fn finir_livre(&self, enfant: i64, niveau: &str, etape: &str) -> Result<()> {
+        self.0.execute(
+            "INSERT INTO livre_lu (enfant, niveau, etape) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING",
+            params![enfant, niveau, etape],
         )?;
         Ok(())
     }

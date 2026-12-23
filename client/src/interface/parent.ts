@@ -4,7 +4,7 @@ import { api, ErreurServeur, type CgpProgres, type Enfant, type Progres } from '
 import type { Moteur } from '../rendu/moteur';
 import type { Audio } from '../son/audio';
 import { preparer } from '../son/enregistrement';
-import { attendre, h } from './dom';
+import { attendre, h, image } from './dom';
 import { portrait } from './portrait';
 
 interface Contexte {
@@ -121,6 +121,7 @@ async function progres(_c: Contexte, enfant: Enfant | null): Promise<HTMLElement
   const p = await api.progres(enfant.id);
   const acquis = p.cgp.filter((c) => c.acquis).length;
   const encours = p.cgp.filter((c) => etat(c) === 'encours').length;
+  const lus = p.livres.filter((l) => l.lu);
   const graphie = (id: string) => p.cgp.find((c) => c.cgp === id)?.graphie ?? id;
   return h(
     'div',
@@ -131,7 +132,9 @@ async function progres(_c: Contexte, enfant: Enfant | null): Promise<HTMLElement
       h('b', {}, String(acquis)),
       ` ${acquis > 1 ? 'sons acquis' : 'son acquis'}, `,
       h('b', {}, String(encours)),
-      ` en cours, sur ${p.cgp.length} au programme du CP.`,
+      ` en cours, sur ${p.cgp.length} au programme du CP. `,
+      h('b', {}, String(lus.length)),
+      ` ${lus.length > 1 ? 'petits livres lus' : 'petit livre lu'} sur ${p.livres.length}.`,
     ),
     h(
       'div.colonnes',
@@ -157,6 +160,8 @@ async function progres(_c: Contexte, enfant: Enfant | null): Promise<HTMLElement
       h(`span.pastille.${etat(c)}`, { title: `${c.exemple} : ${c.reussites} réussites, ${c.erreurs} erreurs` }, h('b', {}, c.graphie), h('small', {}, c.exemple)),
     ),
     h('p.aide', {}, 'Un son est « acquis » quand il est lu juste plusieurs fois, à plusieurs jours d’intervalle.'),
+    lus.length > 0 &&
+      h('section.periode', {}, h('header', {}, h('h3', {}, 'Petits livres lus')), h('div.pastilles', {}, ...lus.map((l) => h('span.pastille.titre-lu', {}, image(l.couverture), l.titre)))),
   );
 }
 

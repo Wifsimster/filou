@@ -10,13 +10,15 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
-use filou_lecture::contenu::Fluence;
-use filou_lecture::epreuve::{Compositeur, MotVu, Reponse, reponses_du_recit, voix};
+use filou_lecture::contenu::{Fluence, Histoire, Livre, Page};
+use filou_lecture::epreuve::{
+    COMPREHENSION_PHRASE, COMPREHENSION_RECIT, Compositeur, ECRITURE_PHRASE, MotVu, Reponse, reponses_a, voix,
+};
 use filou_lecture::maitrise::competence_cgp;
 use filou_lecture::{Contenu, Epreuve, Hasard};
 use serde::{Deserialize, Serialize};
 
-use crate::aventure::{self, RegionVue};
+use crate::aventure::{self, LivreVu, RegionVue};
 use crate::base::{Base, Confusion, Enfant, Journee, MesureFluence, Rate, Resultat as ResultatEpreuve};
 
 pub struct Jeu {
@@ -83,10 +85,12 @@ pub fn routes(jeu: Arc<Jeu>) -> Router {
         .route("/enfants/{id}/promenade", get(promenade))
         .route("/enfants/{id}/reponses", post(repondre))
         .route("/enfants/{id}/recits/{region}", post(finir_recit))
+        .route("/enfants/{id}/livres/{etape}", post(finir_livre))
         .route("/enfants/{id}/progres", get(progres))
         .route("/enfants/{id}/vus", put(noter_vus))
         .route("/enfants/{id}/fluences", post(mesurer_fluence))
         .route("/recits/{region}", get(recit))
+        .route("/livres/{etape}", get(livre))
         .route("/fluences", get(fluences))
         .route("/sons", get(sons))
         .route("/sons/{id}", get(ecouter_son).put(enregistrer_son).delete(effacer_son))
@@ -137,6 +141,7 @@ struct Aventure {
     enfant: Enfant,
     niveau: String,
     regions: Vec<RegionVue>,
+    livres: Vec<LivreVu>,
     /// Combien de sons méritent une promenade de révision.
     a_revoir: usize,
 }
@@ -151,13 +156,24 @@ fn regions_de(jeu: &Jeu, base: &Base, id: i64) -> Result<Vec<RegionVue>, Erreur>
     ))
 }
 
+fn livres_de(jeu: &Jeu, base: &Base, id: i64) -> Result<Vec<LivreVu>, Erreur> {
+    let c = jeu.contenu;
+    Ok(aventure::livres(
+        c,
+        &base.quetes_faites(id, &c.niveau)?,
+        &base.livres_lus(id, &c.niveau)?,
+        &base.vus_en_classe(id)?,
+    ))
+}
+
 async fn aventure(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Aventure> {
     let base = jeu.base();
     let enfant = base.enfant(id)?.ok_or(Erreur::Introuvable)?;
     let regions = regions_de(&jeu, &base, id)?;
+    let livres = livres_de(&jeu, &base, id)?;
     let carnet = base.carnet(id)?;
     let a_revoir = carnet.a_revoir(maintenant()).iter().filter(|c| c.starts_with("cgp:")).count();
-    Ok(Json(Aventure { enfant, niveau: jeu.contenu.nom.clone(), regions, a_revoir }))
+    Ok(Json(Aventure { enfant, niveau: jeu.contenu.nom.clone(), regions, livres, a_revoir }))
 }
 
 #[derive(Serialize)]
@@ -218,7 +234,7 @@ struct EcartRecu {
 async fn repondre(State(jeu): Partage, Path(id): Path<i64>, Json(r): Json<Resultats>) -> Fait {
     let connue = |c: &str| match c.strip_prefix("cgp:") {
         Some(cgp) => jeu.contenu.cgp(cgp).is_some(),
-        None => c == "comprehension:phrase" || c == "comprehension:recit",
+        None => [COMPREHENSION_PHRASE, COMPREHENSION_RECIT, ECRITURE_PHRASE].contains(&c),
     };
     let acquis: Vec<String> = r.acquis.into_iter().filter(|c| connue(c)).collect();
     let rates: Vec<Rate> = r
@@ -236,38 +252,84 @@ async fn repondre(State(jeu): Partage, Path(id): Path<i64>, Json(r): Json<Result
     Ok(StatusCode::NO_CONTENT)
 }
 
-// ───────────────────────── Récits ─────────────────────────
+// ───────────────────────── Récits et livres ─────────────────────────
 
 #[derive(Serialize)]
-struct PhraseVue {
+struct PageVue {
     texte: String,
     voix: String,
     mots: Vec<MotVu>,
+    /// Le dessin, à ne montrer qu'une fois la page lue.
+    images: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct QuestionVue {
+    texte: String,
+    reponses: Vec<Reponse<String>>,
+}
+
+#[derive(Serialize)]
+struct HistoireVue {
+    pages: Vec<PageVue>,
+    questions: Vec<QuestionVue>,
+}
+
+fn histoire_vue(jeu: &Jeu, histoire: &Histoire) -> HistoireVue {
+    let page = |p: &Page| PageVue {
+        texte: p.texte.clone(),
+        voix: voix(&p.texte),
+        mots: jeu.compositeur.vues_du_texte(&p.texte),
+        images: p.images.clone(),
+    };
+    let mut hasard = hasard();
+    HistoireVue {
+        pages: histoire.pages.iter().map(page).collect(),
+        questions: histoire
+            .questions
+            .iter()
+            .map(|q| QuestionVue { texte: q.texte.clone(), reponses: reponses_a(q, &mut hasard) })
+            .collect(),
+    }
 }
 
 #[derive(Serialize)]
 struct RecitVu {
     intro: String,
     fin: String,
-    phrases: Vec<PhraseVue>,
-    question: String,
-    reponses: Vec<Reponse<String>>,
+    #[serde(flatten)]
+    histoire: HistoireVue,
 }
 
 async fn recit(State(jeu): Partage, Path(region): Path<String>) -> Resultat<RecitVu> {
     let r = jeu.contenu.recits.iter().find(|r| r.region == region).ok_or(Erreur::Introuvable)?;
-    let phrases = r
-        .phrases
-        .iter()
-        .map(|t| PhraseVue { texte: t.clone(), voix: voix(t), mots: jeu.compositeur.vues_du_texte(t) })
-        .collect();
-    Ok(Json(RecitVu {
-        intro: r.intro.clone(),
-        fin: r.fin.clone(),
-        phrases,
-        question: r.question.clone(),
-        reponses: reponses_du_recit(&r.bonne, &r.mauvaises, &mut hasard()),
-    }))
+    let histoire = histoire_vue(&jeu, &r.histoire);
+    Ok(Json(RecitVu { intro: r.intro.clone(), fin: r.fin.clone(), histoire }))
+}
+
+#[derive(Serialize)]
+struct LivreOuvert {
+    titre: String,
+    couverture: String,
+    #[serde(flatten)]
+    histoire: HistoireVue,
+}
+
+fn livre_de<'a>(jeu: &'a Jeu, etape: &str) -> Result<&'a Livre, Erreur> {
+    let rang = jeu.contenu.rang_etape(etape).ok_or(Erreur::Introuvable)?;
+    jeu.contenu.livres.iter().find(|l| l.etape == rang).ok_or(Erreur::Introuvable)
+}
+
+async fn livre(State(jeu): Partage, Path(etape): Path<String>) -> Resultat<LivreOuvert> {
+    let l = livre_de(&jeu, &etape)?;
+    let histoire = histoire_vue(&jeu, &l.histoire);
+    Ok(Json(LivreOuvert { titre: l.titre.clone(), couverture: l.couverture.clone(), histoire }))
+}
+
+async fn finir_livre(State(jeu): Partage, Path((id, etape)): Path<(i64, String)>) -> Fait {
+    livre_de(&jeu, &etape)?;
+    jeu.base().finir_livre(id, &jeu.contenu.niveau, &etape)?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn finir_recit(State(jeu): Partage, Path((id, region)): Path<(i64, String)>) -> Fait {
@@ -301,6 +363,7 @@ struct Progres {
     confusions: Vec<Confusion>,
     journees: Vec<Journee>,
     fluences: Vec<MesureFluence>,
+    livres: Vec<LivreVu>,
 }
 
 async fn progres(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Progres> {
@@ -333,7 +396,8 @@ async fn progres(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Progres> 
     for c in &mut confusions {
         c.attendu = c.attendu.trim_start_matches("cgp:").to_owned();
     }
-    Ok(Json(Progres { enfant, cgp, confusions, journees: base.journees(id)?, fluences: base.fluences(id)? }))
+    let livres = livres_de(&jeu, &base, id)?;
+    Ok(Json(Progres { enfant, cgp, confusions, journees: base.journees(id)?, fluences: base.fluences(id)?, livres }))
 }
 
 #[derive(Deserialize)]

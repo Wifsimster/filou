@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import type { Aventure, Enfant } from '../src/api';
+import type { Aventure, Enfant, Livre } from '../src/api';
 import { ManetteDeTest } from './manette';
 import { Robot } from './robot';
 
@@ -69,11 +69,81 @@ test('une erreur de lecture est accompagnée, puis le récit ouvre la région su
   await robot.marcher();
   const epreuves = await robot.quete({ fautes: 1 });
   expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['sort', 'image', 'forge', 'phrase']));
+  await robot.plusTard();
   await robot.retour();
 
   const progres = await (await request.get(`/api/enfants/${enfant.id}/progres`)).json();
   const [jour] = progres.journees;
   expect(jour.justes).toBe(jour.epreuves - 1);
+});
+
+test('une quête offre un petit livre, rangé ensuite dans la bibliothèque', async ({ page, request }) => {
+  const enfant = await creer(request, 'Léa');
+  await avancer(request, enfant, 7);
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Léa');
+  await robot.marcher();
+  const epreuves = await robot.quete();
+  // Dès la première période, on écrit une phrase entière.
+  expect(epreuves.map((e) => e.genre)).toContain('train');
+  const livre = (await (await request.get('/api/livres/1-8')).json()) as Livre;
+  const lire = page.getByRole('button', { name: 'Lire maintenant' });
+  await expect(lire).toBeVisible({ timeout: 90_000 });
+  await robot.livre(livre, () => lire.click());
+  await robot.retour();
+
+  await page.getByRole('button', { name: 'La bibliothèque' }).click();
+  const tome = page.getByRole('button', { name: livre.titre });
+  await expect(tome.locator('.etoile')).toBeVisible();
+  await expect(page.locator('.tome.ferme')).toHaveCount(0);
+  // Un livre déjà lu se rouvre, et se referme quand on veut.
+  await tome.click();
+  await page.getByRole('button', { name: 'Ouvrir le livre' }).click();
+  await expect(page.locator('.numero')).toHaveText(`1 / ${livre.pages.length}`);
+  await page.getByRole('button', { name: 'Arrêter' }).click();
+  await robot.retour();
+  const { livres } = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+  expect(livres.filter((l) => l.lu).map((l) => l.etape)).toEqual(['1-8']);
+});
+
+test('seul le premier essai de lecture compte, et une erreur fait relire le livre', async ({ page, request }) => {
+  const enfant = await creer(request, 'Tom');
+  await avancer(request, enfant, 6);
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Tom');
+  const lire = async (etape: string, surPage?: (n: number, livre: Livre) => Promise<void>) => {
+    const livre = (await (await request.get(`/api/livres/${etape}`)).json()) as Livre;
+    await page.getByRole('button', { name: 'La bibliothèque' }).click();
+    await expect(page.locator('.tome:not(.ferme)')).toHaveCount(4);
+    await robot.livre(livre, () => page.getByRole('button', { name: livre.titre, exact: true }).click(), (n) => surPage?.(n, livre) ?? Promise.resolve());
+    await robot.retour();
+    return (await (await request.get(`/api/enfants/${enfant.id}/progres`)).json()).journees as { epreuves: number; justes: number }[];
+  };
+
+  // Une page dite par le jeu : l'histoire reste un plaisir, sans rien prouver.
+  const ecoute = await lire('1-3', async (n) => {
+    if (n === 0) await page.getByRole('button', { name: 'Écouter la phrase' }).click({ timeout: 30_000 });
+  });
+  expect(ecoute).toEqual([]);
+
+  // La première question est réussie, la seconde ratée : on relit, dessins compris.
+  const ratee = await lire('1-6', async (n, livre) => {
+    if (n >= 0) return;
+    const mauvaise = livre.questions.at(-1)!.reponses.find((r) => !r.juste)!.valeur;
+    await page.locator('.question .carte', { has: page.locator(`img[src$="/${mauvaise}.svg"]`) }).click();
+    for (const i of livre.pages.keys()) {
+      await expect(page.locator('.numero')).toHaveText(`${i + 1} / ${livre.pages.length}`, { timeout: 30_000 });
+      await expect(page.locator('.illustration')).toHaveClass(/vue/);
+      await page.getByRole('button', { name: 'Page suivante' }).click();
+    }
+    await expect(page.locator('.question .carte')).toHaveCount(3);
+  });
+  expect(ratee).toMatchObject([{ epreuves: 1, justes: 0 }]);
+
+  // Le relire sans faute n'efface pas la première lecture et n'en ajoute pas.
+  expect(await lire('1-6')).toMatchObject([{ epreuves: 1, justes: 0 }]);
 });
 
 test('une quête entière se joue à la manette', async ({ page, request }) => {
@@ -100,6 +170,9 @@ test('une quête entière se joue à la manette', async ({ page, request }) => {
   await manette.pousser(0, 0);
   const epreuves = await robot.quete({ fautes: 1 });
   expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['pierre', 'chasse', 'sort', 'image', 'forge', 'phrase']));
+  // Le livre gagné attendra : B, comme partout, referme.
+  await expect(page.locator('.cadeau')).toBeVisible({ timeout: 90_000 });
+  await manette.presser('B');
   await robot.retour();
   // Une secousse par réussite, aucune pour l'erreur.
   expect(await manette.secousses()).toBe(epreuves.length);

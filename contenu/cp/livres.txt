@@ -1,0 +1,450 @@
+# Les petits livres : un par quête, offert quand elle est finie.
+#
+#   == étape | titre | image de couverture
+#   texte de la page | images qui apparaissent une fois la page lue
+#   ? question, dite à voix haute | bonne réponse | autre | autre
+#
+# Le titre et les pages sont lus par l'enfant : tout doit être déchiffrable à
+# l'étape du livre, et le chargement refuse le reste. Les questions sont dites
+# par la voix du jeu, leurs mots sont donc libres. Les mauvaises réponses sont
+# prises dans l'histoire quand c'est possible : avoir vu l'image ne suffit pas,
+# il faut avoir compris.
+
+# ───────────────────────── La prairie ─────────────────────────
+
+== 1-3 | La, la, la ! | 🎵
+Lulu, Léo, Lili ! | 🐸 👦 👧
+Léo a lu, Lulu a lu. | 👦 🐸 📖
+Lili ? La, la, la ! | 👧 🎵
+? Qui chante au lieu de lire ? | 👧 | 👦 | 🐸
+
+== 1-4 | L'ara rira | 🦜
+Lili a lu, Lili a ri. | 👧 📖 😂
+Léo a ri, Lulu a ri. | 👦 🐸 😂
+L'ara ? Il lira. | 🦜 📖
+Il rira, l'ara ! | 🦜 😂
+? Qui va bientôt lire ? | 🦜 | 👦 | 🐸
+
+== 1-5 | L'ara a filé | 🦜
+L'ara a lu, l'ara a ri. | 🦜 📖 😂
+Il a filé, l'ara ! | 🦜 💨
+Léo ? Il a filé, il a filé ! | 👦 💨
+Lili a ri, Lulu a ri. | 👧 🐸 😂
+? Qui est parti en premier ? | 🦜 | 👦 | 👧
+
+== 1-6 | L'or | 🪙
+Lili a l'or, l'or joli ! | 👧 🪙
+L'ara a filé : il a l'or ! | 🦜 💨 🪙
+Léo a filé : il a l'ara ! | 👦 💨 🦜
+Lili a l'or ! L'ara a ri. | 👧 🪙 🦜 😂
+? Qui a pris l'or de Lili ? | 🦜 | 🐸 | 👦
+? Qui a rattrapé l'ara ? | 👦 | 🐸 | 👧
+
+== 1-7 | Filou a roulé | 🦊
+Filou a joué, Loulou a joué. | 🦊 🐶 🎮
+Filou a roulé, roulé, roulé ! | 🦊 🛞
+Loulou a filé : il a Filou ! | 🐶 💨 🦊
+Ouf ! Filou a ri. | 🦊 😂
+? Qui a roulé ? | 🦊 | 🐶 | 👧
+? Qui a rattrapé Filou ? | 🐶 | 👧 | 🦜
+
+== 1-8 | Le joujou a filé | 🧸
+Léo a le joujou, le joli joujou. | 👦 🧸
+Il a joué, il a ri. | 👦 🎮 😂
+Le joujou a filé ! | 🧸 💨
+Loulou a filé : il a le joujou ! | 🐶 💨 🧸
+Ouf ! Léo a ri, Loulou a ri. | 👦 🐶 😂
+? Qui a rattrapé le joujou ? | 🐶 | 🦊 | 👧
+
+# ───────────────────────── La forêt ─────────────────────────
+
+== 2-1 | Le fil | 🧵
+Lulu a le fil. | 🐸 🧵
+L'ara a filé : il a le fil ! | 🦜 💨 🧵
+Ouf ! Lulu a la fleur. | 🐸 🌸
+L'ara a joué, l'ara a ri. | 🦜 🎮 😂
+Lulu a le fil, la fleur, le jeu ! | 🐸 🧵 🌸 🎮
+? Qui a tout, à la fin ? | 🐸 | 🦜 | 👦
+? Qui a pris le fil de Lulu ? | 🦜 | 🐶 | 👦
+
+== 2-2 | La jolie fée | 🧚
+La jolie fée lit. | 🧚 📖
+Le rat joue. | 🐀 🎮
+Il rit fort ! | 🐀 😂
+La fée a ri. | 🧚 😂
+Le rat lit. La fée joue ! | 🐀 📖 🧚 🎮
+? Que fait le rat, à la fin ? | 📖 | 🎮 | 🛏️
+
+== 2-3 | Le foulard vole | 🧣
+Léo a le vélo. | 👦 🚲
+Il roule, il roule ! | 👦 🚲 💨
+Le foulard vole ! | 🧣 💨
+L'ara a vu le foulard. | 🦜 👀 🧣
+Il vole, il vole, il l'a ! | 🦜 🧣
+Léo rit fort. | 👦 😂
+? Qu'est-ce qui s'est envolé ? | 🧣 | 🚲 | 📕
+? Qui a rattrapé le foulard ? | 🦜 | 👦 | 🐸
+
+== 2-4 | Le loup a peur | 🐺
+Le loup a vu la poule. | 🐺 👀 🐔
+La poule a peur. | 🐔 😨
+La vache a vu le loup. | 🐮 👀 🐺
+Le loup a peur ! | 🐺 😨
+Il file par le pré. | 🐺 💨
+? Qui a fait peur au loup ? | 🐮 | 🐔 | 🐱
+? Qui voulait attraper la poule ? | 🐺 | 🐱 | 🐮
+
+== 2-5 | La tarte | 🥧
+Papa a la tarte. | 👨 🥧
+Il ouvre la porte. | 👨 🚪
+La tortue a vu la tarte. | 🐢 👀 🥧
+Vite, vite, la tortue ! | 🐢 💨
+La petite tortue a tout ! | 🐢 🥧 😋
+Papa rit fort. | 👨 😂
+? Qui a pris la tarte ? | 🐢 | 🐱 | 👶
+? Que fait papa, à la fin ? | 😂 | 😡 | 😴
+
+== 2-6 | Le robot a peur | 🤖
+Le petit robot dort. | 🤖 😴
+Bébé touche la radio. | 👶 📻
+La radio joue fort ! | 📻 🎵
+Le robot a peur. | 🤖 😨
+Chut, petit bébé ! | 🤫 👶
+Le robot dort tout le jour. | 🤖 😴
+? Qu'est-ce qui a fait peur au robot ? | 📻 | 🚪 | 🐱
+? Que fait le robot, à la fin ? | 😴 | 😂 | 📖
+
+== 2-7 | La moto du lama | 🦙
+Le lama a une jolie moto. | 🦙 🏍️
+Il roule vite, vite, vite ! | 🦙 🏍️ 💨
+Une mouche vole. | 🪰 💨
+Le lama a vu la mouche. | 🦙 👀 🪰
+Boum ! Le mur ! | 🏍️ 💥 🧱
+Le lama n'a pas mal. Ouf ! | 🦙 😄
+? Dans quoi le lama est-il rentré ? | 🧱 | 🚪 | 🌳
+? Pourquoi le lama ne regardait-il plus la route ? | 🪰 | 🌙 | 🎹
+
+== 2-8 | Zéro mouche | 0️⃣
+Le lézard du zoo dort. | 🦎 😴
+Une mouche adore la vigne. | 🪰 🍇
+Le lézard a vu la mouche. | 🦎 👀 🪰
+Zut ! La mouche file. | 🪰 💨
+Zéro mouche ! Le lézard dort. | 🦎 0️⃣ 😴
+? Combien de mouches le lézard a-t-il attrapées ? | 0️⃣ | 3️⃣ | 4️⃣
+? Qu'est-ce que la mouche adore ? | 🍇 | 🌹 | 🍌
+
+== 2-9 | La soupe de l'ours | 🍲
+L'ours a de la soupe. | 🐻 🍲
+La souris passe sous la porte. | 🐭 🚪
+L'ours a vu la souris. | 🐻 👀 🐭
+L'ours sort une petite tasse. | 🐻 🍵
+La souris a sa soupe ! | 🐭 🍲
+L'ours sourit. | 🐻 😄
+? Que veut la souris ? | 🍲 | 🥗 | 🦴
+? Par où passe la souris ? | 🚪 | 🛏️ | 🚌
+
+== 2-10 | La surprise de la souris | 🎁
+La souris a une surprise. | 🐭 🎁
+Le chat est sur le mur. | 🐱 🧱
+La souris pose la surprise. | 🐭 🎁
+Le chat ouvre : une rose et une fusée ! | 🐱 🌹 🚀
+Le chat est parti sur la lune ! | 🐱 🚀 🌙
+Bisou, petite souris ! | 😘 🐭
+? Qu'y a-t-il dans la surprise, avec la rose ? | 🚀 | 🧸 | 🍌
+? À qui la souris fait-elle une surprise ? | 🐱 | 🐶 | 🐻
+
+# ───────────────────────── La montagne ─────────────────────────
+
+== 3-1 | L'école du koala | 🏫
+Le koala a la clé de l'école. | 🐨 🔑 🏫
+Le canard a le sac et la carte. | 🦆 🎒 🗺️
+Le crabe a du chocolat. | 🦀 🍫
+Et le crocodile ? Il dort ! | 🐊 😴
+Coucou, crocodile ! Il est midi ! | 👋 🐊
+Le crocodile court vite ! | 🐊 🏃
+? Qui dormait ? | 🐊 | 🐨 | 🦆
+? Qu'est-ce que le crabe apporte ? | 🍫 | 🎒 | 🔑
+
+== 3-2 | Qui a le masque ? | 🎭
+La musique joue. | 🎶
+Qui est sous le masque ? | 🎭 ❓
+Le canard ? Il a le casque. | 🦆 ⛑️
+Le crabe ? Il est sur la barque. | 🦀 🚣
+Le masque rit... | 🎭 😂
+Coucou ! Le koala a le masque. | 🐨 🎭
+? Qui était sous le masque ? | 🐨 | 🦆 | 🦀
+? Où est le crabe ? | 🚣 | 🏫 | 🌳
+
+== 3-3 | La guitare du tigre | 🎸
+Le tigre joue de la guitare. | 🐯 🎸
+Il glisse sur le bord du lac. | 🐯 💨
+Plouf ! La guitare coule. | 🎸 🌊
+Le tigre est triste. | 🐯 😢
+Le gros crabe sort de la vague. | 🦀 🌊
+Il a la guitare ! Il joue, le tigre rit. | 🦀 🎸 🐯 😂
+? Où la guitare est-elle tombée ? | 🌊 | 🔥 | 🌳
+? Qui a retrouvé la guitare ? | 🦀 | 🐨 | 🦆
+
+== 3-4 | Tout danse | 💃
+Le panda danse dans la chambre. | 🐼 💃
+Boum ! La lampe danse. | 🪔 💥
+La plante danse sur le tambour. | 🪴 🥁
+Maman est devant la porte. | 👩 🚪
+Le panda a peur. | 🐼 😨
+Maman chante et danse avant de dormir ! | 👩 🎤 💃
+? Que fait maman, à la fin ? | 💃 | 😡 | 📖
+? Qui dansait en premier ? | 🐼 | 👩 | 🐧
+
+== 3-5 | Le vent et la tente | 🌬️
+Un enfant dort dans la tente. | 🧒 😴 ⛺
+Le vent entre. La tente tremble. | 🌬️ ⛺
+Le grand vent emporte la tente ! | 🌬️ ⛺ 💨
+L'enfant court, court dans le pré. | 🧒 🏃
+Il entend une vache. | 🧒 👂 🐮
+La vache a la tente sur le dos ! | 🐮 ⛺
+? Qui a emporté la tente ? | 🌬️ | 🌧️ | 🌊
+? Où était la tente, à la fin ? | 🐮 | 🌳 | 🏫
+
+== 3-6 | Le dragon et le violon | 🐉
+Le lion et le cochon sont dans un avion. | 🦁 🐷 ✈️
+Un dragon passe sous l'avion. | 🐉 ✈️
+Le cochon tremble. | 🐷 😨
+Le lion a une idée : son violon ! | 🦁 💡 🎻
+Le dragon entend le violon. | 🐉 👂 🎻
+Il danse dans le vent. Il est mignon ! | 🐉 💃 🌬️
+? De quoi joue le lion ? | 🎻 | 🎸 | 🥁
+? Que fait le dragon quand il entend la musique ? | 💃 | 😴 | 😢
+
+== 3-7 | Le lapin malin | 🐰
+Un matin, le lutin entre dans le jardin. | 🌅 🧝 🏡
+Il emporte les champignons du lapin ! | 🧝 🍄 💨
+Le lapin malin grimpe sur un sapin. | 🐰 🎄
+Boum ! Il tombe sur le lutin. | 🐰 💥 🧝
+Le lutin rend les champignons. | 🧝 🍄 🐰
+Le lapin invite le lutin et le poussin. | 🐰 🧝 🐤
+? Qu'a pris le lutin ? | 🍄 | 🥚 | 🍌
+? Où grimpe le lapin ? | 🎄 | 🧱 | ⛰️
+
+== 3-8 | Le roi veut une étoile | ⭐
+Un soir, le roi voit une étoile. | 🌆 🤴 ⭐
+Il veut l'étoile ! | 🤴 💭 ⭐
+L'étoile est dans le lac froid ! | ⭐ 🌊
+Plouf ! Le roi tombe. | 🤴 💥 🌊
+Le roi voit trois étoiles ! | 🤴 ⭐ ⭐ ⭐
+Le roi boit un café et sourit. | 🤴 ☕ 😄
+? Où le roi tombe-t-il ? | 🌊 | 🔥 | 🌳
+? Que voulait le roi ? | ⭐ | 🍐 | 🚗
+
+== 3-9 | Le grand parapluie | ☂️
+La pluie tombe. L'ourson a un parapluie. | 🌧️ 🐻 ☂️
+Il voit le lapin dans un coin. | 🐻 👀 🐰
+Entre, lapin ! Puis l'oie, puis le mouton. | 🐰 🪿 🐑
+Le gros cochon entre... Crac ! | 🐷 💥 ☂️
+Zut ! Le parapluie est fichu. | ☂️ 😢
+Ouf ! La pluie est finie ! | ☀️ 😄
+? Qui est entré le premier sous le parapluie ? | 🐰 | 🪿 | 🐷
+? Pourquoi les animaux se serrent-ils ? | 🌧️ | ☀️ | 🌃
+
+# ───────────────────────── Le rivage ─────────────────────────
+
+== 4-1 | L'âne en pyjama | 🫏
+L'âne va à l'école en pyjama. | 🫏 🏫
+Là, tout le monde rit. | 🏫 😂
+L'âne est triste. Il part dans un coin. | 🫏 😢
+Le koala a une idée. | 🐨 💡
+Lundi, toute l'école est en pyjama ! | 🏫 🎉
+L'âne rit enfin ! | 🫏 😂
+? Où l'âne va-t-il en pyjama ? | 🏫 | 🏰 | 🌳
+? Qui a eu une idée ? | 🐨 | 🫏 | 🐯
+
+== 4-2 | Le château en gâteau | 🎂
+Le roi a un beau château. | 🤴 🏰
+L'oiseau pique le toit. Il est bon ! | 🐦 🏰 😋
+Le château est un gâteau ! | 🏰 🎂
+La souris coupe un bout de porte. | 🐭 🔪 🚪
+Il pleut. L'eau coule sur le gâteau. | 🌧️ 🎂
+Le roi rit et saute dans le gâteau ! | 🤴 🤸 🎂
+? En quoi est fait le château ? | 🎂 | 🧱 | 🪵
+? Qui a goûté le toit ? | 🐦 | 🐭 | 🤴
+
+== 4-3 | Le rêve du zèbre | 🦓
+Le zèbre rêve. | 🦓 💭
+Il est à une fête dans la forêt. | 🎉 🌲
+Son père danse, sa mère chante. | 🦓 💃 🦓 🎤
+Il a une crêpe sur la tête ! | 🥞 🦓
+Le matin, le zèbre est dans son lit. | 🌅 🦓 🛏️
+Et là, sur sa tête... une crêpe ! | 🦓 🥞 😨
+? Qu'est-ce que le zèbre a sur la tête ? | 🥞 | 🎩 | 🐦
+? Où se réveille le zèbre ? | 🛏️ | 🌲 | 🏫
+
+== 4-4 | Le gros œuf | 🥚
+Ma sœur a vu un gros œuf dans le foin. | 👧 👀 🥚
+Les poules sautent et chantent. | 🐔 🤸 🎤
+Crac ! L'œuf s'ouvre. | 🥚 💥
+Un petit bœuf ? Non ! | 🐂 ❌
+Un petit dragon ! Son cœur bat fort. | 🐉 ❤️
+Les poules et le dragon jouent dans le pré. | 🐔 🐉 🎮
+? Qui sort de l'œuf ? | 🐉 | 🐤 | 🐂
+? Où était l'œuf ? | 🌾 | 🌳 | 🛏️
+
+== 4-5 | La chaussette perdue | 🧦
+Le serpent a perdu sa belle chaussette. | 🐍 🧦 ❓
+Il cherche sous l'échelle : non ! | 🐍 🔍 🪜
+Il cherche dans la poubelle : non ! | 🐍 🔍 🗑️
+L'escargot arrive, très lent. | 🐌
+Il a une belle casquette. | 🐌 🧢
+La casquette est la chaussette ! | 🧢 🧦 😂
+? Qu'est-ce que le serpent a perdu ? | 🧦 | 🥕 | 🎈
+? Qui portait la chaussette sur la tête ? | 🐌 | 🐱 | 🐞
+
+== 4-6 | La reine et l'araignée | 🕷️
+La reine a une belle maison. | 👸 🏠
+Une araignée est sur sa chaise ! | 🕷️ 🪑
+La reine a peur. Elle prend son balai. | 👸 😨 🧹
+Mais l'araignée fait un foulard. | 🕷️ 🧣
+Voilà, il est pour la reine ! | 🕷️ 🧣 👸
+La reine lui fait un lait chaud. | 👸 🥛 🕷️
+? Que fait l'araignée pour la reine ? | 🧣 | 🍓 | 🎂
+? Que prend la reine quand elle a peur ? | 🧹 | 🥛 | ☂️
+
+== 4-7 | Le criquet a peur | 🦗
+Le criquet est sur un gros rocher. | 🦗 🪨
+Il ne veut plus sauter : il a peur. | 🦗 😨
+Le pompier va monter le chercher. | 🧑‍🚒 🪜
+Boum ! Le criquet saute sur son nez. | 🦗 👃
+Assez ! Pas sur mon nez ! | 🧑‍🚒 😡
+Il rit et va danser avec le criquet. | 🧑‍🚒 💃 🦗
+? Où saute le criquet ? | 👃 | ✋ | 🌸
+? Qui vient aider le criquet ? | 🧑‍🚒 | 👨 | 🐦
+
+== 4-8 | L'heure du thé | 🫖
+Il est huit heures. L'éléphant fait du thé. | 🐘 🫖
+Le hérisson arrive avec un gâteau. | 🦔 🎂
+Le téléphone ! Le phoque est perdu en mer. | 📱 🦭 🌊
+Vite, le hibou allume le phare. | 🦉 🗼
+Le phoque a vu le phare. Il arrive ! | 🦭 👀 🗼
+Il est tard, le thé est froid, mais on rit. | 🌃 🫖 😂
+? Comment le phoque retrouve-t-il son chemin ? | 🗼 | 🗺️ | 🌙
+? Qu'est-ce que le hérisson apporte ? | 🎂 | 🍎 | 💐
+
+== 4-9 | Le cygne du cirque | 🦢
+Le prince est au cirque. | 🤴 🎪
+Un cygne danse sur un gros glaçon. | 🦢 💃 🧊
+Il fait très chaud ! Le glaçon fond. | 🥵 🧊 💧
+Plouf ! Voilà une piscine. | 🦢 🏊
+C'est ça, le numéro ! | 🎪 🎉
+Merci, petit cygne ! | 🤴 🙏 🦢
+? Pourquoi le glaçon a-t-il fondu ? | 🥵 | 🌬️ | 🌃
+? Où tombe le cygne ? | 🏊 | 🛏️ | 🌳
+
+== 4-10 | Le géant des nuages | ☁️
+Un géant mange tous les nuages. | 🧔 😋 ☁️
+Alors la neige ne tombe plus. | ❄️ ❌
+Le singe est triste avec sa luge. | 🐒 😢 🛷
+Le pigeon va voir le géant. | 🕊️ 🧔
+Mange une orange et du fromage ! | 🍊 🧀
+Il neige sur le village. La luge plonge ! | ❄️ 🏘️ 🛷
+? Que mangeait le géant, au début ? | ☁️ | 🍊 | 🧀
+? Qui va parler au géant ? | 🕊️ | 🐒 | 🦒
+
+# ───────────────────────── Le château des nuages ─────────────────────────
+
+== 5-1 | Le chien du magicien | 🐕
+Le magicien cherche son chien. | 🧙‍♂️ 🔍 🐕
+Près de la rivière ? Rien. | 🏞️ ❌
+Dans le ciel ? Rien. | ☁️ ❌
+Il voit du miel sur le chemin. | 🧙‍♂️ 👀 🍯
+Il suit le miel, pas à pas. | 🧙‍♂️ 🐾 🍯
+Le chien est chez la sorcière. Il est bien ! | 🐕 🧙‍♀️ 😄
+? Où était le chien ? | 🧙‍♀️ | 🏞️ | ☁️
+? Qu'est-ce que le magicien a suivi ? | 🍯 | 🎶 | 🍂
+
+== 5-2 | Le taxi du hibou | 🚕
+Le hibou a un taxi jaune. | 🦉 🚕
+Le singe monte avec son saxophone. | 🐒 🎷 🚕
+Zut ! La radio est cassée. | 📻 ❌
+Alors le singe joue par la fenêtre. | 🐒 🎷 🪟
+Les voitures dansent. Le taxi passe ! | 🚗 💃 🚕
+Extra ! On arrive à l'heure exacte. | ⏰ 🎉
+? Qu'est-ce qui remplace la radio ? | 🎷 | 🥁 | 🔔
+? Qui conduit le taxi ? | 🦉 | 🐒 | 🐘
+
+== 5-3 | Le pain du daim | 🍞
+Ce matin, le daim prend le train. | 🌅 🦌 🚂
+Il a faim. Il a du pain. | 🦌 😋 🍞
+Un vilain canard vole son pain ! | 🦆 🍞 💨
+Soudain, tout est noir dans le train. | 🚂 🌃
+Le canard a peur. Le daim lui prend l'aile. | 🦆 😨 🦌
+Le canard rend le pain : ils sont copains. | 🦆 🍞 🦌
+? Qui a volé le pain ? | 🦆 | 🦌 | 🐒
+? Pourquoi le canard a-t-il eu peur ? | 🌃 | 🌧️ | 🐺
+
+== 5-4 | La potion du dragon | 🧪
+La maison de la sorcière est petite. | 🧙‍♀️ 🏠
+Son ami le dragon ne peut pas entrer. | 🐉 🚪 ❌
+Il est triste devant la porte. | 🐉 😢
+La sorcière a la solution : une potion ! | 🧙‍♀️ 💡 🧪
+Attention, dragon, elle pique ! | ⚠️ 🐉 🧪
+Le dragon est tout petit. Il entre enfin ! | 🐉 🏠 😄
+? Qu'est-ce que la sorcière prépare ? | 🧪 | 🍲 | 🎂
+? Qu'est-ce qui était trop petit pour le dragon ? | 🏠 | 🧹 | 🍞
+
+== 5-5 | Le crayon de Lili | ✏️
+Lili a un crayon magique. | 👧 ✏️ ✨
+Elle fait un bateau : il est vrai ! | ✏️ ⛵
+Lili part en voyage dans un royaume. | 👧 ⛵ 👑
+Le roi joue au yoyo. Il est seul. | 🤴 🪀
+Lili fait un ami pour lui. | 👧 ✏️ 🧒
+Le roi a les yeux joyeux. | 🤴 👀 😃
+? Que dessine Lili en premier ? | ⛵ | 🚗 | 🏠
+? À quoi joue le roi ? | 🪀 | 🎲 | 🎸
+
+== 5-6 | Le réveil de l'écureuil | 🐿️
+L'écureuil dort dans son fauteuil. | 🐿️ 😴 🛋️
+Le réveil crie dans son oreille ! | ⏰ 📢 👂
+L'écureuil ouvre un œil. | 🐿️ 👁️
+Il cache le réveil sous une feuille. | 🐿️ ⏰ 🍃
+La grenouille passe : la feuille crie ! | 🐸 🍃 📢
+Elle saute de peur. L'écureuil rit ! | 🐸 🤸 🐿️ 😂
+? Où l'écureuil cache-t-il le réveil ? | 🍃 | 🛋️ | 🧺
+? Qui a eu peur de la feuille ? | 🐸 | 🐝 | 🐛
+
+== 5-7 | La pomme voyage | 🍏
+La grenouille a une belle pomme. | 🐸 🍏
+Elle donne la pomme au hérisson. | 🐸 🍏 🦔
+Le hérisson la donne à l'escargot. | 🦔 🍏 🐌
+L'escargot la donne à la poule. | 🐌 🍏 🐔
+La poule la donne... à la grenouille ! | 🐔 🍏 🐸
+Elle sonne la cloche : on mange la pomme ! | 🔔 😋 🍏
+? Qui donne la pomme à la grenouille, à la fin ? | 🐔 | 🦔 | 🐌
+? À qui la grenouille donne-t-elle la pomme, au début ? | 🦔 | 🐌 | 🐔
+
+== 5-8 | Le fantôme de l'île | 👻
+Un drôle de fantôme habite sur une île. | 👻 🏝️
+Un bateau arrive. Le fantôme a peur ! | ⛵ 👻 😨
+Où est-il ? Il se cache dans le maïs. | 👻 🌽
+Une petite fille dit : bouh ! | 👧 📢
+Elle a un drap sur la tête, elle aussi. | 👧 👻
+Tout l'été, ils font peur aux homards. | 👻 👧 🦞
+? Où se cache le fantôme ? | 🌽 | 🌲 | 🪨
+? Qui descend du bateau ? | 👧 | 🤴 | 🐺
+
+== 5-9 | La maison d'automne | 🍂
+C'est l'automne. Le hérisson a froid. | 🍂 🦔 🥶
+Il prend ses outils et des feuilles. | 🦔 🛠️ 🍃
+Il fait une belle maison. | 🦔 🏠
+Le vent emporte tout ! | 🌬️ 🍃 💨
+Le gentil écureuil a un gros gant. | 🐿️ 🧤
+Les deux amis dorment dans le gant. | 🦔 🐿️ 😴 🧤
+? Qu'est-ce qui a détruit la maison ? | 🌬️ | 🌧️ | 🐿️
+? Où dorment les deux amis ? | 🧤 | 🛏️ | ⛺
+
+== 5-10 | Monsieur Kiwi | 🥝
+Monsieur Kiwi prend le train. | 🥝 🚂
+Dans son sac, il a dix sandwichs. | 🎒 🔟 🥪
+Une femme sent une orchidée. | 👩 🌺
+Atchoum ! Les sandwichs volent. | 🤧 🥪 💨
+Tout le wagon attrape un sandwich. | 🚃 🥪
+Monsieur Kiwi dit : bon appétit ! | 🥝 😄
+? Pourquoi les sandwichs se sont-ils envolés ? | 🤧 | 🚪 | 🐦
+? Que sent la femme ? | 🌺 | 🥪 | 🍓

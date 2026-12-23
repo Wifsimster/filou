@@ -30,9 +30,11 @@ export class Envois {
     if (this.file.length) this.essayer();
   }
 
-  reponse(enfant: number, acquis: string[], rates: Ecart[]): void {
-    // Le numéro permet au serveur de ne compter qu'une fois une réponse renvoyée.
-    const envoi = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  /**
+   * Le serveur ne compte qu'une fois un même numéro : une réponse renvoyée, ou
+   * une histoire dont seule la première lecture est notée.
+   */
+  reponse(enfant: number, acquis: string[], rates: Ecart[], envoi = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`): void {
     this.ajouter({ chemin: `/enfants/${enfant}/reponses`, corps: { envoi, acquis, rates }, le: Date.now() });
   }
 
@@ -42,6 +44,10 @@ export class Envois {
 
   recit(enfant: number, region: string): void {
     this.ajouter({ chemin: `/enfants/${enfant}/recits/${region}` });
+  }
+
+  livre(enfant: number, etape: string): void {
+    this.ajouter({ chemin: `/enfants/${enfant}/livres/${etape}` });
   }
 
   /** Envoie tout ce qui attend, dans l'ordre. Échoue si le serveur ne répond pas. */

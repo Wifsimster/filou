@@ -62,3 +62,42 @@ Constat fait en regardant chaque modèle, chaque région et les 381 images.
   courts. Rien à refaire.
 - **Budgets** : 119 à 131 appels de dessin (limite 150), 60 images/s sur ce PC en
   WebGPU et en WebGL 2. À confirmer sur la vraie tablette.
+
+# Plus de contenu
+
+Constat : 47 quêtes, mais 5 histoires et 137 phrases. Une quête rejouée redonne
+les mêmes, et une fois le château atteint il n'y a plus rien à lire.
+
+- [x] A. Moteur : `Histoire` (pages illustrées, questions), `Livre`, format
+      `livres.txt` ; les grands récits passent au même format
+- [x] B. Un petit livre par quête, de 1-3 à 5-10 : 45 livres
+- [x] C. Deux épreuves : la devinette (inférer) et le train des mots (écrire une
+      phrase entendue)
+- [x] D. Phrases : au moins cinq par étape à partir de la forêt
+- [x] E. Lexique : fautes corrigées, étapes maigres complétées
+- [x] F. Bibliothèque : livre offert après la quête, rangé, relisible, manette
+- [x] G. Quatre textes de fluence en plus, livres lus dans l'espace parent
+- [x] H. Voix, images, tests, parties complètes, relecture indépendante
+
+## Bilan
+
+- **À lire** : 45 livres (254 pages, 85 questions), 90 devinettes, 314 phrases au
+  lieu de 138, 8 textes de fluence au lieu de 4, 180 mots de plus au lexique.
+- **Relecture du français** : 8 réponses ambiguës, invisibles sans regarder les
+  dessins (un bus de profil a deux roues, un « pyjama » dessiné en polo).
+- **Relecture du code** : les premiers livres reprenaient les phrases que la
+  quête venait de dire à voix haute. Le chargement le refuse maintenant. Un
+  livre s'ouvrait aussi avec des lettres vues en classe sans celles d'avant, et
+  refermer un livre effaçait une erreur.
+- **Voix** : l'oreille automatique ne voit pas un mot que la synthèse se trompe à
+  lire. `voix.py --croiser` compare maintenant chaque phrase au lexique : « dos »
+  était dit « dosse », « les Chuts », « les chu », et « Brrr » était épelé.
+  « klaxon », dont le « on » se prononce « one », a quitté le lexique.
+- **Formats** : en 1024 × 768, la troisième réponse passait à la ligne, y compris
+  dans l'ancienne épreuve de la phrase. Une phrase tient maintenant sur sa ligne.
+- À vérifier par un humain : la voix des nouveaux textes, et si l'enfant a envie
+  de lire le livre juste après une quête, ou plus tard.
+
+Règles tenues : tout est déchiffrable à son étape (le chargement le vérifie) ; le
+dessin d'une page n'apparaît qu'après la lecture ; le titre d'un livre n'est
+jamais lu à voix haute ; une seule bonne réponse par question.

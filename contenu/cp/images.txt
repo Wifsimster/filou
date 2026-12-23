@@ -178,8 +178,8 @@
 # ── Sons et musique ──
 🎶 | 🎵 🎤 🎹 🎸 🎻 🎺 🎷 🥁
 🎵 | 🎤
-🎺 | 🎷 📯 📢
-📢 | 📯 🔔 🥁
+🎺 | 🎷 📢
+📢 | 🔔 🥁
 
 # ── Nombres, formes et couleurs ──
 🔢 | 0️⃣ 3️⃣ 4️⃣ 6️⃣ 🔟 💯

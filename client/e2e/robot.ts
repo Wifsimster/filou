@@ -1,7 +1,7 @@
 /** Un enfant robot : il joue vraiment, avec la souris, mais connaît les réponses. */
 
 import { expect, type Locator, type Page } from '@playwright/test';
-import type { Epreuve, Recit } from '../src/api';
+import type { Epreuve, Histoire } from '../src/api';
 import type { ManetteDeTest } from './manette';
 
 export class Robot {
@@ -76,7 +76,8 @@ export class Robot {
         return this.tracer();
       case 'chasse':
       case 'image':
-      case 'phrase': {
+      case 'phrase':
+      case 'devinette': {
         const cartes = page.locator('.corps .carte');
         const reponses: { juste: boolean }[] = e.reponses;
         if (rater) {
@@ -94,6 +95,9 @@ export class Robot {
         for (const g of e.mot.syllabes.flat().filter((g) => !g.muet)) {
           await this.choisir(page.locator('.tuile:enabled', { hasText: new RegExp(`^${g.graphie}$`, 'i') }).first());
         }
+        return;
+      case 'train':
+        for (const m of e.mots) await this.choisir(page.locator('.tuile:enabled', { hasText: new RegExp(`^${m.texte}$`) }));
     }
   }
 
@@ -114,21 +118,55 @@ export class Robot {
     await mouse.up();
   }
 
-  /** `surPage` reçoit le rang de la phrase, puis -1 devant la question. */
-  async recit(surPage: (page: number) => Promise<void> = async () => {}): Promise<void> {
+  private async tourner(nom = 'Page suivante'): Promise<void> {
+    const suite = this.page.getByRole('button', { name: nom });
+    await expect(suite).toBeEnabled({ timeout: 30_000 });
+    await (this.manette ? this.manette.presser('A') : suite.click());
+  }
+
+  /** `surPage` reçoit le rang de la page, puis -1 devant la dernière question. */
+  async recit(surPage?: (page: number) => Promise<void>): Promise<void> {
     const reponse = this.page.waitForResponse((r) => /\/api\/recits\//.test(r.url()));
     await (this.manette ? this.manette.presser('A') : this.page.locator('.appel').click());
-    const r = (await (await reponse).json()) as Recit;
-    for (let i = 0; i < r.phrases.length; i++) {
-      await expect(this.page.locator('.numero')).toHaveText(`${i + 1} / ${r.phrases.length}`, { timeout: 30_000 });
+    await this.raconter((await (await reponse).json()) as Histoire, surPage);
+  }
+
+  /** Ouvre le petit livre avec `ouvrir`, et le lit jusqu'au bout. */
+  async livre(histoire: Histoire, ouvrir: () => Promise<void>, surPage?: (page: number) => Promise<void>): Promise<void> {
+    await ouvrir();
+    await this.tourner('Ouvrir le livre');
+    await this.raconter(histoire, surPage);
+  }
+
+  private async raconter({ pages, questions }: Histoire, surPage: (page: number) => Promise<void> = async () => {}): Promise<void> {
+    const { page } = this;
+    const dessin = page.locator('.illustration');
+    for (let i = 0; i < pages.length; i++) {
+      await expect(page.locator('.numero')).toHaveText(`${i + 1} / ${pages.length}`, { timeout: 30_000 });
+      // Le dessin attend que la page soit lue : sinon il suffirait de le regarder.
+      await expect(dessin).not.toHaveClass(/vue/);
       await surPage(i);
-      const suite = this.page.getByRole('button', { name: 'Page suivante' });
-      await expect(suite).toBeEnabled({ timeout: 30_000 });
-      await (this.manette ? this.manette.presser('A') : suite.click());
+      await this.tourner();
+      await expect(dessin).toHaveClass(/vue/);
+      await this.tourner();
     }
-    await expect(this.page.locator('.question .carte')).toHaveCount(r.reponses.length);
-    await surPage(-1);
-    await this.choisir(this.page.locator('.question .carte').nth(r.reponses.findIndex((x) => x.juste)));
+    for (const [i, q] of questions.entries()) {
+      const cartes = page.locator('.question .carte');
+      await expect(page.locator('.question .carte.juste')).toHaveCount(0, { timeout: 30_000 });
+      await expect(cartes).toHaveCount(q.reponses.length, { timeout: 30_000 });
+      if (i === questions.length - 1) await surPage(-1);
+      const n = await this.rangDe(cartes, q.reponses.find((r) => r.juste)!.valeur);
+      await this.choisir(cartes.nth(n));
+    }
+  }
+
+  private rangDe(cartes: Locator, image: string): Promise<number> {
+    return cartes.evaluateAll((l, code) => l.findIndex((c) => c.querySelector('img')!.src.endsWith(`/${code}.svg`)), image);
+  }
+
+  /** Range le livre gagné sans le lire. */
+  async plusTard(): Promise<void> {
+    await this.page.getByRole('button', { name: 'Plus tard' }).click({ timeout: 90_000 });
   }
 
   /** Attend la fin de la fête et le retour dans le monde. */
