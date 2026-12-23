@@ -47,3 +47,5 @@
   ouverte, la sortir d'abord avec `stdin.take()`.
 - Une répétition avec de vrais exécutables dit ce qu'un test simulé ne dit pas :
   fichiers occupés sous Windows, processus orphelins, durée de la coupure.
+- Un nouveau test de bout en bout partage le serveur des autres : prénom inédit, et
+  suite entière avant de pousser, pas seulement le nouveau test.
