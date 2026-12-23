@@ -107,6 +107,9 @@ jobs:
         shell: pwsh
         run: |
           Get-Process filou-windows-x86_64 -ErrorAction Ignore | Stop-Process -Force
+          # Cette machine est administrateur : WebView2 n'y écoute que cette clé, pas la variable de l'essai.
+          $cle = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $cle -Force | New-ItemProperty -Name Filou.exe -Value '--remote-debugging-port=0' | Out-Null
           ./outils/essai-msi.ps1 livraison/filou.msi $env:FILOU_VERSION
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
