@@ -6,5 +6,9 @@
   "start_url": "/",
   "background_color": "#f6efdf",
   "theme_color": "#f6efdf",
-  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icone-masque.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

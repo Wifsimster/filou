@@ -1,0 +1,10 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Une fourchette -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M36 34v30" stroke-width="9"/>
+    <path d="M24 7v17c0 7 5 10 12 10s12-3 12-10V7" stroke-width="7"/><path d="M32 7v18M40 7v18" stroke-width="7"/>
+    <path d="M36 33v31" stroke="#d0cfce" stroke-width="5"/>
+    <path d="M24 7v17c0 7 5 10 12 10s12-3 12-10V7M32 7v18M40 7v18" stroke="#d0cfce" stroke-width="3"/>
+    <path d="M27 25h18c0 5-4 8-9 8s-9-3-9-8z" fill="#d0cfce" stroke="none"/>
+  </g>
+</svg>

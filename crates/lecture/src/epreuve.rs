@@ -289,7 +289,7 @@ impl<'a> Compositeur<'a> {
             .contenu
             .lexique
             .iter()
-            .filter(|m| m.image.as_ref().is_some_and(|i| *i != bonne))
+            .filter(|m| m.image.as_ref().is_some_and(|i| !self.contenu.confondues(&bonne, i)))
             .collect();
         hasard.melanger(&mut autres);
         // Les mots qui se ressemblent d'abord : impossible de répondre en ne

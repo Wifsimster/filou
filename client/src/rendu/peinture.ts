@@ -207,17 +207,23 @@ export class Peinture {
       const dessin = mix(page, MINE, mine).toVar();
 
       // ── Ciel ──────────────────────────────────────────────────
-      const hauteur = saturate(regard.y.mul(1.9));
+      const hauteur = saturate(regard.y.mul(2.3));
       const defile = regard.xz.div(regard.y.add(0.22)).mul(0.11).add(vec2(time.mul(0.0011), 0));
-      const nuees = texture(bruit, defile).r.add(texture(bruit, defile.mul(2.7)).g.mul(0.34));
-      const nuage = smoothstep(0.66, 0.86, nuees).mul(smoothstep(0.02, 0.2, regard.y));
+      const epais = (ou: ShaderNodeObject) => texture(bruit, ou).r.add(texture(bruit, ou.mul(2.7)).g.mul(0.34));
+      const nuees = epais(defile);
+      const visible = smoothstep(0.02, 0.16, regard.y);
+      const nuage = smoothstep(0.79, 0.87, nuees).mul(visible);
+      // Un nuage est plus clair du côté du soleil, et mauve dessous.
+      const gonfle = saturate(nuees.sub(epais(defile.add(vec2(0.012, -0.03)))).mul(3.4).add(0.62));
+      const coton = mix(mix(ambiance.nuage, ambiance.zenith, 0.38), ambiance.nuage.mul(1.04), gonfle);
       const soleil = max(dot(regard, ambiance.directionSoleil), 0);
-      const fond = mix(ambiance.horizon, ambiance.zenith, pow(hauteur, 0.75))
-        .add(ambiance.soleil.mul(pow(soleil, 9).mul(0.28).add(smoothstep(0.9965, 0.9972, soleil).mul(0.7))))
+      const fond = mix(ambiance.horizon, ambiance.zenith, pow(hauteur, 0.62))
+        .add(ambiance.soleil.mul(pow(soleil, 9).mul(0.28)))
         .toVar();
+      const disque = smoothstep(0.9965, 0.9972, soleil);
       const traine = texture(bruit, vec2(regard.x.mul(0.6), regard.y.mul(3.2)).add(0.3)).g.sub(0.5);
-      const cielGouache = mix(fond, ambiance.nuage, nuage.mul(0.85)).mul(traine.mul(0.14).add(1)).mul(fibres.mul(1.4).add(1));
-      const bordNuage = smoothstep(0.012, 0.0, abs(nuees.sub(0.76))).mul(smoothstep(0.04, 0.2, regard.y));
+      const cielGouache = mix(mix(fond, mix(ambiance.soleil, vec3(1), 0.35), disque), coton, nuage.mul(0.94)).mul(traine.mul(0.14).add(1)).mul(fibres.mul(1.4).add(1));
+      const bordNuage = smoothstep(0.012, 0.0, abs(nuees.sub(0.82))).mul(smoothstep(0.04, 0.2, regard.y));
       const cielCrayon = mix(page, MINE, bordNuage.mul(0.3));
       const prise = smoothstep(-0.08, 0.08, cielPeint.mul(1.5).sub(texture(bruit, regard.xz.mul(0.5).add(0.5)).r.mul(0.6).add(hauteur.mul(0.5)).add(0.12)));
 

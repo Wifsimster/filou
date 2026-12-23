@@ -47,6 +47,7 @@ fn exemple_du_ministere() {
         lexique: &format!("{lexique}\n{}", include_str!("../../../contenu/cp/lexique.txt")),
         phrases: "",
         recits: include_str!("../../../contenu/cp/recits.toml"),
+        images: "",
     })
     .unwrap();
     let octobre = HashSet::from(["a", "i", "r", "l", "u", "p", "o", "ou", "t", "é", "er=é", "et=é"]);
@@ -113,9 +114,35 @@ fn une_seule_bonne_reponse() {
                 };
                 let uniques: HashSet<_> = valeurs.iter().collect();
                 assert_eq!(uniques.len(), valeurs.len(), "{epreuve:?}");
+                // Une oie est aussi un oiseau : celui qui a bien lu ne doit pas se tromper.
+                if let Epreuve::Image { mot, reponses } = &epreuve {
+                    let bonne = &reponses.iter().find(|r| r.juste).unwrap().valeur;
+                    for autre in reponses.iter().filter(|r| !r.juste) {
+                        assert!(!c.confondues(bonne, &autre.valeur), "{} : {}", mot.texte, autre.valeur);
+                    }
+                }
             }
         }
     }
+}
+
+/// Le chargement refuse une phrase dont deux scènes conviennent.
+#[test]
+fn refuse_deux_scenes_justes() {
+    let charger = |phrases: &str| {
+        Contenu::charger(&Sources {
+            progression: include_str!("../../../contenu/cp/progression.toml"),
+            lexique: include_str!("../../../contenu/cp/lexique.txt"),
+            phrases,
+            recits: include_str!("../../../contenu/cp/recits.toml"),
+            images: "🐦 | 🪿",
+        })
+    };
+    let c = charger("").unwrap();
+    assert!(c.confondues("1F426", "1FABF") && c.confondues("1FABF", "1F426"));
+    assert!(charger("4-2 | L'oiseau est sur le bateau. | 🐦 ⛵ | 🐦 🏰 | 🫏 ⛵").is_ok());
+    let erreurs = charger("4-2 | L'oiseau est sur le bateau. | 🐦 ⛵ | 🐦 🏰 | 🪿 ⛵").unwrap_err();
+    assert!(erreurs.iter().any(|e| e.contains("trop proches")), "{erreurs:?}");
 }
 
 /// Les formules doivent être stables (leurs voix sont enregistrées) et leurs

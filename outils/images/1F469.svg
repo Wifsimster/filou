@@ -1,0 +1,14 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Maman : chignon, boucles d'oreilles et collier -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M21 49c-4-5-4-13-3-22 1-9 8-15 18-15s17 6 18 15c1 9 1 17-3 22z" fill="#6a462f"/>
+    <circle cx="36" cy="10" r="6" fill="#6a462f"/>
+    <path d="M17 61v-4c0-5 5-9 10-9 6 5 12 5 18 0 5 0 10 4 10 9v4" fill="#b399c8"/>
+    <path d="M28 49c5 6 11 6 16 0" stroke="#f1b31c" stroke-width="2.5"/>
+    <path d="M25 29c0 9 4 16 11 16s11-7 11-16c0-3-1-5-2-7-6 1-9-1-11-4-2 4-9 5-9 11z" fill="#fcea2b"/>
+    <circle cx="24" cy="38" r="2" fill="#f1b31c"/><circle cx="48" cy="38" r="2" fill="#f1b31c"/>
+    <circle cx="32" cy="30" r="2" fill="#000" stroke="none"/><circle cx="40" cy="30" r="2" fill="#000" stroke="none"/>
+    <path d="M28.5 28l-2-1.5M43.5 28l2-1.5" stroke-width="1.6"/>
+    <path d="M32 37.5c2.5 2.5 5.5 2.5 8 0-2-1-6-1-8 0z" fill="#ea5a47" stroke="#d22f27" stroke-width="1.5"/>
+  </g>
+</svg>

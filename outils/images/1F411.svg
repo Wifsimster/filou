@@ -1,0 +1,13 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Un mouton bien laineux -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M25 50v13M34 52v11M44 52v11M52 50v13" stroke-width="6"/><path d="M25 50v12M34 52v10M44 52v10M52 50v12" stroke="#9b9b9a" stroke-width="2"/>
+    <path d="M26 22c2-6 10-8 14-3 4-5 12-3 13 3 6-1 11 5 8 10 5 4 3 12-3 12-1 7-9 9-13 5-4 5-12 5-15 0-6 3-13-1-12-7-6-1-7-9-2-12-2-5 4-10 10-8z" fill="#fff"/>
+    <path d="M36 30c2-3 6-3 8 0M47 37c2-3 6-3 8 0M37 42c2-3 6-3 8 0"/>
+    <path d="M9 24c-5-1-7 3-5 6 2 2 5 1 7-1zM27 24c5-1 7 3 5 6-2 2-5 1-7-1z" fill="#3f3f3f"/>
+    <path d="M18 19c-6 0-9 4-9 10 0 7 4 14 9 14s9-7 9-14c0-6-3-10-9-10z" fill="#3f3f3f"/>
+    <path d="M10 21c-2-5 3-8 6-6 2-4 8-2 8 1 4 0 5 5 2 6-3 2-5 0-7 0-3 1-6 1-9-1z" fill="#fff"/>
+    <circle cx="14.5" cy="29" r="2" fill="#fff" stroke="none"/><circle cx="21.5" cy="29" r="2" fill="#fff" stroke="none"/>
+    <path d="M15.5 37c1.5 1.5 3.5 1.5 5 0" stroke="#fff" stroke-width="1.6"/>
+  </g>
+</svg>

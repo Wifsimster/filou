@@ -1,0 +1,12 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- La galette des rois, sa part et sa couronne -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M36 25c17 0 30 7 30 17v7c0 10-13 17-30 17S6 59 6 49v-7c0-10 13-17 30-17z" fill="#a57939"/>
+    <ellipse cx="36" cy="42" rx="30" ry="17" fill="#f1b31c"/>
+    <path d="M36 42c-4-5-4-11 2-17M36 42c2-6 9-11 19-13M36 42c7-4 17-5 28-2M36 42c8 0 17 3 21 9M36 42c5 4 8 10 5 17M36 42c0 7-5 13-13 16M36 42c-6 5-15 8-25 6M36 42c-9 1-20-1-28-6M36 42c-8-3-15-8-16-14" stroke="#a57939" stroke-width="2.4"/>
+    <ellipse cx="36" cy="42" rx="30" ry="17"/>
+    <path d="M22 36l-3-19 9 8 8-13 8 13 9-8-3 19c-8 4-20 4-28 0z" fill="#fcea2b"/>
+    <path d="M22 36c8 4 20 4 28 0l.8-5c-9 4-20.6 4-29.6 0z" fill="#ea5a47"/>
+    <circle cx="19" cy="15.5" r="2" fill="#ea5a47"/><circle cx="36" cy="10" r="2.2" fill="#61b2e4"/><circle cx="53" cy="15.5" r="2" fill="#ea5a47"/>
+  </g>
+</svg>

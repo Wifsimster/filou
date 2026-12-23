@@ -1,7 +1,7 @@
 /** Le sentier et le sol d'une région. */
 
 import * as THREE from 'three/webgpu';
-import { bruit2d, fractal } from '../rendu/bruit';
+import { bruit2d, fractal, lisse } from '../rendu/bruit';
 import { positionWorld, texture, vec2, type ShaderNodeObject } from '../rendu/tsl';
 import type { Lieu, Region } from './regions';
 
@@ -10,6 +10,10 @@ const PAS = 11;
 const LARGEUR = 104;
 const MARGE_AVANT = 26;
 const MARGE_ARRIERE = 66;
+/** Le plus loin que la caméra recule derrière l'enfant. */
+const RECUL = 10.5;
+/** Et pendant une épreuve, sur un écran presque carré. */
+const RECUL_EPREUVE = 19;
 
 export class Sentier {
   readonly etapes: THREE.Vector2[] = [];
@@ -37,6 +41,17 @@ export class Sentier {
     const [a, b] = [p[i - 1]!, p[i]!];
     const f = (a.y - z) / (a.y - b.y || 1);
     return a.x + (b.x - a.x) * Math.min(1, Math.max(0, f));
+  }
+
+  /** Une pierre est tantôt à droite du sentier (1), tantôt à gauche (-1). */
+  cote(quete: number): number {
+    return quete % 2 ? -1 : 1;
+  }
+
+  /** Où se dresse la pierre d'une quête. */
+  pierre(quete: number): THREE.Vector2 {
+    const z = this.etapes[quete + 1]!.y - 1.7;
+    return new THREE.Vector2(this.x(z) + this.cote(quete) * 2.45, z);
   }
 
   /** Le point du sentier le plus proche. */
@@ -68,6 +83,9 @@ export class Terrain {
   private readonly nz: number;
   private readonly altitudes: Float32Array;
   private readonly lieux: Lieu[] = [];
+  private readonly pierres: THREE.Vector2[];
+  /** Ce que montre chaque épreuve : son milieu et sa demi-largeur. */
+  private readonly scenes: { x: number; z: number; demi: number }[];
 
   constructor(
     readonly region: Region,
@@ -77,6 +95,10 @@ export class Terrain {
     this.profondeur = Math.round(MARGE_AVANT + sentier.longueur + MARGE_ARRIERE);
     this.nz = this.profondeur + 1;
     this.altitudes = new Float32Array(this.nx * this.nz);
+    this.pierres = sentier.etapes.slice(1, -1).map((_, i) => sentier.pierre(i));
+    const livre = sentier.etapes.at(-1)!;
+    this.scenes = this.pierres.map((p, i) => ({ x: p.x - sentier.cote(i) * 1.2, z: p.y, demi: 3 }));
+    this.scenes.push({ x: livre.x, z: livre.y, demi: 2.6 });
     for (let j = 0; j < this.nz; j++) {
       for (let i = 0; i < this.nx; i++) {
         const x = this.x0 + i;
@@ -87,7 +109,10 @@ export class Terrain {
         const pres = Math.min(1, Math.max(0, (p.d - 3) / 9));
         const melange = pres * pres * (3 - 2 * pres);
         const creux = p.d < 2 ? -0.06 : 0;
-        this.altitudes[j * this.nx + i] = region.pente(p.t) + creux + region.relief(lieu) * melange;
+        // Les versants redescendent avant le bout du monde, sinon il se voit coupé net.
+        const relief = region.relief(lieu) * melange;
+        const versant = Math.max(0, relief - 3) * (1 - lisse(3, 30, j));
+        this.altitudes[j * this.nx + i] = region.pente(p.t) + creux + relief - versant;
       }
     }
     this.carteRelief = this.peindreRelief();
@@ -102,6 +127,46 @@ export class Terrain {
   /** Distance au sentier. */
   distance(x: number, z: number): number {
     return this.lire(x, z, (n) => this.lieux[n]!.d);
+  }
+
+  /** Mètres jusqu'à la clairière d'une pierre ; négatif à l'intérieur. */
+  clairiere(x: number, z: number): number {
+    let d = Infinity;
+    for (const p of this.pierres) d = Math.min(d, Math.hypot(x - p.x, z - p.y - 0.8));
+    return d - 1.9;
+  }
+
+  /** Écart avec ce que voit la caméra pendant la marche : elle recule tout droit derrière l'enfant. */
+  ecartMarche(x: number, z: number): number {
+    let ecart = Infinity;
+    // L'enfant peut quitter le milieu du sentier, et la caméra avec lui.
+    for (let recul = 0; recul <= RECUL; recul += 1.5) {
+      ecart = Math.min(ecart, Math.abs(x - this.sentier.x(z - recul)) - Math.min(3.5, 0.6 + recul * 0.6));
+    }
+    return ecart;
+  }
+
+  /**
+   * Écart avec ce que voit la caméra pendant une épreuve : elle se place plus
+   * loin, entre l'enfant et la pierre, et son champ s'élargit jusqu'à eux.
+   */
+  ecartEpreuve(x: number, z: number): number {
+    let ecart = Infinity;
+    for (const s of this.scenes) {
+      const part = (z - s.z) / RECUL_EPREUVE;
+      if (part > -0.1 && part < 1) ecart = Math.min(ecart, Math.abs(x - s.x) - s.demi * (1 - 0.7 * Math.max(0, part)));
+    }
+    return ecart;
+  }
+
+  /** Mètres jusqu'à un endroit à laisser libre : pierres, livre, vue sur le grand décor. */
+  degagement(x: number, z: number): number {
+    const { dx, dz, rayon } = this.region.repere;
+    const livre = this.sentier.etapes.at(-1)!;
+    const [px, pz] = [x - livre.x, z - livre.y];
+    const t = Math.min(1, Math.max(0, (px * dx + pz * dz) / (dx * dx + dz * dz)));
+    const vue = Math.hypot(px - dx * t, pz - dz * t) - (2 + (rayon - 2) * t);
+    return Math.min(vue, this.clairiere(x, z));
   }
 
   /** Valeur entre quatre points de la grille. */
@@ -143,9 +208,11 @@ export class Terrain {
   private densiteHerbe(l: Lieu): number {
     if (l.d < 1.2) return 0;
     const h = this.altitudes[Math.round(l.z - this.z0) * this.nx + Math.round(l.x - this.x0)]!;
-    if (this.region.sol?.(l, h, this.raideur(l.x, l.z))) return 0;
+    let libre = lisse(0, 0.8, this.clairiere(l.x, l.z));
+    for (const [, part] of this.region.sol?.(l, h, this.raideur(l.x, l.z)) ?? []) libre *= 1 - part;
+    if (libre < 0.05) return 0;
     const touffes = fractal(l.x * 0.13, l.z * 0.13, 3, 41);
-    return this.region.herbe * (0.35 + touffes * 1.1);
+    return libre * this.region.herbe * (0.35 + touffes * 1.1);
   }
 
   private peindreRelief(): THREE.DataTexture {
@@ -183,8 +250,9 @@ export class Terrain {
         const grand = fractal(x * 0.06, z * 0.06, 3, 3);
         const petit = fractal(x * 0.45, z * 0.45, 2, 8);
         teinte.copy(sombre).lerp(clair, Math.min(1, Math.max(0, grand * 1.7 - 0.35 + (petit - 0.5) * 0.5)));
-        const special = this.region.sol?.({ ...this.lieu(x, z), x, z, d }, altitude, this.raideur(x, z));
-        if (special) teinte.set(special).multiplyScalar(0.94 + petit * 0.1);
+        for (const [couche, part] of this.region.sol?.({ ...this.lieu(x, z), x, z, d }, altitude, this.raideur(x, z)) ?? []) {
+          if (part > 0) teinte.lerp(autre.set(couche).multiplyScalar(0.94 + petit * 0.1), part);
+        }
         // Le sentier a un bord irrégulier, ourlé de terre.
         const bord = d + (petit - 0.5) * 1.5;
         if (bord < 2) teinte.lerp(terre, Math.min(1, (2 - bord) / 0.4) * 0.6);

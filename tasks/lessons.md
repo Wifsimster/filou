@@ -25,3 +25,13 @@
   seulement pour les mots présentés seuls.
 - Renvoyer jusqu'à l'accusé de réception envoie parfois deux fois : chaque envoi
   porte un numéro, et le serveur ignore ceux qu'il connaît.
+- glTF découpe un objet de plusieurs couleurs en groupe de morceaux : ses enfants
+  sont à côté des morceaux, pas dessous. Se fier à `parser.associations`.
+- Regarder les images des mots par trois, comme dans l'épreuve, pas une par une :
+  c'est ensemble qu'elles deviennent ambiguës.
+- Une plaque grise dressée avec une inscription ressemble à une tombe. Montrer
+  chaque nouvel objet sans contexte avant de le garder.
+- Après un changement de végétation, photographier toutes les épreuves : la
+  caméra recule bien plus loin qu'en promenade.
+- Blender lancé en arrière-plan résout les chemins relatifs depuis la racine du
+  disque. Toujours `Path(...).resolve()`.

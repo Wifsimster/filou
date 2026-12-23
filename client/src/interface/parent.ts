@@ -465,7 +465,7 @@ async function reglages(c: Contexte, enfant: Enfant | null): Promise<HTMLElement
       'section.credits',
       {},
       h('h3', {}, 'Crédits'),
-      h('p', {}, 'Images : OpenMoji, licence CC BY-SA 4.0. Voix de synthèse : Piper, modèle SIWIS, licence CC BY 4.0. Polices : Andika (SIL) et Playwrite France (TypeTogether), licence OFL.'),
+      h('p', {}, 'Images : OpenMoji, dont certaines redessinées pour Filou, licence CC BY-SA 4.0. Voix de synthèse : Piper, modèle SIWIS, licence CC BY 4.0. Polices : Andika (SIL) et Playwrite France (TypeTogether), licence OFL.'),
       h('p', {}, 'Progression : programmes de cycle 2 et guide « Pour enseigner la lecture et l’écriture au CP » du ministère de l’Éducation nationale.'),
     ),
   );

@@ -1,0 +1,11 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Une lampe de chevet allumée -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M9 45l8-4M63 45l-8-4M36 5V3M10 12l5 3M62 12l-5 3" stroke="#f1b31c" stroke-width="3"/>
+    <path d="M33 39h6v18h-6z" fill="#a57939"/>
+    <path d="M22 63c0-4 5-7 14-7s14 3 14 7z" fill="#a57939"/>
+    <path d="M26 9h20l10 30H16z" fill="#fcea2b"/>
+    <path d="M18 33h36l2 6H16z" fill="#f1b31c"/>
+    <path d="M48 39v9"/><circle cx="48" cy="50" r="1.5" fill="#000"/>
+  </g>
+</svg>

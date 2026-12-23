@@ -3,7 +3,7 @@
 //! Le chargement vérifie tout. Un contenu qui se charge est un contenu où
 //! l'enfant ne rencontre jamais une lettre qu'on ne lui a pas apprise.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -141,6 +141,7 @@ pub struct Sources<'a> {
     pub lexique: &'a str,
     pub phrases: &'a str,
     pub recits: &'a str,
+    pub images: &'a str,
 }
 
 #[derive(Debug)]
@@ -158,6 +159,8 @@ pub struct Contenu {
     pub fluences: Vec<Fluence>,
     rang_cgp: HashMap<String, (usize, usize)>,
     index_mots: HashMap<String, usize>,
+    /// Pour chaque image, celles qui conviendraient aussi bien qu'elle.
+    confusions: HashMap<String, HashSet<String>>,
 }
 
 impl Contenu {
@@ -183,12 +186,15 @@ impl Contenu {
             fluences: recits.fluence,
             rang_cgp: HashMap::new(),
             index_mots: HashMap::new(),
+            confusions: HashMap::new(),
         };
         contenu.indexer_progression(&mut erreurs);
         contenu.lire_lexique(sources.lexique, &mut erreurs);
         contenu.verifier_reperes(&mut erreurs);
+        contenu.lire_images(sources.images, &mut erreurs);
         contenu.lire_phrases(sources.phrases, &mut erreurs);
         contenu.verifier_recits(&mut erreurs);
+        contenu.verifier_images(&mut erreurs);
         if erreurs.is_empty() { Ok(contenu) } else { Err(erreurs) }
     }
 
@@ -261,6 +267,35 @@ impl Contenu {
         }
     }
 
+    fn lire_images(&mut self, source: &str, erreurs: &mut Vec<String>) {
+        for ligne in lignes(source) {
+            let Some((image, autres)) = ligne.split_once('|') else {
+                erreurs.push(format!("images : il manque « | » dans « {ligne} »"));
+                continue;
+            };
+            let image = code_image(image.trim());
+            for autre in autres.split_whitespace().map(code_image) {
+                if self.confondues(&image, &autre) {
+                    erreurs.push(format!("images : paire inutile dans « {ligne} » ({autre})"));
+                }
+                self.confusions.entry(autre.clone()).or_default().insert(image.clone());
+                self.confusions.entry(image.clone()).or_default().insert(autre);
+            }
+        }
+    }
+
+    /// Une image de la liste qui ne sert plus cache souvent une faute de frappe.
+    fn verifier_images(&self, erreurs: &mut Vec<String>) {
+        let utilisees: HashSet<_> = self.images().into_iter().collect();
+        let inconnues: BTreeSet<_> = self.confusions.keys().filter(|i| !utilisees.contains(*i)).collect();
+        erreurs.extend(inconnues.iter().map(|i| format!("images : {i} n'est utilisée nulle part")));
+    }
+
+    /// Vrai si les deux images pourraient convenir au même mot.
+    pub fn confondues(&self, a: &str, b: &str) -> bool {
+        a == b || self.confusions.get(a).is_some_and(|images| images.contains(b))
+    }
+
     fn lire_phrases(&mut self, source: &str, erreurs: &mut Vec<String>) {
         for ligne in lignes(source) {
             let champs: Vec<_> = ligne.split('|').map(str::trim).collect();
@@ -282,6 +317,13 @@ impl Contenu {
             if options.iter().collect::<HashSet<_>>().len() != options.len() {
                 erreurs.push(format!("deux réponses identiques : {texte}"));
             }
+            for (i, a) in options.iter().enumerate() {
+                for b in &options[i + 1..] {
+                    if a.len() == b.len() && a != b && a.iter().zip(b).all(|(x, y)| self.confondues(x, y)) {
+                        erreurs.push(format!("deux réponses trop proches ({} et {}) : {texte}", a.join(" "), b.join(" ")));
+                    }
+                }
+            }
             self.verifier_texte(texte, rang, erreurs);
             self.phrases.push(Phrase { texte: (*texte).to_owned(), etape: rang, options });
         }
@@ -296,6 +338,11 @@ impl Contenu {
             let derniere = self.etapes.iter().rposition(|e| e.region == region.id).unwrap_or(0);
             for phrase in &recit.phrases {
                 self.verifier_texte(phrase, derniere, erreurs);
+            }
+            for mauvaise in &recit.mauvaises {
+                if self.confondues(&code_image(&recit.bonne), &code_image(mauvaise)) {
+                    erreurs.push(format!("« {} » : {mauvaise} conviendrait aussi", recit.question));
+                }
             }
         }
         for fluence in &self.fluences {

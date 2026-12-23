@@ -1,0 +1,9 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Un peigne et ses dents -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M10 25v27M15.2 25v27M20.4 25v27M25.6 25v27M30.8 25v27M36 25v27M41.2 25v27M46.4 25v27M51.6 25v27M56.8 25v27M62 25v27" stroke-width="4.4"/>
+    <path d="M10 25v27M15.2 25v27M20.4 25v27M25.6 25v27M30.8 25v27M36 25v27M41.2 25v27M46.4 25v27M51.6 25v27M56.8 25v27M62 25v27" stroke="#ea5a47" stroke-width="2"/>
+    <path d="M7 32v-7c0-5 13-8 29-8s29 3 29 8v7z" fill="#ea5a47"/>
+    <path d="M14 24c6-2 14-3 22-3" stroke="#fff"/>
+  </g>
+</svg>

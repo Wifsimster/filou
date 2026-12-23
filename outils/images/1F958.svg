@@ -1,0 +1,12 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Une marmite fumante -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M26 15c-3-3 3-6 0-10M36 15c-3-3 3-6 0-10M46 15c-3-3 3-6 0-10"/>
+    <path d="M17 60l-3 6M55 60l3 6" stroke-width="4"/>
+    <path d="M11 36H5c-2 0-3 7 2 8h5M61 36h6c2 0 3 7-2 8h-5" stroke-width="3"/>
+    <path d="M10 30h52c2 14-1 25-8 31H18c-7-6-10-17-8-31z" fill="#3f3f3f"/>
+    <path d="M16 39c0 7 2 12 5 16" stroke="#9b9b9a" stroke-width="3"/>
+    <path d="M8 25h56v6H8z" fill="#9b9b9a"/>
+    <path d="M14 25c2-5 11-7 22-7s20 2 22 7z" fill="#d0cfce"/><circle cx="36" cy="17" r="2.5" fill="#d22f27"/>
+  </g>
+</svg>

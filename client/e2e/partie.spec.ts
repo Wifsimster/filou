@@ -176,3 +176,11 @@ test("l'espace parent est protégé, et les sons vus en classe ouvrent la suite"
     })
     .toBeGreaterThan(6);
 });
+
+test('un dessin corrigé arrive tout de suite, les autres ne se rechargent pas', async ({ request }) => {
+  const adresse = '/images/couleur/1F98A.svg';
+  const { etag, 'cache-control': cache } = (await request.get(adresse)).headers() as Record<string, string>;
+  expect(cache).toBe('no-cache');
+  expect((await request.get(adresse, { headers: { 'If-None-Match': etag! } })).status()).toBe(304);
+  expect((await request.get(adresse, { headers: { 'If-None-Match': 'W/"ancien"' } })).status()).toBe(200);
+});

@@ -120,53 +120,90 @@ export function herbe(region: Region, terrain: Terrain, part: number): THREE.Mes
   return tapis(brins(hasard(4)), matiere, cote * cote);
 }
 
-function corolle(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const marquer = (g: THREE.BufferGeometry, genre: number) => {
-    // uv.x : 0 tige, 0,5 pétale, 1 cœur.
-    const u = g.getAttribute('uv') as THREE.BufferAttribute;
-    for (let i = 0; i < u.count; i++) u.setXY(i, genre, 0);
-    parts.push(g.index ? g.toNonIndexed() : g);
+/**
+ * Deux fleurs des champs : la marguerite aux pétales fins, et le coquelicot en
+ * coupe. `uv.x` dit la matière (0 tige, 0,5 pétale, 1 cœur), `uv.y` la hauteur
+ * dans le pétale.
+ */
+function corolle(genre: 'marguerite' | 'coquelicot'): THREE.BufferGeometry {
+  const points: number[] = [];
+  const marques: number[] = [];
+  const triangle = (matiere: number, ...sommets: [number, number, number, number][]) => {
+    for (const [x, y, z, v] of sommets) {
+      points.push(x, y, z);
+      marques.push(matiere, v);
+    }
   };
-  marquer(new THREE.CylinderGeometry(0.012, 0.018, 0.5, 4, 1).translate(0, 0.25, 0), 0);
-  for (let i = 0; i < 5; i++) {
-    const petale = new THREE.CircleGeometry(0.075, 6);
-    petale.scale(0.8, 1.25, 1).translate(0, 0.095, 0).rotateX(-1.15).rotateY((i / 5) * Math.PI * 2).translate(0, 0.5, 0);
-    marquer(petale, 0.5);
+  const haut = 0.36;
+  // La tige : deux lames croisées, et deux feuilles à mi-hauteur.
+  triangle(0, [-0.013, 0, 0, 0], [0.013, 0, 0, 0], [0, haut, 0, 0]);
+  triangle(0, [0, 0, -0.013, 0], [0, 0, 0.013, 0], [0, haut, 0, 0]);
+  for (const c of [-1, 1]) triangle(0, [0, 0.1, 0, 0], [c * 0.09, 0.2 + c * 0.02, 0.02, 0], [c * 0.03, 0.16, -0.02, 0]);
+  const n = genre === 'marguerite' ? 9 : 4;
+  const long = genre === 'marguerite' ? 0.092 : 0.1;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + 0.2;
+    // Un point du pétale : avancée, écart sur le côté, hauteur.
+    const p = (d: number, cote: number, y: number, v: number): [number, number, number, number] => [
+      Math.cos(a) * d - Math.sin(a) * cote,
+      haut + y,
+      Math.sin(a) * d + Math.cos(a) * cote,
+      v,
+    ];
+    if (genre === 'marguerite') {
+      triangle(0.5, p(0.012, 0, 0, 0), p(long * 0.7, -0.024, 0.012, 0.7), p(long * 0.7, 0.024, 0.012, 0.7));
+      triangle(0.5, p(long * 0.7, -0.024, 0.012, 0.7), p(long, 0, 0.004, 1), p(long * 0.7, 0.024, 0.012, 0.7));
+    } else {
+      triangle(0.5, p(0, 0, -0.01, 0), p(long * 0.62, -0.074, 0.034, 0.6), p(long * 0.62, 0.074, 0.034, 0.6));
+      triangle(0.5, p(long * 0.62, -0.074, 0.034, 0.6), p(long, -0.036, 0.072, 1), p(long * 0.62, 0.074, 0.034, 0.6));
+      triangle(0.5, p(long, -0.036, 0.072, 1), p(long, 0.036, 0.072, 1), p(long * 0.62, 0.074, 0.034, 0.6));
+    }
   }
-  marquer(new THREE.IcosahedronGeometry(0.04, 0).translate(0, 0.525, 0), 1);
-  return mergeGeometries(parts);
+  const coeur = genre === 'marguerite' ? 0.028 : 0.022;
+  for (let i = 0; i < 5; i++) {
+    const [a, b] = [(i / 5) * Math.PI * 2, ((i + 1) / 5) * Math.PI * 2];
+    triangle(1, [Math.cos(a) * coeur, haut + 0.012, Math.sin(a) * coeur, 0], [0, haut + 0.032, 0, 1], [Math.cos(b) * coeur, haut + 0.012, Math.sin(b) * coeur, 0]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(marques, 2));
+  return g;
 }
 
 /** Les fleurs n'éclosent que là où la couleur est revenue. */
-export function fleurs(region: Region, terrain: Terrain, part: number): THREE.Mesh {
+export function fleurs(region: Region, terrain: Terrain, part: number): THREE.Mesh[] {
   const etendue = 46;
-  const cote = Math.round(62 * Math.sqrt(part));
+  const cote = Math.round(72 * Math.sqrt(part));
   const { n, xz, fondu } = placer(cote, etendue);
   const carte = texture(terrain.carteRelief, terrain.uvCarte(xz)).level(0);
   const eclos = smoothstep(-0.4, -3, bordCouleur(xz));
-  const garde = step(alea(n, 3), carte.b.mul(smoothstep(2, 2.6, carte.a)).mul(1.3));
-  const taille = garde.mul(fondu).mul(eclos).mul(alea(n, 4).mul(0.5).add(0.85));
-
-  const matiere = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide });
-  const position = Fn(() => {
-    const p = positionGeometry;
-    const souffle = vent(xz).mul(0.34).mul(p.y);
-    return vec3(xz.x.add(p.x.add(souffle).mul(taille)), carte.r.add(p.y.mul(taille)), xz.y.add(p.z.add(souffle.mul(0.4)).mul(taille)));
-  });
-  matiere.positionNode = position() as never;
-  matiere.normalNode = transformNormalToView(vec3(0, 1, 0)) as never;
-  const [a, b, c] = region.palette.fleurs.map((f) => uniform(new THREE.Color(f))) as ShaderNodeObject[];
+  const garde = step(alea(n, 3), carte.b.mul(smoothstep(2, 2.6, carte.a)).mul(1.5));
   // Une même espèce pousse par taches.
-  const espece = varying(texture(bruit, xz.mul(0.07)).level(0).r.add(alea(n, 7).sub(0.5).mul(0.35)));
-  const petale = mix(mix(a, b, step(0.45, espece)), c, step(0.62, espece));
-  const genre = uv().x;
-  matiere.colorNode = mix(
-    mix(vec3(0.16, 0.32, 0.1), petale, step(0.25, genre)),
-    vec3(0.95, 0.62, 0.12),
-    step(0.75, genre),
-  ) as never;
-  return tapis(corolle(), matiere, cote * cote);
+  const espece = texture(bruit, xz.mul(0.07)).level(0).r.add(alea(n, 7).sub(0.5).mul(0.35));
+  const [a, b, c] = region.palette.fleurs.map((f) => uniform(new THREE.Color(f))) as ShaderNodeObject[];
+
+  return (['coquelicot', 'marguerite'] as const).map((genre) => {
+    const coquelicot = genre === 'coquelicot';
+    const sienne = coquelicot ? step(espece, 0.45) : step(0.45, espece);
+    const taille = garde.mul(sienne).mul(fondu).mul(eclos).mul(alea(n, 4).mul(0.55).add(0.8));
+    const matiere = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide });
+    matiere.positionNode = Fn(() => {
+      const p = positionGeometry;
+      const angle = alea(n, 8).mul(6.283);
+      const x = p.x.mul(cos(angle)).sub(p.z.mul(sin(angle)));
+      const z = p.x.mul(sin(angle)).add(p.z.mul(cos(angle)));
+      const souffle = vent(xz).mul(0.34).mul(p.y);
+      return vec3(xz.x.add(x.add(souffle).mul(taille)), carte.r.add(p.y.mul(taille)), xz.y.add(z.add(souffle.mul(0.4)).mul(taille)));
+    })() as never;
+    matiere.normalNode = transformNormalToView(vec3(0, 1, 0)) as never;
+    const genreUv = uv().x;
+    const teinte = coquelicot ? a : varying(mix(b, c, step(0.62, espece)));
+    const petale = teinte.mul(mix(coquelicot ? 0.62 : 0.86, 1.06, uv().y));
+    const coeur = coquelicot ? vec3(0.05, 0.035, 0.05) : vec3(0.95, 0.62, 0.12);
+    matiere.colorNode = mix(mix(vec3(0.16, 0.32, 0.1), petale, step(0.25, genreUv)), coeur, step(0.75, genreUv)) as never;
+    matiere.mrtNode = traitLeger() as never;
+    return tapis(corolle(genre), matiere, cote * cote);
+  });
 }
 
 function tapis(g: THREE.BufferGeometry, matiere: THREE.Material, nombre: number): THREE.Mesh {
@@ -187,14 +224,14 @@ function touffe(): THREE.Texture {
   const c = toile.getContext('2d')!;
   const r = hasard(12);
   c.fillStyle = '#fff';
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 21; i++) {
     const a = r() * Math.PI * 2;
-    const d = Math.sqrt(r()) * t * 0.33;
+    const d = Math.sqrt(r()) * t * 0.36;
     c.save();
     c.translate(t / 2 + Math.cos(a) * d, t / 2 + Math.sin(a) * d);
     c.rotate(a + (r() - 0.5) * 1.6);
     c.beginPath();
-    const l = t * (0.12 + r() * 0.07);
+    const l = t * (0.095 + r() * 0.055);
     c.moveTo(-l, 0);
     c.quadraticCurveTo(0, -l * 0.75, l, 0);
     c.quadraticCurveTo(0, l * 0.75, -l, 0);
@@ -212,16 +249,43 @@ interface Boule {
   y: number;
   z: number;
   r: number;
+  /** Hauteur de la boule par rapport à sa largeur. */
+  plat?: number;
 }
 
 interface Port {
-  tronc: () => THREE.BufferGeometry;
+  tronc?: () => THREE.BufferGeometry;
   boules: Boule[];
   feuilles: number;
   taille: number;
 }
 
-const PORTS: Record<Exclude<Essence, 'sapin'>, Port> = {
+/** Demi-largeur de chaque plante, pour ne jamais cacher l'enfant. */
+export const LARGEURS: Record<Essence, number> = {
+  rond: 1.5,
+  peuplier: 0.8,
+  chene: 2.4,
+  sapin: 1.35,
+  pin: 2.2,
+  cerisier: 1.9,
+  buisson: 0.7,
+  fougere: 0.3,
+  pousse: 0.4,
+};
+
+/** Trop basses pour gêner la vue pendant la marche. */
+const BASSES: readonly Essence[] = ['buisson', 'fougere', 'pousse'];
+
+const PORTS: Record<Exclude<Essence, 'sapin' | 'pousse' | 'fougere'>, Port> = {
+  buisson: {
+    boules: [
+      { x: 0, y: 0.34, z: 0, r: 0.48, plat: 0.85 },
+      { x: 0.46, y: 0.24, z: 0.1, r: 0.36, plat: 0.85 },
+      { x: -0.42, y: 0.27, z: -0.08, r: 0.38, plat: 0.85 },
+    ],
+    feuilles: 110,
+    taille: 0.4,
+  },
   rond: {
     tronc: () => fut(0.13, 0.24, 1.6),
     boules: [
@@ -256,15 +320,18 @@ const PORTS: Record<Exclude<Essence, 'sapin'>, Port> = {
     feuilles: 420,
     taille: 0.82,
   },
+  // Le pin parasol du bord de mer : un tronc nu, une cime en nuages plats.
   pin: {
-    tronc: () => fut(0.13, 0.25, 3.6, [[0.6, 3.3, 0.7], [-0.7, 3, -0.6]]),
+    tronc: () => fut(0.12, 0.24, 3.9, [[1, 3.5, 0.95], [-1.05, 3.3, -0.9]]),
     boules: [
-      { x: 0, y: 4.1, z: 0, r: 1.05 },
-      { x: 1, y: 3.7, z: 0.2, r: 0.75 },
-      { x: -1, y: 3.55, z: -0.2, r: 0.8 },
+      { x: 0, y: 4.25, z: 0, r: 1.35, plat: 0.5 },
+      { x: 1.25, y: 3.95, z: 0.3, r: 0.95, plat: 0.48 },
+      { x: -1.3, y: 3.8, z: -0.2, r: 1, plat: 0.48 },
+      { x: 0.2, y: 3.95, z: 1.1, r: 0.85, plat: 0.5 },
+      { x: -0.2, y: 4, z: -1.1, r: 0.85, plat: 0.5 },
     ],
-    feuilles: 260,
-    taille: 0.62,
+    feuilles: 400,
+    taille: 0.56,
   },
   cerisier: {
     tronc: () => fut(0.14, 0.27, 1.8, [[0.8, 1.9, 0.75], [-0.75, 2, -0.7]]),
@@ -291,8 +358,8 @@ function fut(haut: number, bas: number, h: number, branches: [number, number, nu
 function feuillage(port: Port, graine: number): THREE.BufferGeometry {
   const r = hasard(graine);
   const surface = port.boules.reduce((s, b) => s + b.r ** 2, 0);
-  const bas = Math.min(...port.boules.map((b) => b.y - b.r));
-  const haut = Math.max(...port.boules.map((b) => b.y + b.r));
+  const bas = Math.min(...port.boules.map((b) => b.y - b.r * (b.plat ?? 1)));
+  const haut = Math.max(...port.boules.map((b) => b.y + b.r * (b.plat ?? 1)));
   const touches: THREE.BufferGeometry[] = [];
   const objet = new THREE.Object3D();
   for (const b of port.boules) {
@@ -303,7 +370,9 @@ function feuillage(port: Port, graine: number): THREE.BufferGeometry {
       const rayon = Math.sqrt(1 - y * y);
       const a = i * 2.39996 + graine;
       const n = new THREE.Vector3(Math.cos(a) * rayon, y, Math.sin(a) * rayon);
-      const p = n.clone().multiplyScalar(b.r * (0.82 + r() * 0.24)).add(new THREE.Vector3(b.x, b.y, b.z));
+      const p = n.clone().multiplyScalar(b.r * (0.82 + r() * 0.24));
+      p.y *= b.plat ?? 1;
+      p.add(new THREE.Vector3(b.x, b.y, b.z));
       const g = new THREE.PlaneGeometry(port.taille, port.taille);
       objet.position.copy(p);
       objet.lookAt(p.clone().add(n).add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(1.1)));
@@ -325,18 +394,68 @@ function feuillage(port: Port, graine: number): THREE.BufferGeometry {
   return mergeGeometries(touches);
 }
 
+/** Un étage de sapin : ses branches retombent en pointes. */
+function jupe(rayon: number, haut: number, pointes: number): THREE.BufferGeometry {
+  const g = cone(rayon, haut, pointes * 2);
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const h = 0.5 - p.getY(i) / haut;
+    const pointe = Math.cos(Math.atan2(p.getX(i), p.getZ(i)) * pointes);
+    const k = 1 + pointe * 0.13 * h;
+    p.setXYZ(i, p.getX(i) * k, p.getY(i) - pointe * 0.1 * rayon * h * h, p.getZ(i) * k);
+  }
+  return g;
+}
+
 /** Le sapin et, à part, la neige posée sur chaque étage. */
 function sapin(): { branches: THREE.BufferGeometry; neige: THREE.BufferGeometry } {
   const branches = new Sculpture().ajouter(cylindre(0.1, 0.2, 1, 8), '#c98f77', { y: 0.4 });
   const neige = new Sculpture();
   const r = hasard(5);
   for (let i = 0; i < 5; i++) {
-    const rayon = 1.25 - i * 0.22;
+    const rayon = 1.3 - i * 0.225;
     const y = 1.1 + i * 0.72;
-    branches.ajouter(cone(rayon, 1.25, 11), '#ffffff', { y, ry: r() * 3, rx: (r() - 0.5) * 0.08, bosse: 0.09, pied: 0.5 });
-    neige.ajouter(cone(rayon * 0.74, 0.82, 11), '#ffffff', { y: y + 0.27, ry: r() * 3, bosse: 0.07, pied: 0.1 });
+    const pointes = 10 - i;
+    const pose = { ry: r() * 3, rx: (r() - 0.5) * 0.08, rz: (r() - 0.5) * 0.06, bosse: 0.05 };
+    branches.ajouter(jupe(rayon, 1.25, pointes), '#ffffff', { ...pose, y, pied: 0.42 });
+    neige.ajouter(jupe(rayon * 0.72, 0.8, pointes), '#ffffff', { ...pose, y: y + 0.27, bas: '#cfdcf4' });
   }
   return { branches: branches.geometrie(), neige: neige.geometrie() };
+}
+
+/** Une fougère : des palmes dentelées qui retombent en rosette. */
+function fougere(): THREE.BufferGeometry {
+  const r = hasard(21);
+  const points: number[] = [];
+  const teintes: number[] = [];
+  const palmes = 9;
+  for (let f = 0; f < palmes; f++) {
+    const a = (f / palmes) * Math.PI * 2 + r() * 0.4;
+    const long = 0.6 + r() * 0.28;
+    const point = (s: number, cote: number) => {
+      const d = long * s;
+      const y = long * (1.55 * s - 1.45 * s * s) - Math.abs(cote) * 0.35;
+      return [Math.cos(a) * d - Math.sin(a) * cote, y, Math.sin(a) * d + Math.cos(a) * cote] as const;
+    };
+    const clarte = 0.9 + r() * 0.2;
+    const poser = (...sommets: (readonly [number, number])[]) => {
+      for (const [s, cote] of sommets) {
+        points.push(...point(s, cote));
+        const k = (0.62 + 0.42 * s + Math.abs(cote) * 0.8) * clarte;
+        teintes.push(k, k, k * 0.95);
+      }
+    };
+    poser([0, -0.012], [0, 0.012], [1, 0]);
+    for (let s = 0.16; s < 0.95; s += 0.1) {
+      const large = long * 0.3 * Math.sin(Math.PI * Math.min(1, s * 0.86 + 0.12)) ** 0.8;
+      for (const c of [-1, 1]) poser([s - 0.045, 0], [s + 0.055, 0], [s + 0.07, c * large]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(teintes, 3));
+  g.computeVertexNormals();
+  return g;
 }
 
 interface Plant {
@@ -351,7 +470,8 @@ export function semer(
   terrain: Terrain,
   nombre: number,
   r: Hasard,
-  options: { min: number; max: number; ecart: number; mer?: number; raide?: number },
+  /** `large` : demi-largeur de ce qui pousse ; `arbre` : assez haut pour gêner aussi pendant la marche. */
+  options: { min: number; max: number; ecart: number; mer?: number; raide?: number; large?: number; arbre?: boolean },
   occupes: Plant[] = [],
 ): Plant[] {
   const plants: Plant[] = [];
@@ -361,13 +481,18 @@ export function semer(
     const x = (r() - 0.5) * 96;
     const z = zMin + r() * (zMax - zMin);
     const d = terrain.distance(x, z);
+    const e = 0.75 + r() * 0.6;
+    const large = (options.large ?? 0) * e;
     // Plus dense près du sentier, là où l'enfant regarde.
-    if (d < options.min || d > options.max || r() < ((d - options.min) / options.max) * 0.6) continue;
+    if (d < options.min + large || d > options.max || r() < ((d - options.min) / options.max) * 0.6) continue;
+    if (terrain.degagement(x, z) < large) continue;
+    if (large && terrain.ecartEpreuve(x, z) < large + 0.2) continue;
+    if (options.arbre && terrain.ecartMarche(x, z) < large + 0.5) continue;
     if (options.mer !== undefined && terrain.hauteur(x, z) < options.mer + 0.6) continue;
     if (terrain.raideur(x, z) > (options.raide ?? 0.9)) continue;
     const trop = (p: Plant) => Math.hypot(p.x - x, p.z - z) < options.ecart * (0.5 + p.e * 0.5);
     if (plants.some(trop) || occupes.some(trop)) continue;
-    plants.push({ x, z, e: 0.75 + r() * 0.6, a: r() * Math.PI * 2 });
+    plants.push({ x, z, e, a: r() * Math.PI * 2 });
   }
   return plants;
 }
@@ -419,7 +544,7 @@ export function feuillageGeant(teinte: string): THREE.Mesh {
   ];
   const matiere = matiereFeuillage();
   matiere.color.set(teinte);
-  const m = new THREE.Mesh(feuillage({ tronc: () => new THREE.BufferGeometry(), boules, feuilles: 900, taille: 1.75 }, 6), matiere);
+  const m = new THREE.Mesh(feuillage({ boules, feuilles: 1000, taille: 1.6 }, 6), matiere);
   m.castShadow = true;
   return m;
 }
@@ -429,31 +554,46 @@ export function arbres(region: Region, terrain: Terrain, part: number): THREE.Ob
   const objets: THREE.Object3D[] = [];
   const occupes: Plant[] = [];
   const matiereFeuilles = matiereFeuillage();
-  const teintes = region.palette.feuillages.map((f) => new THREE.Color(f));
-  const nuance = () => {
-    const c = teintes[Math.floor(r() * teintes.length)]!.clone();
-    return c.offsetHSL((r() - 0.5) * 0.03, 0, (r() - 0.5) * 0.07);
+  const nuancier = (couleurs: string[]) => {
+    const teintes = couleurs.map((f) => new THREE.Color(f));
+    return () => teintes[Math.floor(r() * teintes.length)]!.clone().offsetHSL((r() - 0.5) * 0.03, 0, (r() - 0.5) * 0.07);
   };
+  const cime = nuancier(region.palette.feuillages);
+  const sousBois = nuancier(region.palette.sousBois);
   const tronc = new THREE.Color(region.palette.tronc);
 
   for (const [essence, nombre] of region.essences) {
+    const large = LARGEURS[essence];
+    const arbre = !BASSES.includes(essence);
     const plants = semer(terrain, Math.round(nombre * (0.5 + part / 2)), r, {
-      min: 4.6,
-      max: 44,
-      ecart: essence === 'chene' ? 3.4 : 2.7,
+      min: 2.4,
+      max: arbre ? 44 : 26,
+      ecart: arbre ? 1.1 + large : 1.2,
       mer: region.mer,
+      large,
+      arbre,
     }, occupes);
     occupes.push(...plants);
-    if (essence === 'sapin') {
+    if (essence === 'sapin' || essence === 'pousse') {
       const { branches, neige } = sapin();
-      const blanc = new THREE.Color('#f7f9ff');
-      objets.push(planter(terrain, plants, branches, matierePeinte(), nuance));
+      const blanc = new THREE.Color('#fbfcff');
+      if (essence === 'pousse') for (const p of plants) p.e *= 0.3;
+      objets.push(planter(terrain, plants, branches, matierePeinte(), essence === 'sapin' ? cime : sousBois));
       objets.push(planter(terrain, plants, neige, matierePeinte(), () => blanc));
       continue;
     }
+    if (essence === 'fougere') {
+      const matiere = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, vertexColors: true });
+      matiere.normalNode = transformNormalToView(vec3(0, 1, 0)) as never;
+      matiere.mrtNode = traitLeger() as never;
+      const touffes = planter(terrain, plants, fougere(), matiere, sousBois);
+      touffes.castShadow = false;
+      objets.push(touffes);
+      continue;
+    }
     const port = PORTS[essence];
-    objets.push(planter(terrain, plants, port.tronc(), matierePeinte(), () => tronc));
-    const feuilles = planter(terrain, plants, feuillage(port, essence.length), matiereFeuilles, nuance);
+    if (port.tronc) objets.push(planter(terrain, plants, port.tronc(), matierePeinte(), () => tronc));
+    const feuilles = planter(terrain, plants, feuillage(port, essence.length), matiereFeuilles, large ? cime : sousBois);
     // L'ombre d'une feuille sur sa voisine salirait l'aplat de couleur.
     feuilles.receiveShadow = false;
     objets.push(feuilles);
@@ -463,12 +603,15 @@ export function arbres(region: Region, terrain: Terrain, part: number): THREE.Ob
 
 export function rochers(region: Region, terrain: Terrain): THREE.InstancedMesh {
   const r = hasard(region.id.length * 31 + 9);
+  const { roche, coiffe } = region.palette;
+  const claire = new THREE.Color(roche).offsetHSL(0, 0, 0.05);
   const g = new Sculpture()
-    .ajouter(boule(0.6, 2), '#ffffff', { y: 0.25, e: [1.2, 0.85, 1], bosse: 0.13, pied: 0.35 })
-    .ajouter(boule(0.32, 2), '#f2eef0', { x: 0.7, y: 0.12, z: 0.25, bosse: 0.06, pied: 0.35 })
+    .ajouter(boule(0.6, 2), roche, { y: 0.14, e: [1.2, 0.85, 1], bosse: 0.13, pied: 0.4 })
+    .ajouter(boule(0.32, 1), claire, { x: 0.7, y: 0.04, z: 0.25, bosse: 0.06, pied: 0.4 })
+    .ajouter(boule(0.17, 1), claire, { x: 0.42, y: 0, z: 0.62, bosse: 0.03, pied: 0.4 })
+    .ajouter(boule(0.46, 2), coiffe, { x: -0.06, y: 0.5, z: -0.05, e: [1.15, 0.33, 0.95], bosse: 0.09, pied: 0.25 })
     .geometrie();
-  const teinte = new THREE.Color(region.palette.roche);
-  const plants = semer(terrain, region.rochers, r, { min: 2.6, max: 38, ecart: 2, raide: 3 });
+  const plants = semer(terrain, region.rochers, r, { min: 1.7, max: 38, ecart: 2, raide: 3, large: 0.9 });
   for (const p of plants) p.e *= 0.6 + r() * 1.1;
-  return planter(terrain, plants, g, matierePeinte(), () => teinte.clone().offsetHSL(0, 0, (r() - 0.5) * 0.08));
+  return planter(terrain, plants, g, matierePeinte(), () => new THREE.Color().setScalar(0.94 + r() * 0.12));
 }

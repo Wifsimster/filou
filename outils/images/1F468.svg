@@ -1,0 +1,13 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Papa : moustache et chemise verte -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M17 61v-4c0-5 5-9 10-9 6 5 12 5 18 0 5 0 10 4 10 9v4" fill="#5c9e31"/>
+    <path d="M29 49l7 8 7-8" fill="#fff"/><path d="M36 57v4"/>
+    <path d="M25 37c-4-2-5-9-4-15 1-8 7-12 15-12s14 4 15 12c1 6 0 13-4 15z" fill="#3f3f3f"/>
+    <path d="M25 30c0 9 4 15 11 15s11-6 11-15c0-4-1-6-3-8-5 1-10 0-13-2-2 3-6 4-6 10z" fill="#fcea2b"/>
+    <circle cx="32" cy="30" r="2" fill="#000" stroke="none"/><circle cx="40" cy="30" r="2" fill="#000" stroke="none"/>
+    <path d="M29.5 25.5h4M38.5 25.5h4" stroke-width="1.8"/>
+    <path d="M36 35c-2-1.5-5-1-7 2.5 2.5 1 5.5.8 7-.8 1.5 1.6 4.5 1.8 7 .8-2-3.5-5-4-7-2.5z" fill="#3f3f3f" stroke-width="1.2"/>
+    <path d="M33.5 40.5c1.7.8 3.3.8 5 0"/>
+  </g>
+</svg>
