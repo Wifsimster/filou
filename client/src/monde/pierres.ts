@@ -2,9 +2,12 @@
 
 import * as THREE from 'three/webgpu';
 import { enCouleur } from '../rendu/peinture';
-import { Sculpture, boite, boule, matierePeinte } from '../rendu/sculpture';
+import { Sculpture, boule, extruder, matierePeinte } from '../rendu/sculpture';
 import { float, sin, time, uniform, uv, vec3, smoothstep, length, atan, step } from '../rendu/tsl';
 import type { Terrain } from './terrain';
+
+/** Où flottent les lettres, juste devant la plaque. */
+const AVANT = 0.34;
 
 export type EtatPierre = 'fermee' | 'ouverte' | 'faite';
 
@@ -24,11 +27,49 @@ function gravure(lettres: string[]): THREE.CanvasTexture {
     taille -= 8;
   } while (c.measureText(texte).width > 290 && taille > 40);
   c.fillStyle = '#fff';
-  // Centré sur la hauteur des petites lettres, et non sur leurs jambages.
-  c.fillText(texte, 160, 128 + taille * 0.28);
+  // Au milieu de la plaque, que les lettres montent ou descendent.
+  const m = c.measureText(texte);
+  c.fillText(texte, 160, 128 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   const t = new THREE.CanvasTexture(toile);
   t.anisotropy = 4;
   return t;
+}
+
+/** Le bord d'un gros galet dressé : ni rond, ni carré, jamais symétrique. */
+function bord(a: number, taille = 1): THREE.Vector2 {
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  const carre = (Math.abs(c) ** 2.7 + Math.abs(s) ** 2.7) ** (-1 / 2.7);
+  const bosse = 1 + Math.sin(a * 2 + 0.6) * 0.035 + Math.sin(a * 3 + 2) * 0.03;
+  return new THREE.Vector2(c * carre * bosse * 0.77 * taille, 0.66 + s * carre * bosse * 0.7 * taille);
+}
+
+const tour = (de: number, a: number, pas: number, taille?: number) =>
+  Array.from({ length: pas + 1 }, (_, i) => bord(de + ((a - de) * i) / pas, taille));
+
+/** La pierre, sa face polie, ce qui a poussé dessus et les cailloux du pied. */
+function sculpter(coiffe: string): THREE.BufferGeometry {
+  // La mousse, ou la neige, coiffe le galet et dégouline sur sa face.
+  const [gauche, droite] = [2.75, 0.62];
+  const gouttes = Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;
+    return bord(droite + (gauche - droite) * t, 0.86 - Math.abs(Math.sin(t * 13)) * 0.09 - Math.sin(t * Math.PI) * 0.03);
+  });
+  const chapeau = new THREE.Shape([...gouttes, ...tour(gauche, droite, 24, 1.05)]);
+  const s = new Sculpture()
+    .ajouter(extruder(new THREE.Shape(tour(0, Math.PI * 2, 40).slice(0, -1)), 0.36, 0.11), '#c3bab6', { z: -0.18, pied: 0.36 })
+    .ajouter(extruder(new THREE.Shape(tour(0, Math.PI * 2, 40, 0.8).slice(0, -1)), 0.03, 0.02), '#efe8dd', { z: 0.265, pied: 0.1 })
+    .ajouter(extruder(chapeau, 0.44, 0.05), coiffe, { z: -0.2, pied: 0.25 });
+  const cailloux = [
+    [-0.78, 0.14, 0.24, '#b5ada9', 0.9],
+    [-0.52, 0.35, 0.13, '#cfc7c1', 0.8],
+    [0.68, 0.24, 0.19, '#c2bab5', 0.75],
+    [0.89, 0.06, 0.12, '#b5ada9', 0.85],
+    [0.36, 0.36, 0.08, '#d6cec8', 0.8],
+  ] as const;
+  cailloux.forEach(([x, z, r, teinte, plat], i) =>
+    s.ajouter(boule(r, 3), teinte, { x, y: r * 0.4, z, ry: i * 1.7, e: [1.15, plat, 1], bosse: r * 0.16, pied: 0.35 }),
+  );
+  return s.geometrie();
 }
 
 export class Pierres {
@@ -40,13 +81,9 @@ export class Pierres {
     private readonly terrain: Terrain,
     private readonly lieux: THREE.Vector2[],
     lettres: string[][],
+    coiffe: string,
   ) {
-    const bloc = new Sculpture()
-      .ajouter(boite(1.35, 1.5, 0.42), '#d3cbc6', { y: 0.68, bosse: 0.07, pied: 0.35 })
-      .ajouter(boule(0.3, 2), '#b9b2ae', { x: -0.68, y: 0.1, z: 0.1, bosse: 0.05, pied: 0.3 })
-      .ajouter(boule(0.23, 2), '#c6bfba', { x: 0.7, y: 0.08, z: 0.18, bosse: 0.04, pied: 0.3 })
-      .geometrie();
-    const blocs = new THREE.InstancedMesh(bloc, matierePeinte(), lieux.length);
+    const blocs = new THREE.InstancedMesh(sculpter(coiffe), matierePeinte(), lieux.length);
     blocs.castShadow = blocs.receiveShadow = true;
     blocs.frustumCulled = false;
     const plan = new THREE.PlaneGeometry(1.12, 0.9);
@@ -56,7 +93,7 @@ export class Pierres {
       const matiere = new THREE.MeshBasicNodeMaterial({ alphaMap: gravure(lettres[i] ?? []), alphaTest: 0.45 });
       matiere.mrtNode = enCouleur(float(1)) as never;
       const g = new THREE.Mesh(plan, matiere);
-      g.position.set(l.x, y + 0.76, l.y + 0.33);
+      g.position.set(l.x, y + 0.6, l.y + AVANT);
       this.gravures.push(g);
       this.objet.add(g);
     });
@@ -91,7 +128,7 @@ export class Pierres {
     this.anneau.scale.setScalar(1 + Math.sin(temps * 3) * 0.05);
     this.gravures.forEach((g, i) => {
       const l = this.lieux[i]!;
-      g.position.z = l.y + 0.33 + Math.sin(temps * 2 + i) * 0.015;
+      g.position.z = l.y + AVANT + Math.sin(temps * 2 + i) * 0.008;
     });
   }
 }

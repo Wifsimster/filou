@@ -148,7 +148,7 @@ n-o.t-(e) 🎵
 b-a.n-a.n-(e) 🍌
 a.n-a.n-a-(s) 🍍
 p-l-u.m-(e) 🪶
-m-a-r.m-i.t-(e) 🍲
+m-a-r.m-i.t-(e) 🥘
 f-u.m-é-(e) 💨
 a.m-i
 a.m-i-(e)
@@ -175,7 +175,7 @@ t-a.ss-(e) 🍵
 ou-r-s 🐻
 b-u-s 🚌
 o-s 🦴
-s-ou.p-(e) 🥘
+s-ou.p-(e) 🍲
 s-o.d-a 🥤
 b-o.ss-(e)
 s-u-r
@@ -233,7 +233,7 @@ c-a.ch-(e)
 é.c-ou.t-(e)
 m-a-s.qu-(e) 🎭
 b-a-r.qu-(e) 🚣
-c-a-s.qu-(e) 🪖
+c-a-s.qu-(e) ⛑️
 m-ou-s.t-i.qu-(e) 🦟
 d-i-s.qu-(e) 💿
 m-u.s=z-i.qu-(e) 🎶
@@ -308,7 +308,7 @@ ch-am.p-i.gn-on 🍄
 c-on.c-om.b-r-(e) 🥒
 b-i.b-e.r-on 🍼
 a.v-i.on ✈️
-c-a.m-i.on 🚚
+c-a.m-i.on 🚛
 v-i.o.l-on 🎻
 r-on-(d) ⭕
 m-on
@@ -522,7 +522,7 @@ a.ss-ez=é
 (h)-e=è-r.b-(e) 🌿
 (h)-o.m-a-r-(d) 🦞
 (h)-é.l-i.c-o-p.t-è.r-(e) 🚁
-c-a.(h)-i.er=é 📓
+c-a.(h)-i.er=é 📒
 ph-o.t-o 📷
 d-au.ph-in 🐬
 é.l-é.ph-an-(t) 🐘
@@ -566,7 +566,7 @@ n-u.a.g=j-(e) ☁️
 n-u.a.g=j-(e)-(s)
 f-r-o.m-a.g=j-(e) 🧀
 b-ou.g=j-i-(e) 🕯️
-v-i.l-a.g=j-(e) 🏘️
+v-i.ll-a.g=j-(e) 🏘️
 l-u.g=j-(e) 🛷
 g=j-i.l-et=è 🦺
 m-an.g=j-(e) 😋
@@ -586,7 +586,7 @@ ch-i=y-en=in 🐕
 m-i=y-e=è-l 🍯
 r-i.v-i=y-è.r-(e) 🏞️
 g-a-r.d-i=y-en=in 💂
-m-a.g=j-i.c=s-i=y-en=in 🧙
+m-a.g=j-i.c=s-i=y-en=in 🧙‍♂️
 s-o-r.c=s-i=y-è.r-(e) 🧙‍♀️
 a.ss-i=y-e=è.tt-(e)
 p-i=y-e=è.rr-(e)

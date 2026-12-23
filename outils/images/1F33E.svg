@@ -1,0 +1,10 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Une botte de foin -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M27 13h23c10 0 17 11 17 24s-7 24-17 24H27z" fill="#f1b31c"/>
+    <ellipse cx="25" cy="37" rx="19" ry="24" fill="#fcea2b"/>
+    <path d="M25 37c0-3 4-3 4 1 0 5-8 6-9-1-1-9 12-11 14 0 2 14-18 17-20 1-1-14 9-20 15-18" stroke="#a57939"/>
+    <path d="M46 13c7 5 10 14 10 24s-3 19-10 24" stroke="#a57939"/>
+    <path d="M5 59l-3 6M12 62l-1 5M20 63l1 4M56 62l3 5M64 55l5 5M66 24l4-4M50 11l3-5" stroke="#a57939"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Une rivière qui serpente entre deux prés -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M4 30c10-8 20-10 32-10s22 2 32 10v36H4z" fill="#b1cc33"/>
+    <path d="M10 24L23 8l9 12M28 19l14-13 15 18" fill="#9b9b9a"/><path d="M37 11l5-5 6 7c-3 2-8 2-11-2z" fill="#fff"/>
+    <path d="M4 30c10-8 20-10 32-10s22 2 32 10v36H4z"/>
+    <path d="M36 20c-6 4 4 8 8 12 6 6-24 8-28 17-3 7 2 12 6 17h36c4-7-2-12-8-16-7-5 14-9 10-18-3-6-20-7-17-12z" fill="#61b2e4"/>
+    <path d="M28 52c4-3 8-3 12 0M32 60c4-3 8-3 12 0M42 38c3-2 5-2 8 0" stroke="#fff"/>
+    <path d="M14 40v-5M58 52v-5"/><circle cx="14" cy="32" r="4.5" fill="#5c9e31"/><circle cx="60" cy="45" r="4.5" fill="#5c9e31"/>
+  </g>
+</svg>

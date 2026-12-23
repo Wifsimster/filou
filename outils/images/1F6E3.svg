@@ -1,0 +1,14 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Une rue : des maisons, un trottoir et un passage piéton -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M5 14h18v28H5z" fill="#ea5a47"/><path d="M3 15L14 5l11 10z" fill="#6a462f"/>
+    <path d="M23 9h22v33H23z" fill="#f1b31c"/><path d="M21 9h26" stroke-width="4"/>
+    <path d="M45 17h22v25H45z" fill="#92d3f5"/><path d="M43 18l13-9 13 9z" fill="#6a462f"/>
+    <path d="M9 19h4v5H9zM16 19h4v5h-4zM27 14h5v5h-5zM36 14h5v5h-5zM27 24h5v5h-5zM36 24h5v5h-5zM49 22h5v5h-5zM59 22h5v5h-5z" fill="#fff" stroke-width="1.6"/>
+    <path d="M11 42V31h7v11zM31 42v-8h7v8zM53 42V32h7v10z" fill="#a57939"/>
+    <path d="M3 42h66v5H3z" fill="#d0cfce"/>
+    <path d="M3 47h66v20H3z" fill="#3f3f3f"/>
+    <path d="M26 51v12M33 51v12M40 51v12M47 51v12" stroke="#fff" stroke-width="4" stroke-linecap="butt"/>
+    <path d="M7 57h11M55 57h11" stroke="#fcea2b" stroke-width="2.5"/>
+  </g>
+</svg>

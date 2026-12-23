@@ -94,11 +94,11 @@ bien qu'une personne.
 
 | Dossier | Contenu |
 |---|---|
-| `contenu/cp/` | la progression, le lexique découpé, les phrases, les récits |
+| `contenu/cp/` | la progression, le lexique découpé, les phrases, les récits, les images à ne pas confondre |
 | `crates/lecture/` | le moteur : déchiffrabilité, maîtrise, choix des épreuves |
 | `crates/serveur/` | l'API, la base SQLite, le client embarqué |
 | `client/` | le monde en 3D (Three.js), les épreuves, l'interface |
-| `outils/` | la fabrication des personnages, des images et des voix |
+| `outils/` | la fabrication des personnages, des images, des icônes et des voix |
 
 Une autre classe est un autre dossier de contenu. Le moteur suit des
 *compétences* (correspondance, fluence, compréhension), pas des « lettres du CP ».
@@ -124,12 +124,22 @@ outils/.venv/Scripts/python outils/voix.py
 
 L'outil réécoute chaque fichier et liste ceux à vérifier à l'oreille.
 
+Après un nouveau mot illustré, copier son image. Si elle peut aussi convenir à
+un autre mot, l'ajouter à `contenu/cp/images.txt` : les deux ne seront jamais
+proposées ensemble.
+
+```sh
+node outils/images.mjs      # images des mots ; un SVG de outils/images remplace OpenMoji
+node outils/icones.mjs      # icônes de l'application
+```
+
 ## Sources et crédits
 
 Progression : [livret Français CP 2025](https://eduscol.education.fr/document/66051/download)
 et [guide « Pour enseigner la lecture et l'écriture au CP »](https://eduscol.education.fr/document/1508/download).
 
-Images : [OpenMoji](https://openmoji.org), CC BY-SA 4.0. Voix :
+Images : [OpenMoji](https://openmoji.org) et dessins de `outils/images`, dans le
+même style et sous la même licence, CC BY-SA 4.0. Voix :
 [Piper](https://github.com/OHF-Voice/piper1-gpl), modèle
 [SIWIS](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis),
 CC BY 4.0. Polices : Andika (SIL) et Playwrite France (TypeTogether), OFL.

@@ -1,7 +1,7 @@
 /** L'enfant, Filou et les Chuts : modèles, couleurs, animations. */
 
 import * as THREE from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { enCouleur } from '../rendu/peinture';
 import { uniform, type ShaderNodeObject } from '../rendu/tsl';
@@ -14,17 +14,18 @@ interface Morceau {
 }
 
 /** Un modèle découpé en parties mobiles, prêt à être colorié. */
-interface Modele {
+export interface Modele {
   parties: Map<string, { pivot: THREE.Vector3; morceaux: Morceau[] }>;
 }
 
 /** À quelle partie mobile appartient chaque objet du fichier. */
 const SOUDURES: Record<string, string> = {
   echarpe: 'corps',
-  sac: 'corps',
   foulard: 'corps',
   joue_g: 'tete',
   joue_d: 'tete',
+  sourcil_g: 'tete',
+  sourcil_d: 'tete',
   truffe: 'tete',
   oeil_g: 'yeux',
   oeil_d: 'yeux',
@@ -51,26 +52,34 @@ const TEINTES: Teintes = {
   nez: '#33262b',
   chut: '#a9b8f0',
   langue: '#ef7f7f',
+  semelle: '#5a4034',
+  bouton: '#fff3e0',
+  lien: '#8a5c3e',
 };
+
+/** Une nuance d'une teinte : l'ourlet d'une tunique, le ventre d'un Chut. */
+const nuance = (teinte: string, clarte: number) => `#${new THREE.Color(teinte).offsetHSL(0, 0, clarte).getHexString()}`;
 
 const enAttente = new Map<string, Promise<Modele>>();
 
 function charger(nom: string): Promise<Modele> {
   let modele = enAttente.get(nom);
   if (!modele) {
-    modele = new GLTFLoader().loadAsync(`/modeles/${nom}.glb`).then(({ scene }) => decouper(scene, nom));
+    modele = new GLTFLoader().loadAsync(`/modeles/${nom}.glb`).then((fichier) => decouper(fichier, nom));
     enAttente.set(nom, modele);
   }
   return modele;
 }
 
-function decouper(scene: THREE.Object3D, nom: string): Modele {
+/** Range les morceaux du fichier par partie mobile. */
+export function decouper({ scene, parser }: GLTF, nom: string): Modele {
   scene.updateMatrixWorld(true);
   const parties: Modele['parties'] = new Map();
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
-    // Un objet à plusieurs matières devient un groupe : son nom est au-dessus.
-    const objet = (o.parent?.type === 'Group' && o.parent.parent ? o.parent : o) as THREE.Object3D;
+    // Un objet à plusieurs matières devient un groupe de morceaux anonymes : son
+    // nom est au-dessus. Ses vrais enfants, eux, sont des nœuds du fichier.
+    const objet = parser.associations.get(o)?.nodes === undefined ? o.parent! : o;
     let partie = SOUDURES[objet.name] ?? objet.name;
     if (nom === 'chut' && partie === 'tete') partie = 'corps';
     if (nom !== 'chut' && partie === 'bouche') partie = 'tete';
@@ -194,7 +203,8 @@ export class Enfant extends Personnage {
     for (const i of [1, 2, 3]) parties.delete(`cheveux_${i}`);
     const tete = parties.get('tete')!;
     parties.set('tete', { pivot: tete.pivot, morceaux: [...tete.morceaux, ...cheveux.morceaux] });
-    e.assembler({ parties }, allure.teintes);
+    const { tunique, cheveux: poils } = allure.teintes as { tunique: string; cheveux: string };
+    e.assembler({ parties }, { ...allure.teintes, ourlet: nuance(tunique, -0.13), sourcil: nuance(poils, -0.07) });
     return e;
   }
 
@@ -266,7 +276,8 @@ export class Chut extends Personnage {
 
   static async creer(numero: number): Promise<Chut> {
     const c = new Chut();
-    c.assembler(await charger('chut'), { chut: TEINTES_CHUT[numero % TEINTES_CHUT.length]! });
+    const teinte = TEINTES_CHUT[numero % TEINTES_CHUT.length]!;
+    c.assembler(await charger('chut'), { chut: teinte, ventre: nuance(teinte, 0.1) });
     c.couleur.value = 0;
     c.parties.bouche!.scale.setScalar(0.001);
     return c;

@@ -1,7 +1,7 @@
 /** Assemble des volumes simples et colorés en un seul objet : un seul appel de dessin. */
 
 import * as THREE from 'three/webgpu';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export interface Pose {
   x?: number;
@@ -14,6 +14,8 @@ export interface Pose {
   e?: number | [number, number, number];
   /** Assombrit le bas du volume, comme une ombre peinte. */
   pied?: number;
+  /** Teinte vers laquelle glisse le bas du volume, au lieu de noircir. */
+  bas?: THREE.ColorRepresentation;
   /** Déforme un peu les points, pour ôter l'aspect mécanique. */
   bosse?: number;
 }
@@ -48,10 +50,11 @@ export class Sculpture {
     const couleur = new THREE.Color(teinte);
     const teintes = new Float32Array(positions.count * 3);
     const pied = pose.pied ?? 0.25;
+    const fond = pose.bas ? new THREE.Color(pose.bas) : couleur.clone().multiplyScalar(1 - pied);
+    const melange = new THREE.Color();
     for (let i = 0; i < positions.count; i++) {
       const h = (positions.getY(i) - min.y) / Math.max(0.0001, max.y - min.y);
-      const k = 1 - pied * (1 - h) ** 1.5;
-      teintes.set([couleur.r * k, couleur.g * k, couleur.b * k], i * 3);
+      melange.copy(couleur).lerp(fond, (1 - h) ** 1.5).toArray(teintes, i * 3);
     }
     g.setAttribute('color', new THREE.BufferAttribute(teintes, 3));
     const e = pose.e ?? 1;
@@ -89,4 +92,10 @@ export const boite = (l: number, h: number, p: number) => new THREE.BoxGeometry(
 export const boule = (r: number, detail = 3) => new THREE.IcosahedronGeometry(r, detail);
 export const cylindre = (haut: number, bas: number, h: number, cotes = 14) =>
   new THREE.CylinderGeometry(haut, bas, h, cotes, 3);
+/** Une découpe épaisse aux bords adoucis. */
+export const extruder = (forme: THREE.Shape, epaisseur: number, biseau: number) =>
+  toCreasedNormals(
+    new THREE.ExtrudeGeometry(forme, { depth: epaisseur, bevelSize: biseau, bevelThickness: biseau, bevelOffset: -biseau, bevelSegments: 2, curveSegments: 7 }),
+    0.9,
+  );
 export const cone = (r: number, h: number, cotes = 12) => new THREE.ConeGeometry(r, h, cotes, 3);

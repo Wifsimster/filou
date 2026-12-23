@@ -1,0 +1,15 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <!-- Un phare rayé, sur son rocher, qui éclaire -->
+  <g stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M29 15L6 7v16zM43 15l23-8v16z" fill="#fcea2b" stroke="none"/>
+    <path d="M4 63c4-7 10-9 17-9h30c7 0 13 2 17 9z" fill="#9b9b9a"/>
+    <path d="M28 23h16l5 35H23z" fill="#fff"/>
+    <path d="M27 30.5h18l1.3 9H25.7zM24.5 48h23l1.5 10H23z" fill="#ea5a47" stroke="none"/>
+    <path d="M28 23h16l5 35H23z"/>
+    <path d="M33 58v-5c0-4 6-4 6 0v5z" fill="#6a462f"/>
+    <path d="M36 41v3"/>
+    <rect x="30" y="11" width="12" height="9" fill="#fcea2b"/><path d="M36 11v9"/>
+    <path d="M28 11c1-5 5-7 8-7s7 2 8 7z" fill="#d22f27"/>
+    <path d="M25 23v-3h22v3z" fill="#d0cfce"/>
+  </g>
+</svg>

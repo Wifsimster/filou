@@ -1,32 +1,38 @@
-// Copie les images OpenMoji utilisées par le contenu, en deux versions :
-// « crayon » (le trait seul) et « couleur ». Échoue si une image manque.
+// Copie les images utilisées par le jeu. Un dessin maison de outils/images
+// remplace l'image OpenMoji du même code. La version « crayon » (le trait seul)
+// ne sert qu'aux régions de la carte. Échoue si une image manque ou ne sert plus.
 //   node outils/images.mjs
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(racine, "client/node_modules/openmoji");
+const maison = join(racine, "outils/images");
 const cible = join(racine, "client/public/images");
+const regions = ["1F33B", "1F333", "1F3D4", "1F30A", "1F3F0"];
 // Images de l'interface, en plus de celles du contenu.
-const interface_ = ["1F98A", "1F50A", "1F3E0", "1F5FA", "2B50", "1F43E", "1F4D6", "2699", "1F319", "1F33B", "1F333", "1F3D4", "1F30A", "1F3F0"];
+const interface_ = ["1F98A", "1F50A", "1F3E0", "1F5FA", "2B50", "1F43E", "1F4D6", "2699", "1F319", ...regions];
 
-const codes = execFileSync("cargo", ["run", "-q", "-p", "filou-lecture", "--example", "images"], { cwd: racine, encoding: "utf8" })
+const contenu = execFileSync("cargo", ["run", "-q", "-p", "filou-lecture", "--example", "images"], { cwd: racine, encoding: "utf8" })
   .split("\n").map((c) => c.trim()).filter(Boolean);
+const codes = [...new Set([...contenu, ...interface_])];
+const dessins = readdirSync(maison).map((f) => f.replace(/\.svg$/, ""));
 
-rmSync(cible, { recursive: true, force: true });
-const absentes = [];
-for (const [style, dossier] of [["black", "crayon"], ["color", "couleur"]]) {
-  mkdirSync(join(cible, dossier), { recursive: true });
-  for (const code of new Set([...codes, ...interface_])) {
-    const fichier = join(source, style, "svg", `${code}.svg`);
-    if (existsSync(fichier)) copyFileSync(fichier, join(cible, dossier, `${code}.svg`));
-    else if (style === "color") absentes.push(code);
-  }
-}
-if (absentes.length) {
-  console.error(`Images absentes d'OpenMoji : ${absentes.map((c) => `${c} ${String.fromCodePoint(...c.split("-").map((h) => parseInt(h, 16)))}`).join(", ")}`);
+const couleur = (code) => (dessins.includes(code) ? join(maison, `${code}.svg`) : join(source, "color/svg", `${code}.svg`));
+const crayon = (code) => join(source, "black/svg", `${code}.svg`);
+const absentes = [...codes.map(couleur), ...regions.map(crayon)].filter((f) => !existsSync(f));
+const inutiles = dessins.filter((d) => !codes.includes(d));
+if (absentes.length || inutiles.length) {
+  if (absentes.length) console.error(`Images absentes :\n  ${absentes.join("\n  ")}`);
+  if (inutiles.length) console.error(`Dessins maison qui ne servent plus : ${inutiles.join(", ")}`);
   process.exit(1);
 }
-console.log(`${new Set([...codes, ...interface_]).size} images copiées`);
+
+rmSync(cible, { recursive: true, force: true });
+for (const [dossier, liste, fichier] of [["couleur", codes, couleur], ["crayon", regions, crayon]]) {
+  mkdirSync(join(cible, dossier), { recursive: true });
+  for (const code of liste) copyFileSync(fichier(code), join(cible, dossier, `${code}.svg`));
+}
+console.log(`${codes.length} images, dont ${dessins.length} dessins maison, et ${regions.length} au crayon`);

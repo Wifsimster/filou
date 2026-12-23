@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 
 use axum::Router;
 use axum::extract::Request;
-use axum::http::{HeaderValue, StatusCode, Uri, header};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use filou_lecture::Contenu;
@@ -53,7 +53,7 @@ async fn entetes(requete: Request, suite: Next) -> Response {
     reponse
 }
 
-async fn fichier(uri: Uri) -> Response {
+async fn fichier(uri: Uri, demande: HeaderMap) -> Response {
     let chemin = uri.path().trim_start_matches('/');
     let chemin = if chemin.is_empty() { "index.html" } else { chemin };
     let Some(contenu) = Client::get(chemin) else {
@@ -62,11 +62,17 @@ async fn fichier(uri: Uri) -> Response {
     // Les fichiers de /assets portent une empreinte dans leur nom.
     let cache = match chemin.split('/').next() {
         Some("assets") => "public, max-age=31536000, immutable",
-        Some("voix" | "images" | "modeles") => "public, max-age=86400",
+        Some("voix") => "public, max-age=86400",
+        // Un dessin ou un modèle corrigé garde son nom : la tablette demande
+        // s'il a changé, et ne le recharge que dans ce cas.
         _ => "no-cache",
     };
+    let marque: String = contenu.metadata.sha256_hash()[..8].iter().map(|o| format!("{o:02x}")).collect();
+    let marque = format!("W/\"{marque}\"");
+    let connue = demande.get(header::IF_NONE_MATCH).is_some_and(|m| m.as_bytes() == marque.as_bytes());
     let mime = mime_guess::from_path(chemin).first_or_octet_stream();
-    ([(header::CONTENT_TYPE, mime.as_ref()), (header::CACHE_CONTROL, cache)], contenu.data).into_response()
+    let entetes = [(header::CONTENT_TYPE, mime.as_ref()), (header::CACHE_CONTROL, cache), (header::ETAG, &marque)];
+    if connue { (StatusCode::NOT_MODIFIED, entetes).into_response() } else { (entetes, contenu.data).into_response() }
 }
 
 fn charger_contenu() -> Result<&'static Contenu, String> {

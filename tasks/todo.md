@@ -21,3 +21,44 @@ Ensuite, hors de cette livraison : jeu hors ligne (moteur en WebAssembly), CE1.
   fois après une coupure. Chacun a maintenant son test.
 - À vérifier par un humain : les sons isolés à l'oreille, la fluidité sur la
   vraie tablette, une vraie manette.
+
+# Passe sur les assets
+
+Constat fait en regardant chaque modèle, chaque région et les 381 images.
+
+- [x] A. Personnages : frontières de couleur nettes, sourcils, mains, tenue ;
+      Filou sans joints visibles
+- [x] B. Repères : pierres moins nues, porte du moulin, bottes de foin, pics,
+      rien de planté devant la porte du chalet ou de l'arbre géant
+- [x] C. Végétation : fleurs plus petites et variées, rien devant les Chuts ni la
+      pierre, pin parasol, buissons et sous-bois, neige qui a du relief
+- [x] D. Air et ciel : vrais papillons, mouettes et étoiles ; ciel plus bleu
+- [x] E. Images des mots : phare, marmite et soupe, cahier, lampe ; héros
+      dessinés pour le jeu ; deux images qui se valent jamais ensemble
+- [x] F. Icône PNG pour la tablette ; images au crayon inutiles retirées
+- [x] G. Voix : volume et silences réguliers
+- [x] I. Trouvé en jouant : un chêne poussait entre la caméra et la pierre ; le
+      bout du monde se voyait coupé net en montagne
+- [x] H. Vérifier : budgets (appels de dessin, poids, 60 images/s), parties
+      complètes, relecture
+
+## Bilan
+
+- **Lecture juste, réponse fausse** : 17 800 épreuves tirées, puis relues. Une oie
+  à côté d'un oiseau, un livre à côté de « lire », un miroir à côté de « glace ».
+  `contenu/cp/images.txt` liste ces voisines. Le tirage les évite et le
+  chargement refuse une phrase qui en contient ; il en a trouvé trois.
+- **Images** : 23 dessins maison, six mots qui changent d'image, « vilage »
+  corrigé en « village ».
+- **Personnages** : dans un modèle de plusieurs couleurs, les yeux et les
+  oreilles restaient soudés à la tête. Filou cligne des yeux et bouge les
+  oreilles, et un test le garde.
+- **Caméra** : aucun arbre ne pousse plus entre la caméra et l'enfant, en quête
+  comme en marche, même au bord du chemin. Un test le vérifie dans les cinq
+  régions.
+- **Coupure de réseau** : les images d'une quête sont chargées dès son début.
+  Vérifié en coupant le réseau après la première épreuve.
+- **Voix** : 1 769 fichiers mesurés. Volume régulier, aucune saturation, silences
+  courts. Rien à refaire.
+- **Budgets** : 119 à 131 appels de dessin (limite 150), 60 images/s sur ce PC en
+  WebGPU et en WebGL 2. À confirmer sur la vraie tablette.

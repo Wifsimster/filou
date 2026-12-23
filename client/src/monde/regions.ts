@@ -1,6 +1,6 @@
 /** Le caractère de chaque région : couleurs, relief, végétation. */
 
-import { fractal } from '../rendu/bruit';
+import { fractal, lisse } from '../rendu/bruit';
 
 export interface Palette {
   herbe: [string, string];
@@ -10,6 +10,10 @@ export interface Palette {
   feuillages: string[];
   tronc: string;
   fleurs: [string, string, string];
+  /** Buissons, fougères et jeunes pousses. */
+  sousBois: string[];
+  /** Ce qui se pose sur les pierres : mousse, neige, sable… */
+  coiffe: string;
   zenith: string;
   horizon: string;
   nuage: string;
@@ -30,7 +34,7 @@ export interface Lieu {
   t: number;
 }
 
-export type Essence = 'rond' | 'peuplier' | 'chene' | 'sapin' | 'pin' | 'cerisier';
+export type Essence = 'rond' | 'peuplier' | 'chene' | 'sapin' | 'pin' | 'cerisier' | 'buisson' | 'fougere' | 'pousse';
 export type Air = 'papillons' | 'feuilles' | 'neige' | 'mouettes' | 'etoiles';
 
 export interface Region {
@@ -46,8 +50,10 @@ export interface Region {
   fleurs: number;
   essences: [Essence, number][];
   rochers: number;
-  /** Teinte du sol selon l'altitude et la raideur ; `null` : l'herbe. */
-  sol?(lieu: Lieu, h: number, raideur: number): string | null;
+  /** Ce qui recouvre l'herbe, couche par couche : une teinte et sa part, de 0 à 1. */
+  sol?(lieu: Lieu, h: number, raideur: number): [string, number][];
+  /** Le grand décor du bout du sentier : écart avec le livre, et place qu'il prend. */
+  repere: { dx: number; dz: number; rayon: number };
   mer?: number;
   air: Air;
 }
@@ -72,8 +78,10 @@ export const REGIONS: Record<string, Region> = {
       feuillages: ['#86bd5e', '#b3d066', '#ecce62'],
       tronc: '#9a6b4b',
       fleurs: ['#e8594a', '#f9cd4b', '#fffaf0'],
-      zenith: '#7cbbe0',
-      horizon: '#fbe8c0',
+      sousBois: ['#7fb457', '#9cc765', '#8ebd5c'],
+      coiffe: '#9cc25f',
+      zenith: '#5fb0e4',
+      horizon: '#fdedc9',
       nuage: '#fffaf0',
       soleil: '#ffdf9a',
       lueurs: ['#cfe4f2', '#c8b77a'],
@@ -83,9 +91,10 @@ export const REGIONS: Record<string, Region> = {
     herbe: 1,
     hauteurHerbe: 0.42,
     fleurs: 0.75,
-    essences: [['rond', 34], ['peuplier', 16]],
+    essences: [['rond', 34], ['peuplier', 16], ['buisson', 34]],
     rochers: 16,
     air: 'papillons',
+    repere: { dx: 2.5, dz: -17, rayon: 4.5 },
   },
   foret: {
     id: 'foret',
@@ -97,8 +106,10 @@ export const REGIONS: Record<string, Region> = {
       feuillages: ['#ec8a3c', '#f4bb4c', '#dd6243', '#a3ad52'],
       tronc: '#7a5140',
       fleurs: ['#d8463a', '#f3e6d0', '#c98bb9'],
-      zenith: '#a9cbd6',
-      horizon: '#f8d6a2',
+      sousBois: ['#a7ab4c', '#d2a546', '#c27a3f'],
+      coiffe: '#a8b04e',
+      zenith: '#7fc0dc',
+      horizon: '#fbdfae',
       nuage: '#fff1dc',
       soleil: '#ffc978',
       lueurs: ['#dfe0cf', '#b98a55'],
@@ -108,9 +119,10 @@ export const REGIONS: Record<string, Region> = {
     herbe: 0.75,
     hauteurHerbe: 0.36,
     fleurs: 0.35,
-    essences: [['chene', 78], ['rond', 22]],
+    essences: [['chene', 110], ['rond', 34], ['buisson', 44], ['fougere', 130]],
     rochers: 26,
     air: 'feuilles',
+    repere: { dx: 1, dz: -18, rayon: 6 },
   },
   montagne: {
     id: 'montagne',
@@ -119,11 +131,13 @@ export const REGIONS: Record<string, Region> = {
       chemin: '#d9cfd0',
       terre: '#a08f94',
       roche: '#9d98ad',
-      feuillages: ['#3f7d78', '#5a9385', '#2f6670'],
+      feuillages: ['#4a9086', '#68a591', '#3b7a80'],
       tronc: '#6f5350',
       fleurs: ['#7f8fe0', '#fdfdff', '#e9a7c0'],
-      zenith: '#6ba3d8',
-      horizon: '#fbdcd0',
+      sousBois: ['#68a591', '#7fb59a'],
+      coiffe: '#fbfcff',
+      zenith: '#5a9ee0',
+      horizon: '#fde3d6',
       nuage: '#ffffff',
       soleil: '#ffe3c0',
       lueurs: ['#d5e2f7', '#c3b6cc'],
@@ -132,16 +146,19 @@ export const REGIONS: Record<string, Region> = {
     relief: (l) =>
       (fractal(l.x * 0.07, l.z * 0.07, 4, 23) - 0.45) * 7 * Math.min(1, l.d / 14) +
       Math.max(0, l.d - 13) ** 1.45 * (0.03 + 0.08 * l.cote),
-    herbe: 0.28,
+    herbe: 0.55,
     hauteurHerbe: 0.26,
-    fleurs: 0.12,
-    essences: [['sapin', 74]],
+    fleurs: 0.4,
+    essences: [['sapin', 74], ['pousse', 34]],
     rochers: 60,
     sol: (l, _h, raideur) => {
-      if (raideur > 0.75) return '#a7a1b6';
-      return plaques(l, 0.12, 5) > 0.42 ? '#f4f6fb' : null;
+      const neige = lisse(0.4, 0.45, plaques(l, 0.12, 5));
+      // Le vent creuse la neige : ses creux prennent le bleu du ciel.
+      const creux = lisse(0.45, 0.62, fractal(l.x * 0.16 + l.z * 0.07, l.z * 0.3, 2, 27));
+      return [['#f6f8fd', neige], ['#d3def3', neige * creux * 0.75], ['#a7a1b6', lisse(0.66, 0.84, raideur)]];
     },
     air: 'neige',
+    repere: { dx: -5, dz: -10, rayon: 4.2 },
   },
   rivage: {
     id: 'rivage',
@@ -153,8 +170,10 @@ export const REGIONS: Record<string, Region> = {
       feuillages: ['#5c9a68', '#86b266'],
       tronc: '#a07553',
       fleurs: ['#f08a6a', '#fffdf5', '#f6c84e'],
-      zenith: '#5cb2e2',
-      horizon: '#fdeecb',
+      sousBois: ['#8db173', '#b0bd7c', '#79a677'],
+      coiffe: '#f3dfae',
+      zenith: '#45a8e6',
+      horizon: '#fef2d6',
       nuage: '#ffffff',
       soleil: '#ffe7ad',
       lueurs: ['#cfeaf5', '#e8d3a0'],
@@ -168,14 +187,16 @@ export const REGIONS: Record<string, Region> = {
     herbe: 0.7,
     hauteurHerbe: 0.5,
     fleurs: 0.3,
-    essences: [['pin', 26]],
+    essences: [['pin', 30], ['buisson', 34]],
     rochers: 30,
-    sol: (l, h) => {
-      if (l.d > 3 && h < 0.9) return h < -0.1 ? '#d9c08a' : '#f7e3b4';
-      return plaques(l, 0.1, 9) > 0.55 ? '#f3dba6' : null;
-    },
+    sol: (l, h) => [
+      ['#f3dba6', lisse(0.53, 0.58, plaques(l, 0.1, 9))],
+      ['#f7e3b4', lisse(2.6, 3.4, l.d) * lisse(1.05, 0.8, h)],
+      ['#d9c08a', lisse(0.05, -0.2, h)],
+    ],
     mer: 0,
     air: 'mouettes',
+    repere: { dx: -7.5, dz: -17, rayon: 5.5 },
   },
   nuages: {
     id: 'nuages',
@@ -186,8 +207,10 @@ export const REGIONS: Record<string, Region> = {
       roche: '#b7addb',
       feuillages: ['#f3a3b9', '#f9c6cd', '#e58aa9'],
       tronc: '#a27a86',
-      fleurs: ['#fff6c9', '#ffffff', '#f58fae'],
-      zenith: '#6f86d6',
+      fleurs: ['#f58fae', '#fff2b8', '#ffffff'],
+      sousBois: ['#f3b3d0', '#d8b4ec', '#bfb3f0'],
+      coiffe: '#f8d3e4',
+      zenith: '#6a86e2',
       horizon: '#ffdccb',
       nuage: '#fff4ee',
       soleil: '#ffcf9f',
@@ -198,9 +221,10 @@ export const REGIONS: Record<string, Region> = {
     herbe: 0.8,
     hauteurHerbe: 0.34,
     fleurs: 0.55,
-    essences: [['cerisier', 34]],
+    essences: [['cerisier', 34], ['buisson', 34]],
     rochers: 14,
-    sol: (_l, _h, raideur) => (raideur > 0.8 ? '#d3c4ea' : null),
+    sol: (_l, _h, raideur) => [['#d3c4ea', lisse(0.7, 0.9, raideur)]],
     air: 'etoiles',
+    repere: { dx: 0, dz: -30, rayon: 8 },
   },
 };

@@ -99,7 +99,7 @@ export class Monde {
     this.decor = decor(style, terrain);
 
     const lieux = region.quetes.map((_, i) => this.placePierre(i));
-    this.pierres = new Pierres(terrain, lieux, region.quetes.map((q) => q.graphies));
+    this.pierres = new Pierres(terrain, lieux, region.quetes.map((q) => q.graphies), style.palette.coiffe);
     const livre = grandLivre();
     const fin = this.placeRecit();
     livre.position.set(fin.x, terrain.hauteur(fin.x, fin.y - 1.7), fin.y - 1.7);
@@ -111,7 +111,7 @@ export class Monde {
     this.scene.add(
       terrain.maillage,
       herbe(style, terrain, part),
-      fleurs(style, terrain, part),
+      ...fleurs(style, terrain, part),
       ...arbres(style, terrain, part),
       rochers(style, terrain),
       air(style.air),
@@ -161,7 +161,7 @@ export class Monde {
   }
 
   private cote(quete: number): number {
-    return quete % 2 ? -1 : 1;
+    return this.terrain.sentier.cote(quete);
   }
 
   private placeQuete(numero: number): THREE.Vector2 {
@@ -169,8 +169,7 @@ export class Monde {
   }
 
   private placePierre(numero: number): THREE.Vector2 {
-    const z = this.placeQuete(numero).y - 1.7;
-    return new THREE.Vector2(this.terrain.sentier.x(z) + this.cote(numero) * 2.45, z);
+    return this.terrain.sentier.pierre(numero);
   }
 
   private placeRecit(): THREE.Vector2 {

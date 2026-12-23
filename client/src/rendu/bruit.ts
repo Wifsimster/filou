@@ -15,6 +15,12 @@ export function hasard(graine: number): Hasard {
   };
 }
 
+/** Passe doucement de 0 à 1 quand `x` va de `a` à `b`. */
+export function lisse(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
 function hachage(x: number, y: number, graine: number): number {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(graine, 2147483647);
   h = Math.imul(h ^ (h >>> 13), 1274126177);

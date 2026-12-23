@@ -2,7 +2,8 @@
 
 import * as THREE from 'three/webgpu';
 import { bordCouleur } from '../rendu/coloriage';
-import { enCouleur } from '../rendu/peinture';
+import { enCouleur, traitLeger } from '../rendu/peinture';
+import { extruder } from '../rendu/sculpture';
 import {
   Fn,
   abs,
@@ -10,6 +11,7 @@ import {
   float,
   hash,
   instanceIndex,
+  max,
   mix,
   mod,
   positionGeometry,
@@ -25,6 +27,7 @@ import {
   type ShaderNodeObject,
 } from '../rendu/tsl';
 import type { Air } from './regions';
+import { etoile } from './reperes';
 import { centreHerbe } from './vegetation';
 
 export const altitudeAir = uniform(0);
@@ -37,23 +40,63 @@ interface Vol {
   colorie: boolean;
 }
 
-/** Deux ailes reliées par le milieu. */
-function ailes(large: number, long: number): THREE.BufferGeometry {
+/**
+ * Des plumes et des ailes découpées à plat : chaque contour donne des points
+ * (écart avec l'axe, avancée, ombre), l'ombre allant de 0 (clair) à 1 (sombre).
+ * Avec `miroir`, la même aile pousse de l'autre côté.
+ */
+function decoupe(contours: { points: [number, number, number][]; miroir?: boolean; y?: number }[]): THREE.BufferGeometry {
+  const p: number[] = [];
+  const u: number[] = [];
+  for (const { points, miroir, y = 0 } of contours) {
+    for (const cote of miroir ? [1, -1] : [1]) {
+      for (let i = 1; i < points.length - 1; i++) {
+        for (const k of [0, i, i + 1]) {
+          const [x, z, ombre] = points[k]!;
+          p.push(x * cote, y, z);
+          u.push(ombre, 0);
+        }
+      }
+    }
+  }
   const g = new THREE.BufferGeometry();
-  const p = [0, 0, -long, large, 0.0, -long * 1.2, 0, 0, long, large * 0.8, 0, long, 0, 0, -long, -large, 0, -long * 1.2, 0, 0, long, -large * 0.8, 0, long];
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1], 2));
-  g.setIndex([0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6]);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
   g.computeVertexNormals();
   return g;
 }
 
+/** Une grande aile ronde, une petite, et un corps sombre. */
+const papillon = () =>
+  decoupe([
+    { miroir: true, points: [[0.004, 0.01, 0.15], [0.03, 0.05, 0], [0.075, 0.085, 0.75], [0.105, 0.07, 0.85], [0.105, 0.035, 0.75], [0.07, 0.002, 0.1], [0.004, -0.004, 0.15]] },
+    { miroir: true, points: [[0.004, 0.0, 0.15], [0.065, -0.004, 0], [0.085, -0.035, 0.6], [0.065, -0.068, 0.75], [0.035, -0.066, 0.5], [0.004, -0.02, 0.15]] },
+    { y: 0.004, points: [[-0.006, -0.05, 1], [-0.008, 0.03, 1], [0, 0.055, 1], [0.008, 0.03, 1], [0.006, -0.05, 1]] },
+  ]);
+
+/** Une mouette : corps en fuseau, ailes effilées au bout gris, queue en éventail. */
+const mouette = () =>
+  decoupe([
+    { miroir: true, points: [[0.03, 0.12, 0], [0.24, 0.19, 0.12], [0.36, 0.17, 0.16], [0.36, 0.06, 0.16], [0.2, 0.03, 0.06], [0.03, -0.03, 0]] },
+    { miroir: true, points: [[0.36, 0.17, 0.16], [0.54, 0.08, 0.6], [0.68, -0.05, 1], [0.52, 0.01, 0.6], [0.36, 0.06, 0.16]] },
+    { y: 0.012, points: [[0, 0.29, 0.1], [0.035, 0.23, 0], [0.055, 0.1, 0], [0.04, -0.08, 0], [0, -0.16, 0], [-0.04, -0.08, 0], [-0.055, 0.1, 0], [-0.035, 0.23, 0]] },
+    { points: [[0, -0.1, 0], [0.06, -0.26, 0.1], [0, -0.23, 0.1], [-0.06, -0.26, 0.1]] },
+  ]);
+
+/** Une feuille morte, pliée le long de sa nervure. */
+function feuille(): THREE.BufferGeometry {
+  const g = decoupe([{ miroir: true, points: [[0, 0.1, 0], [0.035, 0.045, 0.1], [0.045, -0.01, 0.2], [0.026, -0.06, 0.3], [0, -0.09, 0.4]] }]);
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) p.setY(i, Math.abs(p.getX(i)) * 0.45);
+  return g;
+}
+
 const VOLS: Record<Air, Vol> = {
-  papillons: { nombre: 26, forme: () => ailes(0.13, 0.075), teintes: ['#f7c948', '#f28a5b', '#ffffff'], colorie: true },
-  feuilles: { nombre: 90, forme: () => new THREE.CircleGeometry(0.075, 5).scale(0.7, 1.3, 1), teintes: ['#ec8a3c', '#f4bb4c', '#dd6243'], colorie: true },
+  papillons: { nombre: 26, forme: papillon, teintes: ['#f7c948', '#f28a5b', '#ffffff'], colorie: true },
+  feuilles: { nombre: 90, forme: feuille, teintes: ['#ec8a3c', '#f4bb4c', '#dd6243'], colorie: true },
   neige: { nombre: 380, forme: () => new THREE.IcosahedronGeometry(0.034, 0), teintes: ['#ffffff', '#ffffff', '#eef4ff'], colorie: false },
-  mouettes: { nombre: 14, forme: () => ailes(0.52, 0.1), teintes: ['#ffffff', '#fdfaf2', '#ffffff'], colorie: false },
-  etoiles: { nombre: 120, forme: () => new THREE.OctahedronGeometry(0.055, 0), teintes: ['#ffe9a8', '#ffffff', '#ffd0dd'], colorie: true },
+  mouettes: { nombre: 14, forme: mouette, teintes: ['#ffffff', '#fdfaf2', '#ffffff'], colorie: false },
+  etoiles: { nombre: 120, forme: () => extruder(etoile(0.1, 0.045), 0.012, 0.012), teintes: ['#ffdc7a', '#fff6d8', '#ffc4d6'], colorie: true },
 };
 
 export function air(genre: Air): THREE.Mesh {
@@ -62,7 +105,7 @@ export function air(genre: Air): THREE.Mesh {
   const n = float(instanceIndex);
   const h = (k: number) => hash(n.add(k * 7919));
   const t = time.add(h(9).mul(100));
-  const bat = genre === 'papillons' ? sin(t.mul(17)).mul(0.9) : sin(t.mul(4)).mul(0.45);
+  const bat = genre === 'papillons' ? sin(t.mul(15)).mul(0.75).add(0.45) : sin(t.mul(4)).mul(0.42).add(0.12);
 
   let derive: ShaderNodeObject;
   let altitude: ShaderNodeObject;
@@ -88,8 +131,11 @@ export function air(genre: Air): THREE.Mesh {
     const p = positionGeometry.mul(visible).toVar();
     const cap = genre === 'mouettes' ? t.mul(-0.16).add(1.57) : t.mul(0.4).add(h(5).mul(6));
     // Les ailes battent ; les feuilles et les étoiles tournent sur elles-mêmes.
-    const leve = vec3(p.x, p.y.add(abs(p.x).mul(bat)), p.z);
-    const roule = t.mul(1.6);
+    const large = abs(p.x);
+    // Une grande aile plie au poignet : le bout suit avec un temps de retard.
+    const pli = genre === 'mouettes' ? max(large.sub(0.3), 0).mul(bat.mul(-0.75).sub(0.1)) : float(0);
+    const leve = vec3(p.x.mul(cos(bat)), p.y.add(large.mul(sin(bat))).add(pli), p.z);
+    const roule = genre === 'etoiles' ? sin(t.mul(1.3)).mul(0.5) : t.mul(1.6);
     const tourne = vec3(p.x, p.y.mul(cos(roule)).sub(p.z.mul(sin(roule))), p.y.mul(sin(roule)).add(p.z.mul(cos(roule))));
     const q = genre === 'papillons' || genre === 'mouettes' ? leve : tourne;
     return vec3(
@@ -100,9 +146,11 @@ export function air(genre: Air): THREE.Mesh {
   })() as never;
   const [a, b, c] = vol.teintes.map((x) => uniform(new THREE.Color(x))) as ShaderNodeObject[];
   const choix = varying(h(6));
-  const aile = genre === 'papillons' ? smoothstep(0.75, 1, uv().x).mul(-0.75).add(1) : float(1);
+  // Le bord des ailes est sombre, le bout des plumes est gris.
+  const aile = genre === 'neige' || genre === 'etoiles' ? float(1) : uv().x.mul(genre === 'papillons' ? -0.85 : -0.6).add(1);
   matiere.colorNode = mix(mix(a, b, step(0.4, choix)), c, step(0.75, choix)).mul(aile) as never;
-  if (genre !== 'neige') matiere.mrtNode = enCouleur(float(genre === 'mouettes' ? 0 : 1)) as never;
+  if (genre === 'neige') matiere.mrtNode = traitLeger() as never;
+  else matiere.mrtNode = enCouleur(float(genre === 'mouettes' ? 0 : 1)) as never;
   const m = new THREE.Mesh(vol.forme(), matiere);
   m.count = vol.nombre;
   m.frustumCulled = false;

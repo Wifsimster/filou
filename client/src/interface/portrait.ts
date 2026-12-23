@@ -33,6 +33,7 @@ export function portrait(avatar: string): HTMLElement {
     <ellipse cx="40" cy="54" rx="3.6" ry="5" fill="#2b2530"/><ellipse cx="60" cy="54" rx="3.6" ry="5" fill="#2b2530"/>
     <circle cx="38.800" cy="52" r="1.300" fill="#fff"/><circle cx="58.800" cy="52" r="1.300" fill="#fff"/>
     <ellipse cx="32.500" cy="62" rx="4.200" ry="2.700" fill="#f59b8a" opacity=".8"/><ellipse cx="67.500" cy="62" rx="4.200" ry="2.700" fill="#f59b8a" opacity=".8"/>
+    <path d="M36.500 45.500q3.500-2.200 7 0M56.500 45.500q3.500-2.200 7 0" fill="none" stroke="${t.cheveux}" stroke-width="2.200" stroke-linecap="round" opacity=".75"/>
     <path d="M44 64c3 4 9 4 12 0" fill="none" stroke="#a8483f" stroke-width="2.400" stroke-linecap="round"/>
     <g fill="${t.cheveux}" stroke="none">${c.devant}</g>
   </svg>`;

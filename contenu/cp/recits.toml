@@ -62,7 +62,7 @@ phrases = [
 ]
 question = "Où était la sœur de la baleine ?"
 bonne = "🗼"
-mauvaises = ["🏊", "🏰"]
+mauvaises = ["🌲", "🏰"]
 
 [[recit]]
 region = "nuages"
