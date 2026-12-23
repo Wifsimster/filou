@@ -80,9 +80,10 @@
     <InstallExecuteSequence>
       <Custom Action="FermerLeJeu" Before="InstallValidate">REMOVE OR WIX_UPGRADE_DETECTED</Custom>
       <Custom Action="InstallerWebView2" Before="InstallFinalize">NOT REMOVE AND NOT WEBVIEW2</Custom>
-      <!-- Rouvrir le même fichier ouvre seulement le jeu. Sans cette condition, Windows le
+      <!-- Rouvrir le même fichier ouvre seulement le jeu. Sans ces conditions, Windows le
            refuse s'il a changé de nom, comme « filou (1).msi ». -->
       <RegisterProduct>NOT Installed OR REMOVE</RegisterProduct>
+      <PublishProduct>NOT Installed OR REMOVE</PublishProduct>
       <!-- Sauf pour une installation silencieuse (/qn). -->
       <Custom Action="Jouer" After="InstallFinalize">NOT REMOVE AND UILevel &gt; 2</Custom>
     </InstallExecuteSequence>
