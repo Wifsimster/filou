@@ -206,6 +206,17 @@ Chaque changement du jeu fusionné sur `main` publie une version, que les
 exécutables installés prennent d'eux-mêmes (`.github/workflows/livraison.yml`).
 Un exécutable compilé à la main n'a pas de version et ne se met jamais à jour.
 
+## Licence
+
+- **Le code** est sous licence [MIT](LICENSE) : chacun peut l'utiliser, le modifier
+  et le redistribuer, en gardant la mention de copyright.
+- **Le contenu** est sous licence [CC BY-SA 4.0](LICENSE-CONTENU) : les textes et les
+  histoires (`contenu/`, `client/src/consignes.json`), les images, les voix et les
+  personnages (`client/public/`, `outils/images/`), le logo et les captures
+  (`client/src/interface/logo.svg`, `docs/`). Chacun peut le reprendre, à condition
+  de citer Filou et les sources ci-dessous, et de partager ses versions modifiées
+  sous la même licence.
+
 ## Sources et crédits
 
 Progression : [livret Français CP 2025](https://eduscol.education.fr/document/66051/download)
