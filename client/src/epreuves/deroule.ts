@@ -6,6 +6,7 @@ import { forge, train } from './ecriture';
 import type { Feuille, Resultat } from './feuille';
 import { lireImage, scenes, sort } from './lecture';
 import { chasse, muette, pierre } from './lettres';
+import { bouche, oreille, paire, surligne, tri, virelangue } from './souffle';
 
 export function jouer(e: Epreuve, f: Feuille): Promise<Resultat> {
   switch (e.genre) {
@@ -26,6 +27,18 @@ export function jouer(e: Epreuve, f: Feuille): Promise<Resultat> {
       return scenes(e, f);
     case 'train':
       return train(e, f);
+    case 'bouche':
+      return bouche(e, f);
+    case 'oreille':
+      return oreille(e, f);
+    case 'tri':
+      return tri(e, f);
+    case 'paire':
+      return paire(e, f);
+    case 'surligne':
+      return surligne(e, f);
+    case 'virelangue':
+      return virelangue(e, f);
   }
 }
 
@@ -38,7 +51,12 @@ function dessins(e: Epreuve): string[] {
       return e.reponses.map((r) => r.valeur);
     case 'train':
       return ['1F682'];
+    case 'paire':
+      return e.reponses.map((r) => r.valeur.image);
     case 'chasse':
+    case 'oreille':
+    case 'surligne':
+    case 'virelangue':
       return [];
     default:
       return e.mot.image ? [e.mot.image] : [];

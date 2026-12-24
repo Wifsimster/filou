@@ -337,7 +337,7 @@ mod tests {
     #[tokio::test]
     async fn chaque_region_a_un_recit_avec_une_bonne_reponse() {
         let app = jeu_de_test("recits");
-        for region in ["prairie", "foret", "montagne", "rivage", "nuages"] {
+        for region in ["prairie", "foret", "montagne", "rivage", "nuages", "vent"] {
             let (statut, recit) = appeler(&app, "GET", &format!("/api/recits/{region}"), None).await;
             assert_eq!(statut, StatusCode::OK);
             assert_une_histoire(&recit);
@@ -377,6 +377,36 @@ mod tests {
         assert_eq!(etagere().await["lu"], true);
         let (_, progres) = appeler(&app, "GET", "/api/enfants/1/progres", None).await;
         assert_eq!(progres["livres"].as_array().unwrap().iter().filter(|l| l["lu"] == true).count(), 1);
+    }
+
+    /// Une séance se joue sans connaître une lettre, et l'oreille a son propre suivi.
+    #[tokio::test]
+    async fn la_vallee_du_vent_se_joue_et_se_suit() {
+        let app = jeu_de_test("vent");
+        appeler(&app, "POST", "/api/enfants", zoe()).await;
+        let (_, epreuves) = appeler(&app, "GET", "/api/enfants/1/quetes/v-1", None).await;
+        assert_eq!((&epreuves[0]["genre"], &epreuves[0]["son"]), (&json!("bouche"), &json!("ch")));
+        assert_eq!(epreuves[1]["competences"], json!(["ecoute:ch"]));
+
+        let ecart = json!({"attendu": "ecoute:ch", "lu": "s"});
+        let inconnus = [json!({"attendu": "ecoute:ch", "lu": "wagon"}), json!({"attendu": "ecoute:ou", "lu": "s"})];
+        let rates = [ecart.clone(), ecart, inconnus[0].clone(), inconnus[1].clone()];
+        let reponse = json!({"envoi": "v", "retard": 0, "acquis": ["ecoute:j", "ecoute:ou"], "rates": rates});
+        appeler(&app, "POST", "/api/enfants/1/reponses", Some(reponse)).await;
+        assert_eq!(appeler(&app, "POST", "/api/enfants/1/quetes/v-1", None).await.0, StatusCode::NO_CONTENT);
+        assert_eq!(appeler(&app, "POST", "/api/enfants/1/recits/vent", None).await.0, StatusCode::NO_CONTENT);
+
+        let (_, aventure) = appeler(&app, "GET", "/api/enfants/1/aventure", None).await;
+        let vent = &aventure["bonus"];
+        assert_eq!((&vent["quetes"][0]["faite"], &vent["quetes"][1]["ouverte"]), (&json!(true), &json!(true)));
+        assert_eq!((&vent["finie"], &aventure["a_revoir"]), (&json!(true), &json!(0)));
+        assert_eq!(aventure["regions"].as_array().unwrap().len(), 5);
+
+        let (_, progres) = appeler(&app, "GET", "/api/enfants/1/progres", None).await;
+        assert_eq!(progres["confusions"], json!([{"attendu": "ecoute:ch", "lu": "s", "fois": 2}]));
+        assert_eq!(progres["oreille"][0], json!({"son": "ch", "reussites": 0, "erreurs": 3, "acquis": false}));
+        assert_eq!(progres["oreille"][1]["reussites"], 1);
+        assert!(progres["cgp"].as_array().unwrap().iter().all(|c| c["reussites"] == 0 && c["erreurs"] == 0));
     }
 
     /// Écrire une phrase est suivi comme le reste, pas ignoré en silence.

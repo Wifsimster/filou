@@ -78,6 +78,7 @@ fn exemple_du_ministere() {
         livres: "",
         recits: include_str!("../../../contenu/cp/recits.toml"),
         images: "",
+        bonus: include_str!("../../../contenu/cp/bonus.toml"),
     })
     .unwrap();
     let octobre = HashSet::from(["a", "i", "r", "l", "u", "p", "o", "ou", "t", "é", "er=é", "et=é"]);
@@ -205,6 +206,7 @@ fn charger(phrases: &str, livres: &str) -> Result<Contenu, Vec<String>> {
         livres,
         recits: include_str!("../../../contenu/cp/recits.toml"),
         images: "🐦 | 🪿",
+        bonus: include_str!("../../../contenu/cp/bonus.toml"),
     })
 }
 
@@ -303,5 +305,167 @@ fn jamais_lire_un_mot_deja_entendu() {
                 }
             }
         }
+    }
+}
+
+// ───────────────────────── Le monde bonus ─────────────────────────
+
+/// Un enfant qui ne lit rien encore, un qui connaît « s », un qui sait tout lire.
+fn seances(essai: impl Fn(&Contenu, &filou_lecture::contenu::Seance, usize, Vec<Epreuve>)) {
+    let c = cp();
+    let compositeur = Compositeur::new(&c);
+    let savoirs = [0, c.rang_etape("2-9").unwrap() + 1, c.etapes.len()];
+    for seance in &c.bonus.seances {
+        for lues in savoirs.into_iter().filter(|l| seance.etape.is_none_or(|e| e < *l)) {
+            for graine in 0..80 {
+                essai(&c, seance, lues, compositeur.seance(seance, lues, &mut Hasard::new(graine)));
+            }
+        }
+    }
+}
+
+/// L'ordre de la fiche d'orthophonie : la bouche, l'oreille, puis la lecture, et
+/// toujours assez à faire, même sans connaître une seule lettre.
+#[test]
+fn une_seance_ecoute_avant_de_lire() {
+    seances(|c, seance, lues, epreuves| {
+        let noms: Vec<_> = epreuves
+            .iter()
+            .map(|e| match e {
+                Epreuve::Bouche { .. } => 0,
+                Epreuve::Oreille { .. } => 1,
+                Epreuve::Tri { .. } => 2,
+                Epreuve::Paire { .. } => 3,
+                Epreuve::Chasse { .. } => 4,
+                Epreuve::Image { .. } => 5,
+                Epreuve::Surligne { .. } => 6,
+                Epreuve::Phrase(_) => 7,
+                Epreuve::Virelangue { .. } => 8,
+                autre => panic!("{autre:?}"),
+            })
+            .collect();
+        assert!(noms.is_sorted(), "{} : {noms:?}", seance.id);
+        assert!((9..=15).contains(&noms.len()), "{} : {} épreuves", seance.id, noms.len());
+        for genre in 0..=8 {
+            let lecture = (4..=7).contains(&genre);
+            if !lecture || lues == c.etapes.len() {
+                assert!(noms.contains(&genre), "{}, {lues} étapes lues : il manque {genre}", seance.id);
+            }
+            assert!(!lecture || lues > 0 || !noms.contains(&genre), "{} fait lire trop tôt", seance.id);
+        }
+    });
+}
+
+#[test]
+fn une_seance_ne_fait_lire_que_du_connu_et_jamais_entendu() {
+    seances(|c, seance, lues, epreuves| {
+        let connus = if lues == 0 { HashSet::new() } else { c.cgp_connus(lues - 1) };
+        let mut entendus: HashSet<String> = HashSet::new();
+        let mut lus = Vec::new();
+        for e in &epreuves {
+            match e {
+                Epreuve::Bouche { mot, .. } => _ = entendus.insert(mot.voix.clone()),
+                Epreuve::Tri { mot, .. } => _ = entendus.insert(mot.voix.clone()),
+                Epreuve::Paire { reponses, .. } => entendus.extend(reponses.iter().map(|r| r.valeur.voix.clone())),
+                Epreuve::Image { mot, .. } => lus.push(mot.clone()),
+                Epreuve::Phrase(s) => lus.extend(s.mots.clone()),
+                Epreuve::Surligne { mots, son, cibles, .. } => {
+                    lus.extend(mots.clone());
+                    let lettres = mots.iter().flat_map(|m| m.syllabes.iter().flatten());
+                    let n = lettres.filter(|g| !g.muet && g.son.as_ref() == Some(son)).count();
+                    assert!(n >= 2 && !cibles.is_empty(), "{} : {n} lettres", seance.id);
+                }
+                _ => {}
+            }
+            if let Epreuve::Image { mot, .. } = e {
+                assert!(!entendus.contains(&mot.voix), "{} : « {} » vient d'être dit", seance.id, mot.texte);
+                entendus.insert(mot.voix.clone());
+            }
+        }
+        for g in lus.iter().flat_map(|m| m.syllabes.iter().flatten()) {
+            assert!(connus.contains(g.cgp.as_str()), "{} : « {} » inconnu", seance.id, g.cgp);
+        }
+        let textes: Vec<_> = epreuves
+            .iter()
+            .filter_map(|e| match e {
+                Epreuve::Phrase(s) => Some(&s.texte),
+                Epreuve::Surligne { texte, .. } => Some(texte),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(textes.iter().collect::<HashSet<_>>().len(), textes.len(), "{textes:?}");
+    });
+}
+
+/// Une seule bonne réponse, et une erreur dit toujours quels sons sont confondus.
+#[test]
+fn une_seance_n_a_qu_une_reponse_par_epreuve() {
+    seances(|c, seance, _, epreuves| {
+        for e in &epreuves {
+            let (justes, autres): (usize, usize) = match e {
+                Epreuve::Oreille { syllabes, reponses, .. } => {
+                    let pareil = syllabes[0].texte == syllabes[1].texte;
+                    assert!(reponses.iter().all(|r| r.juste == (r.valeur == pareil)));
+                    (1, 1)
+                }
+                Epreuve::Tri { son, reponses, .. } => {
+                    assert!(reponses.iter().all(|r| r.juste == (r.valeur == *son)));
+                    (reponses.iter().filter(|r| r.juste).count(), reponses.iter().filter(|r| !r.ecarts.is_empty()).count())
+                }
+                Epreuve::Paire { voix, reponses, .. } => {
+                    assert!(reponses.iter().all(|r| r.juste == (r.valeur.voix == *voix)));
+                    (1, reponses.iter().filter(|r| !r.ecarts.is_empty()).count())
+                }
+                Epreuve::Image { mot, reponses } => {
+                    let bonne = &reponses.iter().find(|r| r.juste).unwrap().valeur;
+                    for (i, r) in reponses.iter().enumerate() {
+                        assert!(r.juste || !c.confondues(bonne, &r.valeur), "{} : {} et {bonne}", mot.texte, r.valeur);
+                        assert!(reponses[..i].iter().all(|x| x.valeur != r.valeur), "{} : deux fois {}", mot.texte, r.valeur);
+                    }
+                    continue;
+                }
+                _ => continue,
+            };
+            assert!(justes == 1 && autres >= 1, "{} : {e:?}", seance.id);
+        }
+    });
+}
+
+/// Bien entendre un son ne le compte pas comme lu, et répéter n'est pas noté.
+#[test]
+fn l_ecoute_est_suivie_a_part() {
+    seances(|_, _, _, epreuves| {
+        for e in epreuves {
+            let c = e.competences();
+            match e {
+                Epreuve::Bouche { .. } | Epreuve::Virelangue { .. } => assert!(c.is_empty()),
+                Epreuve::Oreille { .. } | Epreuve::Tri { .. } | Epreuve::Paire { .. } => {
+                    assert!(c.len() == 1 && c[0].starts_with("ecoute:"), "{c:?}");
+                }
+                _ => assert!(!c.is_empty() && c.iter().all(|c| !c.starts_with("ecoute:"))),
+            }
+        }
+    });
+}
+
+#[test]
+fn le_bonus_refuse_une_paire_trop_differente() {
+    let bonus = include_str!("../../../contenu/cp/bonus.toml");
+    let essayer = |paire: &str| {
+        Contenu::charger(&Sources {
+            progression: include_str!("../../../contenu/cp/progression.toml"),
+            lexique: include_str!("../../../contenu/cp/lexique.txt"),
+            phrases: "",
+            devinettes: "",
+            livres: "",
+            recits: include_str!("../../../contenu/cp/recits.toml"),
+            images: "",
+            bonus: &bonus.replace("mouche 🪰 | mousse 🫧", paire),
+        })
+    };
+    assert!(essayer("mouche 🪰 | mousse 🫧").is_ok());
+    for paire in ["mouche 🪰 | bus 🚌", "poule 🐔 | boule [bul] ⚽", "mouche [muʃ] 🪰 | mousse 🫧", "mouche 🪰"] {
+        let erreurs = essayer(paire).unwrap_err();
+        assert!(erreurs.len() == 1 && erreurs[0].starts_with("bonus"), "{paire} : {erreurs:?}");
     }
 }

@@ -98,7 +98,33 @@ export class Robot {
         return;
       case 'train':
         for (const m of e.mots) await this.choisir(page.locator('.tuile:enabled', { hasText: new RegExp(`^${m.texte}$`) }));
+        return;
+      case 'bouche':
+        // Le son seul, chaque syllabe, puis le mot : le bouton attend la fin du modèle.
+        for (let tour = 0; tour < e.syllabes.length + 2; tour++) await this.repeter();
+        return;
+      case 'virelangue':
+        return this.repeter();
+      case 'tri':
+        await this.choisir(page.locator('.corps .carte').nth(e.reponses.findIndex((r) => r.juste)));
+        return this.choisir(page.locator('.valider'));
+      case 'oreille':
+        return this.choisir(page.locator('.corps .carte').nth(e.reponses.findIndex((r) => r.juste)));
+      case 'paire':
+        await expect(page.locator('.corps .cartes')).not.toHaveAttribute('inert', { timeout: 30_000 });
+        return this.choisir(page.locator('.corps .carte').nth(e.reponses.findIndex((r) => r.juste)));
+      case 'surligne': {
+        const lettres = page.locator('.corps .graphe');
+        const infos = e.mots.flatMap((m) => m.syllabes.flat());
+        for (const [i, g] of infos.entries()) if (!g.muet && g.son === e.son) await this.choisir(lettres.nth(i));
+      }
     }
+  }
+
+  private async repeter(): Promise<void> {
+    const pret = this.page.locator('.valider');
+    await expect(pret).toBeEnabled({ timeout: 40_000 });
+    await (this.manette ? this.manette.presser('A') : pret.click());
   }
 
   /** Balaie l'ardoise en zigzag jusqu'à ce que la lettre soit remplie. */

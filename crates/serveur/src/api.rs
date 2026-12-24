@@ -10,9 +10,10 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
-use filou_lecture::contenu::{Fluence, Histoire, Livre, Page};
+use filou_lecture::contenu::{Fluence, Histoire, Livre, Page, SOUFFLES};
 use filou_lecture::epreuve::{
-    COMPREHENSION_PHRASE, COMPREHENSION_RECIT, Compositeur, ECRITURE_PHRASE, MotVu, Reponse, reponses_a, voix,
+    COMPREHENSION_PHRASE, COMPREHENSION_RECIT, Compositeur, ECOUTE, ECRITURE_PHRASE, MotVu, Reponse, competence_ecoute,
+    reponses_a, voix,
 };
 use filou_lecture::maitrise::competence_cgp;
 use filou_lecture::{Contenu, Epreuve, Hasard};
@@ -155,6 +156,8 @@ struct Aventure {
     enfant: Enfant,
     niveau: String,
     regions: Vec<RegionVue>,
+    /// La vallée du vent, à côté de l'aventure : elle ne la bloque jamais.
+    bonus: RegionVue,
     livres: Vec<LivreVu>,
     /// Combien de sons méritent une promenade de révision.
     a_revoir: usize,
@@ -163,6 +166,16 @@ struct Aventure {
 fn regions_de(jeu: &Jeu, base: &Base, id: i64) -> Result<Vec<RegionVue>, Erreur> {
     let c = jeu.contenu;
     Ok(aventure::regions(
+        c,
+        &base.quetes_faites(id, &c.niveau)?,
+        &base.recits_lus(id, &c.niveau)?,
+        &base.vus_en_classe(id)?,
+    ))
+}
+
+fn bonus_de(jeu: &Jeu, base: &Base, id: i64) -> Result<RegionVue, Erreur> {
+    let c = jeu.contenu;
+    Ok(aventure::bonus(
         c,
         &base.quetes_faites(id, &c.niveau)?,
         &base.recits_lus(id, &c.niveau)?,
@@ -184,10 +197,11 @@ async fn aventure(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Aventure
     let base = jeu.base();
     let enfant = base.enfant(id)?.ok_or(Erreur::Introuvable)?;
     let regions = regions_de(&jeu, &base, id)?;
+    let bonus = bonus_de(&jeu, &base, id)?;
     let livres = livres_de(&jeu, &base, id)?;
     let carnet = base.carnet(id)?;
     let a_revoir = carnet.a_revoir(maintenant()).iter().filter(|c| c.starts_with("cgp:")).count();
-    Ok(Json(Aventure { enfant, niveau: jeu.contenu.nom.clone(), regions, livres, a_revoir }))
+    Ok(Json(Aventure { enfant, niveau: jeu.contenu.nom.clone(), regions, bonus, livres, a_revoir }))
 }
 
 #[derive(Serialize)]
@@ -205,13 +219,23 @@ fn vues(epreuves: Vec<Epreuve>) -> Vec<EpreuveVue> {
 }
 
 async fn quete(State(jeu): Partage, Path((id, etape)): Path<(i64, String)>) -> Resultat<Vec<EpreuveVue>> {
-    let rang = jeu.contenu.rang_etape(&etape).ok_or(Erreur::Introuvable)?;
+    let c = jeu.contenu;
+    if let Some(seance) = c.bonus.seance(&etape) {
+        let lues = {
+            let base = jeu.base();
+            aventure::etapes_lues(c, &base.quetes_faites(id, &c.niveau)?, &base.vus_en_classe(id)?)
+        };
+        return Ok(Json(vues(jeu.compositeur.seance(seance, lues, &mut hasard()))));
+    }
+    let rang = c.rang_etape(&etape).ok_or(Erreur::Introuvable)?;
     let carnet = jeu.base().carnet(id)?;
     Ok(Json(vues(jeu.compositeur.quete(rang, &carnet, maintenant(), &mut hasard()))))
 }
 
 async fn finir_quete(State(jeu): Partage, Path((id, etape)): Path<(i64, String)>) -> Fait {
-    jeu.contenu.rang_etape(&etape).ok_or(Erreur::Introuvable)?;
+    if jeu.contenu.bonus.seance(&etape).is_none() {
+        jeu.contenu.rang_etape(&etape).ok_or(Erreur::Introuvable)?;
+    }
     jeu.base().finir_quete(id, &jeu.contenu.niveau, &etape)?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -246,9 +270,11 @@ struct EcartRecu {
 }
 
 async fn repondre(State(jeu): Partage, Path(id): Path<i64>, Json(r): Json<Resultats>) -> Fait {
-    let connue = |c: &str| match c.strip_prefix("cgp:") {
-        Some(cgp) => jeu.contenu.cgp(cgp).is_some(),
-        None => [COMPREHENSION_PHRASE, COMPREHENSION_RECIT, ECRITURE_PHRASE].contains(&c),
+    let son = |c: &str| SOUFFLES.contains(&c);
+    let connue = |c: &str| match (c.strip_prefix("cgp:"), c.strip_prefix(ECOUTE)) {
+        (Some(cgp), _) => jeu.contenu.cgp(cgp).is_some(),
+        (_, Some(s)) => son(s),
+        _ => [COMPREHENSION_PHRASE, COMPREHENSION_RECIT, ECRITURE_PHRASE].contains(&c),
     };
     let acquis: Vec<String> = r.acquis.into_iter().filter(|c| connue(c)).collect();
     let rates: Vec<Rate> = r
@@ -256,6 +282,8 @@ async fn repondre(State(jeu): Partage, Path(id): Path<i64>, Json(r): Json<Result
         .into_iter()
         .map(|x| match jeu.contenu.cgp(&x.attendu) {
             Some(_) => (competence_cgp(&x.attendu), x.lu.filter(|l| jeu.contenu.cgp(l).is_some())),
+            // À l'oreille, on confond des sons, pas des graphies.
+            None if x.attendu.starts_with(ECOUTE) => (x.attendu, x.lu.filter(|l| son(l))),
             None => (x.attendu, None),
         })
         .filter(|(c, _)| connue(c))
@@ -347,7 +375,8 @@ async fn finir_livre(State(jeu): Partage, Path((id, etape)): Path<(i64, String)>
 }
 
 async fn finir_recit(State(jeu): Partage, Path((id, region)): Path<(i64, String)>) -> Fait {
-    if !jeu.contenu.regions.iter().any(|r| r.id == region) {
+    // Une région se termine par son récit, celle du bonus comme les autres.
+    if !jeu.contenu.recits.iter().any(|r| r.region == region) {
         return Err(Erreur::Introuvable);
     }
     jeu.base().finir_recit(id, &jeu.contenu.niveau, &region)?;
@@ -370,10 +399,20 @@ struct CgpProgres {
     vu: bool,
 }
 
+/// Un son distingué à l'oreille, dans la vallée du vent.
+#[derive(Serialize)]
+struct OreilleProgres {
+    son: &'static str,
+    reussites: u32,
+    erreurs: u32,
+    acquis: bool,
+}
+
 #[derive(Serialize)]
 struct Progres {
     enfant: Enfant,
     cgp: Vec<CgpProgres>,
+    oreille: Vec<OreilleProgres>,
     confusions: Vec<Confusion>,
     journees: Vec<Journee>,
     fluences: Vec<MesureFluence>,
@@ -406,12 +445,20 @@ async fn progres(State(jeu): Partage, Path(id): Path<i64>) -> Resultat<Progres> 
             }
         })
         .collect();
+    let oreille = SOUFFLES
+        .iter()
+        .map(|son| {
+            let suivi = carnet.0.get(&competence_ecoute(son)).cloned().unwrap_or_default();
+            OreilleProgres { son, reussites: suivi.reussites, erreurs: suivi.erreurs, acquis: suivi.acquis() }
+        })
+        .collect();
     let mut confusions = base.confusions(id)?;
     for c in &mut confusions {
         c.attendu = c.attendu.trim_start_matches("cgp:").to_owned();
     }
     let livres = livres_de(&jeu, &base, id)?;
-    Ok(Json(Progres { enfant, cgp, confusions, journees: base.journees(id)?, fluences: base.fluences(id)?, livres }))
+    let (journees, fluences) = (base.journees(id)?, base.fluences(id)?);
+    Ok(Json(Progres { enfant, cgp, oreille, confusions, journees, fluences, livres }))
 }
 
 #[derive(Deserialize)]

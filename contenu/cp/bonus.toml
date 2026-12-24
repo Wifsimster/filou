@@ -1,0 +1,134 @@
+# La vallée du vent : distinguer ch, j, s (et z) à l'oreille, les dire, les lire.
+#
+# Un monde à part : ni l'aventure, ni les livres n'en dépendent. L'ordre d'une
+# séance vient de la fiche « Acquisition des sons CH - J, conseils aux parents »
+# (service d'orthophonie) : entendre la différence, dire le son seul, le dire dans
+# un mot, puis dans une phrase, et enfin le repérer en lisant. Les tâches d'écoute
+# (pareil ou non, j'entends ou non, sons proches) sont celles d'Eduscol,
+# « Conscience phonologique, recommandations pédagogiques ».
+#
+# Écouter ne demande aucune lettre : une séance se joue dès le premier jour, et
+# les épreuves de lecture s'y ajoutent quand l'enfant sait les lire.
+
+[region]
+id = "vent"
+nom = "La vallée du vent"
+periode = 6
+
+# Une séance :
+#   son         le son travaillé
+#   contre      ceux avec lesquels on le confond
+#   cgp         les graphies à lire, la principale d'abord
+#   mot         un mot du lexique, à répéter
+#   apres       étape à savoir lire avant (facultatif)
+#   virelangue  dit par la voix, répété par l'enfant : jamais à déchiffrer
+
+[[seance]]
+id = "v-1"
+son = "ch"
+contre = ["s"]
+cgp = ["ch"]
+mot = "chat"
+virelangue = "Le chat se cache dans la douche chaude."
+
+[[seance]]
+id = "v-2"
+son = "j"
+contre = ["ch", "z"]
+cgp = ["j"]
+mot = "jambe"
+virelangue = "Jules joue dans le jardin jaune."
+
+[[seance]]
+id = "v-3"
+son = "s"
+contre = ["z", "ch"]
+cgp = ["s", "ss"]
+mot = "souris"
+virelangue = "Six souris sautent sur un saucisson."
+
+[[seance]]
+id = "v-4"
+son = "s"
+contre = ["ch", "z"]
+cgp = ["c=s", "ç", "sc=s"]
+mot = "citron"
+apres = "4-9"
+virelangue = "Cécile a cinq citrons et cent cerises."
+
+[[seance]]
+id = "v-5"
+son = "j"
+contre = ["z", "s"]
+cgp = ["g=j", "ge=j"]
+mot = "girafe"
+apres = "4-10"
+virelangue = "Le gentil géant range sa girafe rouge."
+
+[[seance]]
+id = "v-6"
+son = "ch"
+contre = ["j", "s"]
+cgp = ["ch"]
+mot = "cheval"
+apres = "4-10"
+virelangue = "Un chasseur sachant chasser sait chasser sans son chien."
+
+[contenu]
+# Deux mots qui ne diffèrent que d'un son. Un mot absent du lexique porte sa
+# prononciation entre crochets : il s'écoute, il ne se lit pas.
+paires = [
+  "mouche 🪰 | mousse 🫧",
+  "bûche [byʃ] 🪵 | bus 🚌",
+  "chaud 🥵 | seau [so] 🪣",
+  "chant [ʃɑ̃] 🎤 | cent 💯",
+  "chou 🥬 | sou [su] 🪙",
+  "chou 🥬 | joue 🎮",
+  "bouche [buʃ] 👄 | bouge [buʒ] 💃",
+  "chant [ʃɑ̃] 🎤 | gens [ʒɑ̃] 👥",
+  "bijou [biʒu] 💍 | bisou 😘",
+  "rage [ʁaʒ] 😡 | rase [ʁaz] 🪒",
+  "poisson 🐟 | poison [pwazɔ̃] ☠️",
+  "dessert [desɛʁ] 🍮 | désert [dezɛʁ] 🏜️",
+  "sept [sɛt] 7️⃣ | jette [ʒɛt] 🗑️",
+  "cent 💯 | gens [ʒɑ̃] 👥",
+  "sou [su] 🪙 | joue 🎮",
+]
+
+# Même format et mêmes règles que phrases.txt.
+phrases = [
+  "2-9 | La souris touche le chat. | 🐭 🐱 | 🐭 🐻 | 🦎 🐱",
+  "2-9 | Le chat se douche sous l'arbre. | 🐱 🚿 🌳 | 🐱 😴 🌳 | 🐭 🚿 🌳",
+  "2-9 | La vache passe sur le bus. | 🐮 🚌 | 🐮 🛏️ | 🐴 🚌",
+  "2-9 | Le joli cheval a une salade. | 🐴 🥗 | 🐴 🥤 | 🐮 🥗",
+  "2-9 | L'ours joue sous la douche. | 🐻 🎮 🚿 | 🐻 🎮 🛏️ | 🐭 🎮 🚿",
+  "2-9 | La souris a le joujou du chat. | 🐭 🧸 | 🐭 🥤 | 🐱 🧸",
+  "2-9 | Le jour, la souris joue. | ☀️ 🐭 🎮 | 🌙 🐭 🎮 | ☀️ 🐻 🎮",
+  "2-10 | Le chat pose la jolie chemise. | 🐱 👔 | 🐱 🎁 | 🐭 👔",
+  "4-9 | La princesse cherche ses ciseaux. | 👸 🔍 ✂️ | 👸 🔍 🍋 | 👦 🔍 ✂️",
+  "4-9 | Ce garçon a un citron. | 👦 🍋 | 👦 🍨 | 👸 🍋",
+  "4-9 | Le cygne passe devant le cirque. | 🦢 🎪 | 🦢 🎬 | 🐍 🎪",
+  "4-9 | Ce soir, le serpent est au cinéma. | 🐍 🎬 | 🐍 🎪 | 🦢 🎬",
+  "4-10 | Le singe range ses ciseaux. | 🐒 ✂️ | 🐒 🧀 | 🦒 ✂️",
+  "4-10 | La girafe joue dans la neige. | 🦒 🎮 ❄️ | 🦒 😴 ❄️ | 🐒 🎮 ❄️",
+  "4-10 | Le pigeon a un joli gilet rouge. | 🕊️ 🦺 | 🕊️ 🧦 | 🐒 🦺",
+  "4-10 | La girafe cherche le singe sous la chaise. | 🦒 🔍 🐒 | 🦒 🔍 🕊️ | 🦢 🔍 🐒",
+  "4-10 | Ce singe a une chaussette rouge. | 🐒 🧦 | 🐒 🎩 | 🦒 🧦",
+]
+
+# Le récit, au même format que recits.toml, lisible à la dernière séance.
+[recit]
+intro = "Voici la vallée du vent. Ici, les Chuts ont mélangé des petits bruits qui se ressemblent. Ouvre grand tes oreilles, et regarde bien ma bouche !"
+fin = "Écoute le vent ! Chaque petit bruit a retrouvé sa place. Quelles oreilles tu as !"
+pages = [
+  "Ce matin, Filou cherche son chapeau rouge. | 🦊 🔍 🎩",
+  "Le vent emporte le chapeau sur la plage ! | 🌬️ 🎩 🏖️",
+  "Un singe passe sur sa luge : il a le chapeau. | 🐒 🛷 🎩",
+  "Filou saute, mais le singe est déjà loin. | 🦊 🤸 🐒 💨",
+  "Chut ! Le singe dort sous une chaise. | 🤫 🐒 😴 🪑",
+  "Filou a son chapeau, et le singe mange une cerise. | 🦊 🎩 🐒 🍒",
+]
+questions = [
+  "Qui a emporté le chapeau de Filou en premier ? | 🌬️ | 🐒 | 🐭",
+  "Où le singe s'est-il endormi ? | 🪑 | 🛷 | 🌳",
+]

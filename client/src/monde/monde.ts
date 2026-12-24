@@ -237,8 +237,10 @@ export class Monde {
   private placerLeHeros(): void {
     const prochain = this.prochain();
     const etapes = this.terrain.sentier.etapes;
-    // Juste avant la prochaine quête : trois secondes de marche.
-    const rang = !prochain ? etapes.length - 1 : prochain.genre === 'recit' ? etapes.length - 2 : prochain.numero;
+    // Juste avant la prochaine quête : trois secondes de marche. Si la suite
+    // attend encore des lettres, on s'arrête à sa porte.
+    const fermee = this.region.quetes.findIndex((q) => !q.faite);
+    const rang = !prochain ? (fermee < 0 ? etapes.length - 1 : fermee) : prochain.genre === 'recit' ? etapes.length - 2 : prochain.numero;
     const e = etapes[rang]!;
     const p = this.enfant.objet.position;
     p.set(e.x, 0, e.y + 1);

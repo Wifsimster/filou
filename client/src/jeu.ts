@@ -304,7 +304,9 @@ export class Jeu {
     await this.feter(lieu, 'quete_finie');
     const contenu = await livre;
     if (gagne && contenu && (await this.offrir(gagne))) await this.lire(gagne, contenu);
-    if ((await this.revenir()) && this.monde.prochain()?.genre === 'recit') void this.audio.dire('recit_ouvert');
+    if (!(await this.revenir())) return;
+    if (this.monde.prochain()?.genre === 'recit') void this.audio.dire('recit_ouvert');
+    else if (this.ici().quetes.some((q) => !q.faite && !q.prete) && !this.monde.prochain()) void this.audio.dire('vent_attend');
   }
 
   /** Le livre de la quête, en cadeau. `true` si l'enfant veut le lire tout de suite. */
@@ -334,7 +336,7 @@ export class Jeu {
     if (!(await this.raconter(`recit-${r.id}`, !r.finie, histoire))) return void (await this.revenir());
     this.envois.recit(this.enfant!.id, r.id);
     await this.feter({ genre: 'recit' }, { texte: histoire.fin });
-    if (this.aventure!.regions.every((x) => x.finie)) await this.audio.dire('tout_fini');
+    if (r.id !== this.aventure!.bonus.id && this.aventure!.regions.every((x) => x.finie)) await this.audio.dire('tout_fini');
     if (!(await this.assez())) await this.carte();
   }
 
@@ -373,14 +375,20 @@ export class Jeu {
     return lu;
   }
 
+  /** La région où se trouve l'enfant, telle que l'aventure la connaît. */
+  private ici(): RegionVue {
+    const { regions, bonus } = this.aventure!;
+    return [...regions, bonus].find((x) => x.id === this.monde.region.id)!;
+  }
+
   /** Avance dans l'aventure sans attendre le serveur : la fête n'attend pas le wifi. */
   private avancer(lieu: Lieu): void {
     const { regions, livres: etagere } = this.aventure!;
-    const i = regions.findIndex((x) => x.id === this.monde.region.id);
-    const region = regions[i]!;
+    const region = this.ici();
     if (lieu.genre === 'recit') {
       region.finie = true;
-      const suivante = regions[i + 1];
+      // Rien ne suit la vallée du vent : elle est à côté du chemin.
+      const suivante = regions.includes(region) && regions[regions.indexOf(region) + 1];
       if (suivante) {
         suivante.ouverte = true;
         suivante.quetes[0]!.ouverte = true;
@@ -390,7 +398,7 @@ export class Jeu {
       quete.faite = true;
       for (const l of etagere) if (l.etape === quete.etape) l.ouvert = true;
       const suivante = region.quetes[lieu.numero + 1];
-      if (suivante) suivante.ouverte = true;
+      if (suivante?.prete) suivante.ouverte = true;
       region.recit_ouvert ||= region.quetes.every((q) => q.faite);
     }
   }
@@ -398,8 +406,8 @@ export class Jeu {
   /** La vague de couleur. */
   private async feter(lieu: Lieu, parole: Parameters<Audio['dire']>[0]): Promise<void> {
     this.avancer(lieu);
-    const aventure = await this.aJour().catch(() => this.aventure!);
-    const region = aventure.regions.find((x) => x.id === this.monde.region.id)!;
+    await this.aJour().catch(console.warn);
+    const region = this.ici();
     this.montrer();
     this.audio.victoire();
     this.audio.musique.aller(region.id, this.part(region));

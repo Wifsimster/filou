@@ -11,6 +11,8 @@ export interface QueteVue {
   graphies: string[];
   faite: boolean;
   ouverte: boolean;
+  /** Les lettres qu'elle suppose sont connues. */
+  prete: boolean;
 }
 
 export interface RegionVue {
@@ -37,6 +39,8 @@ export interface Aventure {
   enfant: Enfant;
   niveau: string;
   regions: RegionVue[];
+  /** La vallée du vent, à côté de l'aventure. */
+  bonus: RegionVue;
   livres: LivreVu[];
   a_revoir: number;
 }
@@ -90,7 +94,23 @@ export type Scenes = Commun & {
   reponses: Reponse<string[]>[];
 };
 export type Train = Commun & { genre: 'train'; texte: string; mots: Mot[]; voix: string; tuiles: Mot[] };
-export type Epreuve = Pierre | Chasse | Muette | Sort | Forge | Image | Scenes | Train;
+
+/** Ce que la voix dit et que l'écran montre : jamais à déchiffrer. */
+export interface Dit {
+  texte: string;
+  voix: string;
+}
+export interface Portrait {
+  image: string;
+  voix: string;
+}
+export type Bouche = Commun & { genre: 'bouche'; son: string; graphie: string; syllabes: Dit[]; mot: Mot };
+export type Oreille = Commun & { genre: 'oreille'; son: string; syllabes: [Dit, Dit]; reponses: Reponse<boolean>[] };
+export type Tri = Commun & { genre: 'tri'; son: string; mot: Portrait; reponses: Reponse<string>[] };
+export type Paire = Commun & { genre: 'paire'; son: string; voix: string; reponses: Reponse<Portrait>[] };
+export type Surligne = Commun & { genre: 'surligne'; son: string; cibles: string[]; texte: string; mots: Mot[]; voix: string };
+export type Virelangue = Commun & { genre: 'virelangue'; son: string; phrase: Dit };
+export type Epreuve = Pierre | Chasse | Muette | Sort | Forge | Image | Scenes | Train | Bouche | Oreille | Tri | Paire | Surligne | Virelangue;
 
 export interface Page {
   texte: string;
@@ -125,9 +145,18 @@ export interface CgpProgres {
   vu: boolean;
 }
 
+/** Un son distingué à l'oreille, dans la vallée du vent. */
+export interface OreilleProgres {
+  son: string;
+  reussites: number;
+  erreurs: number;
+  acquis: boolean;
+}
+
 export interface Progres {
   enfant: Enfant;
   cgp: CgpProgres[];
+  oreille: OreilleProgres[];
   confusions: { attendu: string; lu: string; fois: number }[];
   journees: { jour: string; epreuves: number; justes: number }[];
   fluences: { jour: string; titre: string; mots_par_minute: number; prepare: boolean }[];

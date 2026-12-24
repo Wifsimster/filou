@@ -99,7 +99,7 @@ export function nouveauProfil(audio: Audio, creer: (prenom: string, avatar: stri
 
 // ───────────────────────── La carte ─────────────────────────
 
-const EMBLEMES: Record<string, string> = { prairie: '1F33B', foret: '1F333', montagne: '1F3D4', rivage: '1F30A', nuages: '1F3F0' };
+const EMBLEMES: Record<string, string> = { prairie: '1F33B', foret: '1F333', montagne: '1F3D4', rivage: '1F30A', nuages: '1F3F0', vent: '1F32C' };
 
 export function carte(
   aventure: Aventure,
@@ -117,7 +117,7 @@ export function carte(
     h(
       'ol.voyage',
       {},
-      ...aventure.regions.map((r) => {
+      ...[...aventure.regions, aventure.bonus].map((r) => {
         const faites = r.quetes.filter((q) => q.faite).length;
         const part = r.finie ? 1 : faites / (r.quetes.length + 1);
         const bouton = h(

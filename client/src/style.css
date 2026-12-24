@@ -538,8 +538,11 @@ img {
 .voyage li:nth-child(4) { margin-bottom: 46px; }
 .voyage li:nth-child(5) { margin-bottom: 158px; }
 
+/* La vallée du vent est à côté du chemin, pas au bout. */
+.voyage li:nth-child(6) { margin-left: clamp(4px, 1.4vw, 24px); }
+
 .lieu {
-  --taille: clamp(118px, 17vw, 210px);
+  --taille: clamp(104px, 14vw, 190px);
   position: relative;
   width: var(--taille);
   height: var(--taille);
@@ -567,7 +570,7 @@ img {
   clip-path: inset(calc(100% - var(--part) * 100%) 0 0 0);
 }
 
-.lieu.fini img:nth-of-type(1) {
+.lieu.fini > img:nth-of-type(1) {
   visibility: hidden;
 }
 
@@ -584,6 +587,7 @@ img {
 .montagne { --teinte: #bcd3ef; }
 .rivage { --teinte: #93d6da; }
 .nuages { --teinte: #f4c0d0; }
+.vent { --teinte: #a5dcc4; }
 
 .lieu.ferme {
   opacity: 0.42;
@@ -1381,6 +1385,147 @@ img {
   width: clamp(76px, 13vh, 116px);
 }
 
+/* ───────────── La vallée du vent ───────────── */
+
+.visage {
+  width: clamp(150px, 31vh, 270px);
+}
+
+.visage svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  stroke: var(--encre);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.visage .miroir { fill: #dff0ee; stroke: none; }
+.visage .menton { stroke: #e0a987; }
+.visage .peau { fill: #f9d7b8; stroke: none; }
+.visage .joue { fill: #f3a98f; stroke: none; opacity: 0.6; }
+.visage .levres { fill: #e0695f; }
+.visage .dedans { fill: #7c3340; }
+.visage .dents { fill: #fff; }
+.visage .trait { stroke-width: 2.5; }
+.visage .air { stroke: var(--bleu); stroke-width: 6; }
+.visage .gorge { stroke: var(--orange); stroke-width: 6; }
+
+.parle .air {
+  animation: souffler 0.6s ease-in-out infinite;
+}
+
+.parle .gorge {
+  animation: vibrer 0.14s linear infinite;
+}
+
+@keyframes souffler {
+  from { transform: translateX(-6px); opacity: 0.3; }
+  to { transform: translateX(10px); }
+}
+
+@keyframes vibrer {
+  50% { transform: translateY(4px); }
+}
+
+.modele-dit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  min-height: clamp(110px, 24vh, 220px);
+  font-size: clamp(44px, 9vh, 80px);
+}
+
+.modele-dit .geante {
+  font-size: clamp(96px, 20vh, 190px);
+}
+
+.modele-dit > img {
+  width: clamp(100px, 20vh, 180px);
+}
+
+.carte.pareil,
+.carte.son-vu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 3px solid var(--encre);
+  border-radius: var(--main-a);
+  box-shadow: 0 5px 0 var(--encre);
+  transition: transform 0.15s, opacity 0.3s, background 0.3s;
+}
+
+.carte.pareil {
+  gap: 16px;
+  width: clamp(170px, 20vw, 270px);
+  height: clamp(110px, 21vh, 180px);
+}
+
+.forme {
+  width: 32%;
+  aspect-ratio: 1;
+  background: var(--jaune);
+  border: 3px solid var(--encre);
+  border-radius: 50%;
+}
+
+.forme.autre {
+  background: var(--bleu);
+  border-radius: 14%;
+}
+
+.carte.son-vu {
+  flex-direction: column;
+  width: clamp(120px, 15vw, 200px);
+  padding: 8px 8px 4px;
+}
+
+.carte.son-vu .visage {
+  width: 74%;
+}
+
+.carte.son-vu b {
+  font-size: clamp(40px, 7.5vh, 68px);
+  line-height: 1.15;
+}
+
+.carte.choisie {
+  background: #ffe08a;
+  transform: scale(1.06);
+}
+
+.carte.nommee {
+  background: #fff3c9;
+  transform: translateY(-10px) scale(1.06);
+}
+
+.nomme img {
+  width: clamp(110px, 23vh, 200px);
+}
+
+.surligne > .visage {
+  width: clamp(96px, 18vh, 160px);
+}
+
+.graphe.surlignee.surlignee {
+  color: var(--encre);
+  background: #ffe14d;
+  border-bottom-color: transparent;
+}
+
+.dite {
+  max-width: 100%;
+  font-size: clamp(28px, min(4.2vw, 6.6vh), 54px);
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* ───────────── Récit ───────────── */
 
 .recit {
@@ -1870,7 +2015,7 @@ img {
   }
 
   .voyage li:nth-child(n) {
-    margin-bottom: 0;
+    margin: 0;
   }
 
   .lieu {

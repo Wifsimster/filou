@@ -12,6 +12,7 @@ const REGIONS: Record<string, { tonique: number; gamme: number[]; noire: number 
   montagne: { tonique: 293.66, gamme: [0, 2, 5, 7, 9], noire: 0.66 },
   rivage: { tonique: 246.94, gamme: [0, 2, 4, 7, 9], noire: 0.56 },
   nuages: { tonique: 277.18, gamme: [0, 2, 4, 7, 11], noire: 0.62 },
+  vent: { tonique: 233.08, gamme: [0, 2, 5, 7, 10], noire: 0.5 },
 };
 
 const ACCORDS = [

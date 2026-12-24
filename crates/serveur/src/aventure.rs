@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use filou_lecture::Contenu;
-use filou_lecture::contenu::Etape;
+use filou_lecture::contenu::{Cgp, Etape};
 use serde::Serialize;
 
 #[derive(Debug, Serialize)]
@@ -13,6 +13,9 @@ pub struct Quete {
     pub graphies: Vec<String>,
     pub faite: bool,
     pub ouverte: bool,
+    /// Les lettres qu'elle suppose sont connues. Finir la quête d'avant n'y
+    /// suffit pas toujours, dans la vallée du vent.
+    pub prete: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -47,13 +50,7 @@ pub fn livres(
     lus: &HashSet<String>,
     vus: &HashSet<String>,
 ) -> Vec<LivreVu> {
-    let vues = etapes_vues(contenu, vus);
-    let inconnue = contenu
-        .etapes
-        .iter()
-        .zip(vues)
-        .position(|(e, vue)| !vue && !faites.contains(&e.id))
-        .unwrap_or(contenu.etapes.len());
+    let inconnue = etapes_lues(contenu, faites, vus);
     contenu
         .livres
         .iter()
@@ -69,6 +66,50 @@ pub fn livres(
             }
         })
         .collect()
+}
+
+/// Combien d'étapes, depuis la première, l'enfant sait lire sans trou.
+pub fn etapes_lues(contenu: &Contenu, faites: &HashSet<String>, vus: &HashSet<String>) -> usize {
+    contenu
+        .etapes
+        .iter()
+        .zip(etapes_vues(contenu, vus))
+        .position(|(e, vue)| !vue && !faites.contains(&e.id))
+        .unwrap_or(contenu.etapes.len())
+}
+
+/// Le monde bonus : ouvert dès le premier jour, car écouter ne demande aucune
+/// lettre. Les séances se suivent, et les dernières attendent leurs graphies.
+pub fn bonus(
+    contenu: &Contenu,
+    faites: &HashSet<String>,
+    lus: &HashSet<String>,
+    vus: &HashSet<String>,
+) -> RegionVue {
+    let lues = etapes_lues(contenu, faites, vus);
+    let mut chemin = true;
+    let quetes = contenu
+        .bonus
+        .seances
+        .iter()
+        .map(|s| {
+            let faite = faites.contains(&s.id);
+            let prete = s.etape.is_none_or(|e| e < lues);
+            let ouverte = faite || (chemin && prete);
+            chemin = faite;
+            Quete { etape: s.id.clone(), graphies: graphies(s.cgp.iter().filter_map(|c| contenu.cgp(c))), faite, ouverte, prete }
+        })
+        .collect();
+    let region = &contenu.bonus.region;
+    RegionVue {
+        id: region.id.clone(),
+        nom: region.nom.clone(),
+        periode: region.periode,
+        ouverte: true,
+        recit_ouvert: chemin,
+        finie: lus.contains(&region.id),
+        quetes,
+    }
 }
 
 /// Les étapes dont toutes les lettres ont été vues en classe.
@@ -109,9 +150,10 @@ pub fn regions(
                 let faite = faites.contains(&etape.id);
                 quetes.push(Quete {
                     etape: etape.id.clone(),
-                    graphies: graphies(etape),
+                    graphies: graphies_de(etape),
                     faite,
                     ouverte: chemin,
+                    prete: true,
                 });
                 chemin = chemin && (faite || *vue);
                 toutes_vues &= *vue;
@@ -131,16 +173,17 @@ pub fn regions(
         .collect()
 }
 
-fn graphies(etape: &Etape) -> Vec<String> {
+fn graphies_de(etape: &Etape) -> Vec<String> {
     if etape.cgp.is_empty() {
         // Étape de structure : la pierre montre des groupes de lettres connus.
         return ["fl", "our"].map(String::from).to_vec();
     }
+    graphies(etape.cgp.iter())
+}
+
+fn graphies<'a>(cgp: impl Iterator<Item = &'a Cgp>) -> Vec<String> {
     let mut vues = HashSet::new();
-    etape
-        .cgp
-        .iter()
-        .map(|c| c.graphie().to_owned())
+    cgp.map(|c| c.graphie().to_owned())
         .filter(|g| vues.insert(g.clone()))
         .take(3)
         .collect()
@@ -204,6 +247,30 @@ mod tests {
         assert!(ouverts(&vide, &isolees).is_empty());
         let lus = ensemble(&["1-4"]);
         assert!(livres(&c, &lus, &lus, &vide).iter().all(|l| l.lu == (l.etape == "1-4")));
+    }
+
+    #[test]
+    fn la_vallee_du_vent_attend_les_lettres_pas_l_aventure() {
+        let c = filou_lecture::contenu_cp().unwrap();
+        let vide = HashSet::new();
+        let ouvertes = |faites: &HashSet<String>, vus: &HashSet<String>| -> Vec<String> {
+            bonus(&c, faites, &vide, vus).quetes.into_iter().filter(|q| q.ouverte).map(|q| q.etape).collect()
+        };
+        // Écouter ne demande aucune lettre.
+        assert!(bonus(&c, &vide, &vide, &vide).ouverte);
+        assert_eq!(ouvertes(&vide, &vide), ["v-1"]);
+        // « c » qui fait « s » attend d'avoir été appris, à l'école ou dans le jeu.
+        let trois = ensemble(&["v-1", "v-2", "v-3"]);
+        assert_eq!(ouvertes(&trois, &vide), ["v-1", "v-2", "v-3"]);
+        assert!(!bonus(&c, &trois, &vide, &vide).quetes[3].prete);
+        let vus = c.cgp_connus(c.rang_etape("4-9").unwrap()).into_iter().map(String::from).collect();
+        assert_eq!(ouvertes(&trois, &vus), ["v-1", "v-2", "v-3", "v-4"]);
+        let toutes = c.bonus.seances.iter().map(|s| s.id.clone()).collect();
+        assert!(bonus(&c, &toutes, &vide, &vide).recit_ouvert);
+        // Et l'aventure ne s'en aperçoit pas.
+        let r = regions(&c, &toutes, &ensemble(&["vent"]), &vide);
+        assert!(r.len() == 5 && !r[0].quetes[1].ouverte && !r[1].ouverte);
+        assert_eq!(derniere_etape_ouverte(&c, &r), 0);
     }
 
     #[test]
