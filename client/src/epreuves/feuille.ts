@@ -13,7 +13,10 @@ export interface Resultat {
   note: boolean;
 }
 
-const BRAVOS: Consigne[] = ['bravo_1', 'bravo_2', 'bravo_3', 'bravo_4', 'bravo_5', 'bravo_6'];
+const BRAVOS: Consigne[] = ['bravo_1', 'bravo_2', 'bravo_4', 'bravo_6'];
+/** Réservés à ce qui se lit : un compliment faux ne vaut rien. */
+const BRAVOS_LECTURE: Consigne[] = [...BRAVOS, 'bravo_3', 'bravo_5'];
+const SANS_LIRE: (string | undefined)[] = ['bouche', 'oreille', 'tri', 'paire', 'virelangue'] satisfies Exercice[];
 /** Après quelques fois, l'enfant connaît la règle : la consigne raccourcit. */
 const FOIS_LONGUE = 3;
 
@@ -105,7 +108,8 @@ export class Feuille {
     this.audio.reussite();
     this.retours.reussite();
     // Un mot d'encouragement une fois sur deux : il garde sa valeur.
-    const mot: Parole[] = this.bravo++ % 2 === 0 ? [{ silence: 420 }, BRAVOS[Math.floor(Math.random() * BRAVOS.length)]!] : [{ silence: 420 }];
+    const bravos = SANS_LIRE.includes(this.element.dataset.genre) ? BRAVOS : BRAVOS_LECTURE;
+    const mot: Parole[] = this.bravo++ % 2 === 0 ? [{ silence: 420 }, bravos[Math.floor(Math.random() * bravos.length)]!] : [{ silence: 420 }];
     await this.dire(...suite.length ? [{ silence: 420 }, ...suite, ...mot.slice(1)] : mot);
     await attendre(350);
   }

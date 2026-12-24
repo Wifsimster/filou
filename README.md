@@ -30,6 +30,24 @@ dernières graphies du château des nuages. En tout : 47 quêtes, 116
 correspondances entre lettres et sons, 45 petits livres et 5 récits. Chaque texte
 est entièrement déchiffrable au moment où l'enfant le rencontre.
 
+## La vallée du vent, un monde bonus
+
+![La bouche à imiter, le son caché dans un mot, les lettres à surligner, et la vallée](docs/vent.jpg)
+
+Beaucoup d'enfants confondent « ch », « j » et « s », à l'oreille comme à la
+lecture. Six séances courtes les travaillent, dans l'ordre des conseils
+d'orthophonistes : entendre la différence, dire le son seul, dans une syllabe,
+dans un mot, le lire, le repérer dans une phrase, et finir par une phrase qui
+fait fourcher la langue. Une bouche dessinée montre le geste, et la gorge qui
+vibre pour « j » et « z ».
+
+- La vallée est ouverte dès le premier jour : écouter ne demande aucune lettre.
+  Les épreuves de lecture s'ajoutent quand l'enfant sait les lire. Les séances
+  sur « ce », « ci » et « ge », « gi » attendent ces graphies.
+- Elle ne bloque jamais l'aventure, et ses scores d'écoute sont suivis à part.
+- Le jeu n'entend pas l'enfant : il donne le modèle, ne juge pas la parole, et
+  gagne à être joué à côté d'un adulte. Il ne remplace pas un orthophoniste.
+
 ## Ce que l'enfant fait
 
 ![Six épreuves : tracer, chasser le son, jeter un sort, choisir l'image, forger le mot, lire la phrase](docs/epreuves.jpg)
@@ -45,6 +63,12 @@ est entièrement déchiffrable au moment où l'enfant le rencontre.
 | Phrase | lire sans aide, puis montrer qu'on a compris |
 | Devinette | réunir des indices : la réponse n'est jamais écrite |
 | Train des mots | écrire une phrase entendue, dans l'ordre, avec un mot de trop |
+| Bouche | placer sa bouche, répéter un son, des syllabes, un mot (non noté) |
+| Pareil ou pas | distinguer deux syllabes à un son près |
+| Son caché | reconnaître lequel des sons proches on entend dans un mot |
+| Mots jumeaux | ne pas confondre « mouche » et « mousse » |
+| Surligneur | repérer dans une phrase toutes les lettres d'un son |
+| Virelangue | répéter une phrase difficile, de plus en plus vite (non noté) |
 | Livre, récit | lire une histoire entière et répondre à des questions |
 
 ### Les petits livres
@@ -171,7 +195,7 @@ ou une adresse `https://`.
 
 | Dossier | Contenu |
 |---|---|
-| `contenu/cp/` | la progression, le lexique découpé, les phrases, les devinettes, les petits livres, les récits, les images à ne pas confondre |
+| `contenu/cp/` | la progression, le lexique découpé, les phrases, les devinettes, les petits livres, les récits, le monde bonus, les images à ne pas confondre |
 | `crates/lecture/` | le moteur : déchiffrabilité, maîtrise, choix des épreuves |
 | `crates/serveur/` | l'API, la base SQLite, le client embarqué, la mise à jour |
 | `crates/application/` | la fenêtre Windows (Tauri) et son installateur |
@@ -254,6 +278,16 @@ Un exécutable compilé à la main n'a pas de version et ne se met jamais à jou
 
 Progression : [livret Français CP 2025](https://eduscol.education.fr/document/66051/download)
 et [guide « Pour enseigner la lecture et l'écriture au CP »](https://eduscol.education.fr/document/1508/download).
+
+La vallée du vent : l'ordre des séances, la position de la bouche et les conseils
+au parent suivent la fiche
+[« Acquisition des sons CH - J, conseils aux parents »](https://padletuploads.blob.core.windows.net/prod/206004265/4f7db5bc404fd657252f46db86390b0c/CH___J.pdf)
+d'un service d'orthophonie ; les tâches d'écoute, les documents d'Eduscol sur la
+[conscience phonologique](https://eduscol.education.fr/document/13873/download) et la
+[conscience phonémique](https://eduscol.education.fr/document/14479/download) ; les
+mots à un son près, les exercices d'[Articuler](https://articuler.com/prononciation/ch) ;
+quand consulter, [Vidal](https://www.vidal.fr/sante/enfants/langage/troubles-elocution.html).
+Les textes, les listes de mots et les dessins de bouche sont de Filou.
 
 Images : [OpenMoji](https://openmoji.org) et dessins de `outils/images`, dans le
 même style et sous la même licence, CC BY-SA 4.0. Voix :

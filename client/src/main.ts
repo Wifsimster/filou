@@ -21,7 +21,7 @@ const VITRINE: RegionVue = {
   ouverte: true,
   recit_ouvert: false,
   finie: false,
-  quetes: ['a', 'i', 'o', 'é', 'u', 'l', 'r', 'f'].map((g, i) => ({ etape: '', graphies: [g], faite: i < 3, ouverte: i <= 3 })),
+  quetes: ['a', 'i', 'o', 'é', 'u', 'l', 'r', 'f'].map((g, i) => ({ etape: '', graphies: [g], faite: i < 3, ouverte: i <= 3, prete: true })),
 };
 
 /**

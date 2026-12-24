@@ -9,6 +9,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::mot::{Mot, mots_de};
 
+mod bonus;
+pub use bonus::{Bonus, MotEntendu, SOUFFLES, Seance};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 pub enum Nature {
     #[serde(rename = "v")]
@@ -181,6 +184,7 @@ pub struct Sources<'a> {
     pub livres: &'a str,
     pub recits: &'a str,
     pub images: &'a str,
+    pub bonus: &'a str,
 }
 
 #[derive(Debug)]
@@ -199,6 +203,8 @@ pub struct Contenu {
     pub livres: Vec<Livre>,
     pub recits: Vec<Recit>,
     pub fluences: Vec<Fluence>,
+    /// Le monde à part, pour les sons qui se ressemblent. Son récit est avec les autres.
+    pub bonus: Bonus,
     rang_cgp: HashMap<String, (usize, usize)>,
     index_mots: HashMap<String, usize>,
     /// Pour chaque image, celles qui conviendraient aussi bien qu'elle.
@@ -214,6 +220,8 @@ impl Contenu {
             toml::from_str(sources.progression).map_err(|e| vec![format!("progression : {e}")])?;
         let recits: FichierRecits =
             toml::from_str(sources.recits).map_err(|e| vec![format!("récits : {e}")])?;
+        let bonus: bonus::FichierBonus =
+            toml::from_str(sources.bonus).map_err(|e| vec![format!("bonus : {e}")])?;
 
         let mut contenu = Self {
             niveau: progression.niveau,
@@ -228,6 +236,7 @@ impl Contenu {
             livres: Vec::new(),
             recits: Vec::new(),
             fluences: recits.fluence,
+            bonus: Bonus { region: bonus.region.clone(), seances: vec![], paires: vec![], phrases: vec![] },
             rang_cgp: HashMap::new(),
             index_mots: HashMap::new(),
             confusions: HashMap::new(),
@@ -240,6 +249,9 @@ impl Contenu {
         contenu.devinettes = contenu.lire_phrases(sources.devinettes, &mut erreurs);
         contenu.lire_livres(sources.livres, &mut erreurs);
         contenu.lire_recits(recits.recit, &mut erreurs);
+        let (bonus, recit) = bonus::charger(&contenu, bonus, &mut erreurs);
+        contenu.bonus = bonus;
+        contenu.recits.push(recit);
         contenu.verifier_images(&mut erreurs);
         if erreurs.is_empty() { Ok(contenu) } else { Err(erreurs) }
     }
@@ -416,16 +428,9 @@ impl Contenu {
 
     fn lire_recits(&mut self, bruts: Vec<RecitBrut>, erreurs: &mut Vec<String>) {
         for brut in bruts {
-            let mut histoire = Histoire::default();
-            for page in &brut.pages {
-                lire_ligne(page, &mut histoire, erreurs);
-            }
-            for question in &brut.questions {
-                lire_ligne(&format!("? {question}"), &mut histoire, erreurs);
-            }
             let derniere = self.etapes.iter().rposition(|e| e.region == brut.region).unwrap_or(0);
-            self.verifier_histoire(&histoire, &brut.region, derniere, erreurs);
-            self.recits.push(Recit { region: brut.region, intro: brut.intro, fin: brut.fin, histoire });
+            let recit = self.lire_recit(brut, derniere, erreurs);
+            self.recits.push(recit);
         }
         for region in &self.regions {
             if !self.recits.iter().any(|r| r.region == region.id) {
@@ -440,6 +445,18 @@ impl Contenu {
         }
     }
 
+    fn lire_recit(&self, brut: RecitBrut, etape: usize, erreurs: &mut Vec<String>) -> Recit {
+        let mut histoire = Histoire::default();
+        for page in &brut.pages {
+            lire_ligne(page, &mut histoire, erreurs);
+        }
+        for question in &brut.questions {
+            lire_ligne(&format!("? {question}"), &mut histoire, erreurs);
+        }
+        self.verifier_histoire(&histoire, &brut.region, etape, erreurs);
+        Recit { region: brut.region, intro: brut.intro, fin: brut.fin, histoire }
+    }
+
     fn verifier_histoire(&self, histoire: &Histoire, titre: &str, etape: usize, erreurs: &mut Vec<String>) {
         if histoire.pages.len() < 3 || histoire.questions.is_empty() {
             erreurs.push(format!("« {titre} » : il faut au moins trois pages et une question"));
@@ -448,7 +465,7 @@ impl Contenu {
             self.verifier_texte(&page.texte, etape, erreurs);
             // Une phrase d'épreuve est dite à voix haute une fois lue : la retrouver
             // dans l'histoire ne demanderait plus de la lire.
-            let dite = self.phrases.iter().chain(&self.devinettes).find(|p| p.etape <= etape && memes_mots(&p.texte, &page.texte));
+            let dite = self.toutes_les_phrases().find(|p| p.etape <= etape && memes_mots(&p.texte, &page.texte));
             if let Some(phrase) = dite {
                 erreurs.push(format!("« {titre} » : « {} » est déjà une épreuve", phrase.texte));
             }
@@ -594,6 +611,11 @@ impl Contenu {
         (part, rendu)
     }
 
+    /// Phrases et devinettes de l'aventure, et phrases du monde bonus.
+    pub fn toutes_les_phrases(&self) -> impl Iterator<Item = &Phrase> {
+        self.phrases.iter().chain(&self.devinettes).chain(&self.bonus.phrases)
+    }
+
     /// Les petits livres et les grands récits.
     pub fn histoires(&self) -> impl Iterator<Item = &Histoire> {
         self.livres.iter().map(|l| &l.histoire).chain(self.recits.iter().map(|r| &r.histoire))
@@ -605,7 +627,8 @@ impl Contenu {
             .lexique
             .iter()
             .filter_map(|m| m.image.clone())
-            .chain(self.phrases.iter().chain(&self.devinettes).flat_map(|p| p.options.iter().flatten().cloned()))
+            .chain(self.toutes_les_phrases().flat_map(|p| p.options.iter().flatten().cloned()))
+            .chain(self.bonus.paires.iter().flatten().map(|m| m.image.clone()))
             .chain(self.livres.iter().map(|l| l.couverture.clone()))
             .chain(self.histoires().flat_map(|h| {
                 h.pages.iter().flat_map(|p| &p.images).chain(h.questions.iter().flat_map(|q| &q.reponses)).cloned()

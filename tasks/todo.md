@@ -177,3 +177,27 @@ jamais lu à voix haute ; une seule bonne réponse par question.
   1,1 par un OneDrive malade. Observer d'abord, comparer des chronos ensuite.
 - Pas vérifié sur un ordinateur sans WebView2 : l'installateur de Microsoft est
   embarqué, mais ce PC et la machine de la CI l'ont déjà.
+
+# La vallée du vent : ch, j, s, comme chez l'orthophoniste
+
+Un monde bonus, à part du chemin : il n'est jamais obligatoire et ne bloque rien.
+
+- [x] A. Contenu `bonus.toml` : six séances, paires de mots, phrases, récit ; tout vérifié
+      au chargement
+- [x] B. Moteur : la séance suit la fiche d'orthophonie (écouter, dire le son seul, le
+      mot, lire, repérer dans la phrase, répéter)
+- [x] C. Serveur : région bonus à part, écoute suivie sans fausser les sons lus
+- [x] D. Client : six épreuves, la bouche dessinée, le décor, la carte, l'espace parent
+- [x] E. Voix, images, tests, partie jouée à l'écran, captures
+
+## Bilan
+
+- Une séance se joue sans connaître une lettre ; les épreuves de lecture s'ajoutent
+  toutes seules quand les étapes sont lues, par l'école ou par le jeu.
+- « c » fait « s », mais « sapin » ne s'écrit pas avec « c » : les réponses d'écoute
+  montrent la lettre du son, jamais la graphie de la séance.
+- Le son se choisit, s'écoute, puis se valide : une réponse au premier toucher aurait
+  demandé de connaître la lettre pour l'essayer.
+- L'étoile d'une région finie était invisible sur la carte depuis toujours : la règle
+  qui cache le dessin au crayon cachait aussi la sienne.
+- Pas vérifié par un orthophoniste, ni avec un enfant.

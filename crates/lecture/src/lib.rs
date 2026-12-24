@@ -26,5 +26,6 @@ pub fn contenu_cp() -> Result<Contenu, Vec<String>> {
         livres: include_str!("../../../contenu/cp/livres.txt"),
         recits: include_str!("../../../contenu/cp/recits.toml"),
         images: include_str!("../../../contenu/cp/images.txt"),
+        bonus: include_str!("../../../contenu/cp/bonus.toml"),
     })
 }

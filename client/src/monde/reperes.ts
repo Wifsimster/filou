@@ -480,7 +480,83 @@ function nuages(terrain: Terrain): Decor {
   };
 }
 
-const DECORS: Record<string, (t: Terrain) => Decor> = { prairie, foret, montagne, rivage, nuages };
+// ───────────────────────── La vallée du vent ─────────────────────────
+
+/** Les ailes repliées d'un moulin de papier, tournées vers nous. */
+function ailesDePapier(teintes: string[], rayon: number): Sculpture {
+  const aile = new THREE.Shape();
+  aile.moveTo(0, 0).lineTo(rayon * 0.98, 0).quadraticCurveTo(rayon * 0.9, rayon * 0.42, rayon * 0.42, rayon * 0.44).lineTo(0, 0);
+  const s = new Sculpture().ajouter(boule(rayon * 0.1, 2), '#fffaf0', { z: rayon * 0.12, pied: 0 });
+  teintes.forEach((teinte, i) => {
+    const rz = (i / teintes.length) * Math.PI * 2;
+    s.ajouter(extruder(aile, rayon * 0.03, rayon * 0.01), teinte, { rz, pied: 0.12 });
+    // Le coin replié vers le centre, plus clair.
+    s.ajouter(boule(rayon * 0.16, 2), '#fffaf0', { x: Math.cos(rz + 0.42) * rayon * 0.4, y: Math.sin(rz + 0.42) * rayon * 0.4, z: rayon * 0.05, e: [1, 1, 0.3], pied: 0 });
+  });
+  return s;
+}
+
+/** Un cerf-volant en losange, et sa queue de nœuds. */
+function cerfVolant(): THREE.BufferGeometry {
+  const moitie = (cote: number) => {
+    const s = new THREE.Shape();
+    s.moveTo(0, 1.1).lineTo(cote * 0.75, 0.25).lineTo(0, -1.2).lineTo(0, 1.1);
+    return extruder(s, 0.04, 0.01);
+  };
+  const s = new Sculpture().ajouter(moitie(1), '#ee6f57', { pied: 0 }).ajouter(moitie(-1), '#f7c653', { pied: 0 });
+  for (let i = 0; i < 6; i++) {
+    const [x, y] = [Math.sin(i * 1.1) * 0.22, -1.5 - i * 0.42];
+    for (const c of [-1, 1]) s.ajouter(cone(0.11, 0.26, 6), i % 2 ? '#6f8fdc' : '#fffaf0', { x: x + c * 0.12, y, rz: (c * Math.PI) / 2, pied: 0 });
+  }
+  return s.geometrie();
+}
+
+function vent(terrain: Terrain): Decor {
+  // Un moulin de papier haut comme une maison, planté dans sa butte.
+  const mat = new Sculpture()
+    .ajouter(boule(2.6, 3), '#8fc99a', { y: -0.8, e: [1, 0.6, 1], bosse: 0.05, pied: 0.1 })
+    .ajouter(cylindre(0.2, 0.28, 6, 12), '#fff6e2', { y: 3.2, pied: 0.2 });
+  for (let i = 0; i < 5; i++) mat.ajouter(cylindre(0.225 + (4 - i) * 0.014, 0.235 + (4 - i) * 0.014, 0.5, 12), '#ee6f57', { y: 1.4 + i, pied: 0 });
+  const roue = ailesDePapier(['#ee6f57', '#f7c653', '#5bb8a6', '#6f8fdc', '#f29ab0', '#f7a34f'], 2.7).maillage();
+  roue.position.set(0, 6, 0.4);
+  const geant = new THREE.Group().add(mat.maillage(), roue);
+
+  const r = hasard(41);
+  const petits = semer(terrain, 26, r, { min: 2.6, max: 13, ecart: 3.4, large: 0.6 });
+  const base = petits.map((p) => ({ x: p.x, y: terrain.hauteur(p.x, p.z), z: p.z, ry: Math.sin(p.a) * 0.5, e: p.e }));
+  const tiges = paquet(new Sculpture().ajouter(cylindre(0.035, 0.045, 1.5, 6), '#b98a60', { y: 0.7 }).geometrie(), base.map((b) => pose(b.x, b.y, b.z, b.ry, b.e)));
+  const helices = paquet(ailesDePapier(['#ee6f57', '#f7c653', '#5bb8a6', '#6f8fdc'], 0.55).geometrie(), base.map((b) => pose(b.x, b.y, b.z)));
+
+  const volants = Array.from({ length: 6 }, (_, i) => {
+    const z = -6 - (i / 5) * (terrain.sentier.longueur + 6);
+    const x = terrain.sentier.proche(0, z).x + (i % 2 ? 1 : -1) * (8 + r() * 5);
+    return { x, y: terrain.hauteur(x, z) + 6.5 + r() * 2.5, z, e: 1.1 + r() * 0.5 };
+  });
+  const ciel = paquet(cerfVolant(), volants.map((v) => pose(v.x, v.y, v.z)));
+  ciel.castShadow = false;
+
+  const m = new THREE.Matrix4();
+  const tour = new THREE.Matrix4();
+  return {
+    objets: [poser(terrain, geant, 1.2), tiges, helices, ciel],
+    animer: (dt, t) => {
+      // Le vent souffle par bouffées.
+      roue.rotation.z -= dt * (0.7 + Math.sin(t * 0.5) * 0.35);
+      base.forEach((b, i) => {
+        m.copy(pose(b.x, b.y, b.z, b.ry, b.e)).multiply(tour.makeTranslation(0, 1.42, 0.07)).multiply(tour.makeRotationZ(-t * 2.2 - i));
+        helices.setMatrixAt(i, m);
+      });
+      volants.forEach((v, i) => {
+        const o = i * 1.9;
+        m.copy(pose(v.x + Math.sin(t * 0.5 + o) * 1.1, v.y + Math.sin(t * 0.8 + o) * 0.5, v.z, 0, v.e)).multiply(tour.makeRotationZ(-0.35 + Math.sin(t * 1.1 + o) * 0.22));
+        ciel.setMatrixAt(i, m);
+      });
+      helices.instanceMatrix.needsUpdate = ciel.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+const DECORS: Record<string, (t: Terrain) => Decor> = { prairie, foret, montagne, rivage, nuages, vent };
 
 export const decor = (region: Region, terrain: Terrain): Decor => DECORS[region.id]!(terrain);
 

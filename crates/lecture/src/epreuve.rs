@@ -10,6 +10,9 @@ use crate::invente::{Formule, formules, prononciation};
 use crate::maitrise::{Carnet, competence_cgp};
 use crate::mot::Mot;
 
+mod bonus;
+pub use bonus::{Dit, ECOUTE, Portrait, competence_ecoute};
+
 /// Nom du fichier audio d'un texte.
 pub fn voix(texte: &str) -> String {
     format!("{:016x}", empreinte(texte))
@@ -67,6 +70,18 @@ pub enum Epreuve {
     Devinette(Scenes),
     /// Entendre une phrase, remettre ses mots dans l'ordre.
     Train { texte: String, mots: Vec<MotVu>, voix: String, tuiles: Vec<MotVu> },
+    /// Placer sa bouche et répéter un son : seul, en syllabes, dans un mot.
+    Bouche { son: String, graphie: String, syllabes: Vec<Dit>, mot: MotVu },
+    /// Entendre deux syllabes, dire si elles sont pareilles.
+    Oreille { son: String, syllabes: [Dit; 2], reponses: Vec<Reponse<bool>> },
+    /// Entendre un mot, trouver lequel des sons proches s'y cache.
+    Tri { son: String, mot: Portrait, reponses: Vec<Reponse<String>> },
+    /// Entendre un mot, le distinguer de celui qui lui ressemble.
+    Paire { son: String, voix: String, reponses: Vec<Reponse<Portrait>> },
+    /// Lire une phrase, y toucher toutes les lettres d'un son.
+    Surligne { son: String, cibles: Vec<String>, texte: String, mots: Vec<MotVu>, voix: String },
+    /// Répéter une phrase difficile à dire.
+    Virelangue { son: String, phrase: Dit },
 }
 
 /// Un texte à lire, et des suites d'images dont une seule convient.
@@ -110,6 +125,10 @@ impl Epreuve {
             }
             Self::Phrase(_) | Self::Devinette(_) => vec![COMPREHENSION_PHRASE.to_owned()],
             Self::Train { .. } => vec![ECRITURE_PHRASE.to_owned()],
+            Self::Oreille { son, .. } | Self::Tri { son, .. } | Self::Paire { son, .. } => vec![competence_ecoute(son)],
+            Self::Surligne { cibles, .. } => cibles.iter().map(|c| competence_cgp(c)).collect(),
+            // Le jeu n'entend pas l'enfant : répéter ne se note pas.
+            Self::Bouche { .. } | Self::Virelangue { .. } => vec![],
         }
     }
 }
@@ -531,6 +550,7 @@ impl<'a> Compositeur<'a> {
             textes.extend(h.pages.iter().map(|p| (p.texte.clone(), None)));
             textes.extend(h.questions.iter().map(|q| (q.texte.clone(), None)));
         }
+        textes.extend(self.textes_du_bonus());
         for f in self.formules() {
             for mot in std::iter::once(&f.cible).chain(f.leurres.iter().map(|l| &l.mot)) {
                 let api = prononciation(c, mot);

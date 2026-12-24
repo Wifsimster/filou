@@ -153,7 +153,7 @@ export class Manette {
     const actifs = this.lister(ACTIFS);
     // Rien n'est encore choisi : la région en cours sur la carte, la première réponse ailleurs.
     if (!(choisi instanceof HTMLElement && actifs.includes(choisi))) {
-      return this.viser(this.lister('.lieu:not(.ferme)').at(-1) ?? this.lister(CHOIX)[0] ?? actifs[0]);
+      return this.viser(this.lister('.lieu:not(.ferme, .vent)').at(-1) ?? this.lister(CHOIX)[0] ?? actifs[0]);
     }
     const autres = actifs.filter((e) => e !== choisi);
     this.viser(autres[voisin(autres.map(centre), centre(choisi), vers)]);

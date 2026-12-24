@@ -123,6 +123,9 @@ async function progres(_c: Contexte, enfant: Enfant | null): Promise<HTMLElement
   const encours = p.cgp.filter((c) => etat(c) === 'encours').length;
   const lus = p.livres.filter((l) => l.lu);
   const graphie = (id: string) => p.cgp.find((c) => c.cgp === id)?.graphie ?? id;
+  // Entendre « s » pour « ch » n'est pas la même chose que le lire.
+  const confusion = (x: Progres['confusions'][number]): [string, string, string] =>
+    x.attendu.startsWith('ecoute:') ? [x.attendu.slice('ecoute:'.length), ' entendu ', x.lu] : [graphie(x.attendu), ' lu ', graphie(x.lu)];
   return h(
     'div',
     {},
@@ -147,9 +150,10 @@ async function progres(_c: Contexte, enfant: Enfant | null): Promise<HTMLElement
           ? h(
               'ul.confusions',
               {},
-              ...p.confusions.slice(0, 6).map((x) =>
-                h('li', {}, h('b', {}, graphie(x.attendu)), ' lu ', h('b', {}, graphie(x.lu)), h('span', {}, `${x.fois} fois`)),
-              ),
+              ...p.confusions.slice(0, 6).map((x) => {
+                const [attendu, verbe, lu] = confusion(x);
+                return h('li', {}, h('b', {}, attendu), verbe, h('b', {}, lu), h('span', {}, `${x.fois} fois`));
+              }),
             )
           : h('p.aide', {}, 'Aucune confusion repérée pour l’instant.'),
       ),
@@ -159,9 +163,24 @@ async function progres(_c: Contexte, enfant: Enfant | null): Promise<HTMLElement
     ...parRegion(p.cgp, (c) =>
       h(`span.pastille.${etat(c)}`, { title: `${c.exemple} : ${c.reussites} réussites, ${c.erreurs} erreurs` }, h('b', {}, c.graphie), h('small', {}, c.exemple)),
     ),
+    oreille(p),
     h('p.aide', {}, 'Un son est « acquis » quand il est lu juste plusieurs fois, à plusieurs jours d’intervalle.'),
     lus.length > 0 &&
       h('section.periode', {}, h('header', {}, h('h3', {}, 'Petits livres lus')), h('div.pastilles', {}, ...lus.map((l) => h('span.pastille.titre-lu', {}, image(l.couverture), l.titre)))),
+  );
+}
+
+/** La vallée du vent : ce que l'enfant distingue à l'oreille, et comment l'aider. */
+function oreille(p: Progres): HTMLElement {
+  const etatDe = (o: Progres['oreille'][number]) => (o.acquis ? 'acquis' : o.reussites + o.erreurs > 0 ? 'encours' : 'neuf');
+  return h(
+    'section.periode',
+    {},
+    h('header', {}, h('h3', {}, 'La vallée du vent, à l’oreille (bonus)')),
+    h('div.pastilles', {}, ...p.oreille.map((o) =>
+      h(`span.pastille.${etatDe(o)}`, { title: `${o.reussites} réussites, ${o.erreurs} erreurs` }, h('b', {}, o.son), h('small', {}, etatDe(o) === 'neuf' ? 'pas encore' : `${o.reussites} sur ${o.reussites + o.erreurs}`)),
+    )),
+    h('p.aide', {}, 'Le jeu n’entend pas votre enfant : faites les séances à côté de lui. S’il dit « sa » pour « chat », redites le mot juste en appuyant sur le son, sans lui faire répéter. Pour « j », sa main sur la gorge doit la sentir vibrer. Si la confusion dure, parlez-en à un orthophoniste.'),
   );
 }
 

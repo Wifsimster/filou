@@ -11,7 +11,7 @@ const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(racine, "client/node_modules/openmoji");
 const maison = join(racine, "outils/images");
 const cible = join(racine, "client/public/images");
-const regions = ["1F33B", "1F333", "1F3D4", "1F30A", "1F3F0"];
+const regions = ["1F33B", "1F333", "1F3D4", "1F30A", "1F3F0", "1F32C"];
 // Images de l'interface, en plus de celles du contenu.
 const interface_ = ["1F98A", "1F50A", "1F3E0", "1F5FA", "2B50", "1F43E", "1F4D6", "1F4DA", "1F682", "2699", "1F319", ...regions];
 

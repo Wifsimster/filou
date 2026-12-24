@@ -178,6 +178,61 @@ test('une quête entière se joue à la manette', async ({ page, request }) => {
   expect(await manette.secousses()).toBe(epreuves.length);
 });
 
+test('la vallée du vent se joue dès le premier jour, sans connaître une lettre', async ({ page, request }) => {
+  const enfant = await creer(request, 'Ava');
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Ava');
+  await page.getByRole('button', { name: 'La carte' }).click();
+  await page.getByRole('button', { name: 'La vallée du vent' }).click();
+  await expect(page.locator('.voyage')).toHaveCount(0);
+  await robot.arriver();
+  await robot.marcher();
+  const epreuves = await robot.quete();
+  const genres = epreuves.map((e) => e.genre);
+  expect(genres).toEqual(expect.arrayContaining(['bouche', 'oreille', 'tri', 'paire', 'virelangue']));
+  // Rien à lire : l'enfant ne connaît encore aucune lettre.
+  expect(genres).not.toEqual(expect.arrayContaining(['image']));
+  await robot.retour();
+
+  const { bonus, regions } = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+  expect(bonus.quetes.map((q) => [q.faite, q.ouverte]).slice(0, 3)).toEqual([[true, true], [false, true], [false, false]]);
+  expect(regions[0]!.quetes.some((q) => q.faite)).toBe(false);
+  // Répéter n'est pas noté, écouter l'est.
+  const { journees, oreille } = await (await request.get(`/api/enfants/${enfant.id}/progres`)).json();
+  const notees = genres.filter((g) => ['oreille', 'tri', 'paire'].includes(g)).length;
+  expect(journees).toMatchObject([{ epreuves: notees, justes: notees }]);
+  expect(oreille.reduce((n: number, o: { reussites: number }) => n + o.reussites, 0)).toBe(notees);
+});
+
+test('la dernière séance fait aussi lire, à la manette, et ouvre le récit du vent', async ({ page, request }) => {
+  const enfant = await creer(request, 'Noé');
+  const { cgp } = await (await request.get(`/api/enfants/${enfant.id}/progres`)).json();
+  await request.put(`/api/enfants/${enfant.id}/vus`, { data: { cgp: cgp.map((c: { cgp: string }) => c.cgp) } });
+  const { bonus } = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+  for (const q of bonus.quetes.slice(0, -1)) await request.post(`/api/enfants/${enfant.id}/quetes/${q.etape}`);
+  const manette = new ManetteDeTest(page);
+  await manette.installer();
+  const robot = new Robot(page, undefined, manette);
+  await robot.ouvrir(LEGER);
+  await manette.brancher();
+  await manette.presser('A');
+  await manette.choisir(page.getByRole('button', { name: 'Noé' }));
+  await robot.arriver();
+  await manette.presser('menu');
+  await manette.choisir(page.getByRole('button', { name: 'La vallée du vent' }));
+  await expect(page.locator('.voyage')).toHaveCount(0);
+  await robot.arriver();
+  await manette.pousser(0, -1);
+  await expect(page.locator('.appel:not(.faite)')).toBeVisible({ timeout: 90_000 });
+  await manette.pousser(0, 0);
+  const epreuves = await robot.quete();
+  expect(epreuves.map((e) => e.genre)).toEqual(expect.arrayContaining(['tri', 'chasse', 'image', 'surligne', 'phrase', 'virelangue']));
+  await robot.retour();
+  const apres = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
+  expect(apres.bonus.recit_ouvert).toBe(true);
+});
+
 test('un stick bousculé pendant le récit ne ferme pas le livre', async ({ page, request }) => {
   const enfant = await creer(request, 'Sam');
   await avancer(request, enfant);

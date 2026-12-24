@@ -11,9 +11,11 @@ const regions = [...progression.matchAll(/^\[\[region\]\]\s+id = "(\w+)"/gm)].ma
   id: m[1]!,
   quetes: etapes.filter((r) => r === m[1]).length,
 }));
+const bonus = readFileSync('../contenu/cp/bonus.toml', 'utf8');
+regions.push({ id: /^\[region\]\s+id = "(\w+)"/m.exec(bonus)![1]!, quetes: bonus.match(/^\[\[seance\]\]/gm)!.length });
 
 test('chaque région du programme a son décor', () => {
-  expect(regions.length).toBe(5);
+  expect(regions.length).toBe(6);
   for (const { id } of regions) expect(REGIONS).toHaveProperty(id);
 });
 
