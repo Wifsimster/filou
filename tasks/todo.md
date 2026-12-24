@@ -215,3 +215,18 @@ Un monde bonus, à part du chemin : il n'est jamais obligatoire et ne bloque rie
 - La règle « pas de chronomètre » vise les réponses : elle le dit maintenant. Le
   minuteur ne presse aucun exercice et n'en coupe aucun.
 - Le cadran vaut une heure, comme le vrai : cinq minutes ont toujours la même taille.
+- La fin de partie n'offre plus le petit livre gagné : il attend dans la bibliothèque.
+
+# Un accueil de jeu vidéo
+
+- [x] A. Accueil : le dernier joueur sur le grand bouton, sa région derrière
+- [x] B. Atelier : coiffure, quatre couleurs, foulard de Filou, essayés en direct
+- [x] C. Réglages : volumes par crans, finesse de l'image, plein écran
+- [x] D. Manette, tablette debout, petit écran ; tests et captures
+
+## Bilan
+
+- L'allure tient dans l'avatar du profil (« perso-2-31045 ») : aucune table ne change,
+  et une version plus ancienne du jeu montre un héros tout fait au lieu d'échouer.
+- Les volumes vont par crans, pas par glissière : la manette ne sait pas glisser.
+- Le minuteur reste sur l'accueil, à un toucher : c'est au lancement que le parent y pense.

@@ -13,6 +13,11 @@ export type Parole = Consigne | { texte: string } | { voix: string } | { son: st
 const PATIENCE = 5000;
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
+export const VOIX_MINIMALE = 0.2;
+const BRUITS_AU_PLUS = 0.5;
+
+const lire = (nom: string, defaut: number) => Number(localStorage.getItem(`filou.${nom}`) ?? defaut);
+
 export class Audio {
   readonly musique: Musique;
   private readonly contexte = new AudioContext();
@@ -27,10 +32,11 @@ export class Audio {
     this.sortie = this.contexte.createGain();
     this.sortie.connect(this.contexte.destination);
     this.bruits = this.contexte.createGain();
-    this.bruits.gain.value = 0.5;
     this.bruits.connect(this.contexte.destination);
     this.musique = new Musique(this.contexte);
-    this.musique.volume = Number(localStorage.getItem('filou.musique') ?? 0.6);
+    this.musique.volume = lire('musique', 0.6);
+    this.volumeVoix = lire('voix', 1);
+    this.volumeBruits = lire('bruits', 1);
     document.addEventListener('visibilitychange', () => {
       // Sans se taire d'abord, toutes les voix en retard partiraient ensemble au réveil.
       if (document.hidden) this.taire();
@@ -60,6 +66,25 @@ export class Audio {
 
   get volumeMusique(): number {
     return this.musique.volume;
+  }
+
+  /** Jamais nul : sans la voix, un enfant qui ne lit pas encore est perdu. */
+  set volumeVoix(v: number) {
+    this.sortie.gain.value = Math.max(VOIX_MINIMALE, v);
+    localStorage.setItem('filou.voix', String(this.sortie.gain.value));
+  }
+
+  get volumeVoix(): number {
+    return this.sortie.gain.value;
+  }
+
+  set volumeBruits(v: number) {
+    this.bruits.gain.value = v * BRUITS_AU_PLUS;
+    localStorage.setItem('filou.bruits', String(v));
+  }
+
+  get volumeBruits(): number {
+    return this.bruits.gain.value / BRUITS_AU_PLUS;
   }
 
   // ───────────────────────── Parole ─────────────────────────
@@ -167,6 +192,7 @@ export class Audio {
       const u = new SpeechSynthesisUtterance(texte);
       u.lang = 'fr-FR';
       u.rate = 0.9;
+      u.volume = this.volumeVoix;
       u.onend = u.onerror = () => fin();
       synthese.speak(u);
       setTimeout(fin, 1500 + texte.length * 110);

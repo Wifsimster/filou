@@ -83,6 +83,7 @@ pub fn routes(jeu: Arc<Jeu>) -> Router {
     Router::new()
         .route("/enfants", get(enfants).post(creer_enfant))
         .route("/enfants/{id}", delete(supprimer_enfant))
+        .route("/enfants/{id}/avatar", put(habiller))
         .route("/enfants/{id}/aventure", get(aventure))
         .route("/enfants/{id}/quetes/{etape}", get(quete).post(finir_quete))
         .route("/enfants/{id}/promenade", get(promenade))
@@ -138,11 +139,27 @@ async fn creer_enfant(State(jeu): Partage, Json(nouveau): Json<NouvelEnfant>) ->
     if prenom.is_empty() || prenom.chars().count() > 20 {
         return Err(Erreur::Refusee("le prénom doit faire entre 1 et 20 lettres"));
     }
+    avatar_valide(&nouveau.avatar)?;
+    Ok(Json(jeu.base().creer_enfant(prenom, &nouveau.avatar)?))
+}
+
+/// Le client seul sait dessiner un héros : le serveur vérifie la forme du code.
+fn avatar_valide(avatar: &str) -> Result<(), Erreur> {
     let code_valide = |c: char| c.is_ascii_alphanumeric() || c == '-';
-    if nouveau.avatar.len() > 30 || !nouveau.avatar.chars().all(code_valide) {
+    if avatar.is_empty() || avatar.len() > 30 || !avatar.chars().all(code_valide) {
         return Err(Erreur::Refusee("avatar inconnu"));
     }
-    Ok(Json(jeu.base().creer_enfant(prenom, &nouveau.avatar)?))
+    Ok(())
+}
+
+#[derive(Deserialize)]
+struct Allure {
+    avatar: String,
+}
+
+async fn habiller(State(jeu): Partage, Path(id): Path<i64>, Json(allure): Json<Allure>) -> Fait {
+    avatar_valide(&allure.avatar)?;
+    if jeu.base().habiller(id, &allure.avatar)? { Ok(StatusCode::NO_CONTENT) } else { Err(Erreur::Introuvable) }
 }
 
 async fn supprimer_enfant(State(jeu): Partage, Path(id): Path<i64>) -> Fait {

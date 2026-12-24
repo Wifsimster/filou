@@ -179,6 +179,10 @@ impl Base {
         Ok(Enfant { id: self.0.last_insert_rowid(), prenom: prenom.into(), avatar: avatar.into() })
     }
 
+    pub fn habiller(&self, id: i64, avatar: &str) -> Result<bool> {
+        Ok(self.0.execute("UPDATE enfant SET avatar = ?2 WHERE id = ?1", params![id, avatar])? > 0)
+    }
+
     pub fn supprimer_enfant(&self, id: i64) -> Result<bool> {
         Ok(self.0.execute("DELETE FROM enfant WHERE id = ?1", [id])? > 0)
     }

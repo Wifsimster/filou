@@ -19,8 +19,21 @@ const REGLAGES: Record<Reglage['nom'], Reglage> = {
   haute: { nom: 'haute', densite: 2, echantillons: 4, ombres: 2048, vegetation: 1 },
 };
 
+/** La finesse choisie dans les réglages ; l'adresse passe avant, pour les essais. */
+const QUALITE = 'filou.qualite';
+
+export type Finesse = Reglage['nom'] | 'auto';
+
+export const finesse = (): Finesse => (localStorage.getItem(QUALITE) as Finesse | null) ?? 'auto';
+
+/** Vaut au prochain chargement de la page. */
+export function choisirFinesse(f: Finesse): void {
+  if (f === 'auto') localStorage.removeItem(QUALITE);
+  else localStorage.setItem(QUALITE, f);
+}
+
 function reglageDeDepart(): Reglage {
-  const demande = new URLSearchParams(location.search).get('qualite');
+  const demande = new URLSearchParams(location.search).get('qualite') ?? localStorage.getItem(QUALITE);
   if (demande && demande in REGLAGES) return REGLAGES[demande as Reglage['nom']];
   // Un écran tactile sans souris est une tablette ou un téléphone.
   return matchMedia('(pointer: coarse)').matches ? REGLAGES.moyenne : REGLAGES.haute;

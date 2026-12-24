@@ -8,8 +8,10 @@ import { attendre, h } from './interface/dom';
 import * as ecrans from './interface/ecrans';
 import * as livres from './interface/livres';
 import { vibrer } from './interface/manette';
+import * as menu from './interface/menu';
 import { Minuteur, boutonMinuteur, reglageMinuteur } from './interface/minuteur';
 import { espaceParent, portillon } from './interface/parent';
+import { retenirJoueur } from './joueur';
 import type { Lieu, Monde } from './monde/monde';
 import type { Moteur } from './rendu/moteur';
 import { garder, reprendre } from './reprise';
@@ -21,7 +23,6 @@ const DUREE_SEANCE = 15 * 60_000;
 const PATIENCE = 2000;
 
 export class Jeu {
-  private enfant: Enfant | null = null;
   private aventure: Aventure | null = null;
   private tableau: ecrans.Tableau | null = null;
   private debutSeance = 0;
@@ -38,6 +39,7 @@ export class Jeu {
     private readonly moteur: Moteur,
     private readonly monde: Monde,
     private readonly audio: Audio,
+    private enfant: Enfant | null = null,
   ) {
     monde.surPas = () => audio.pas();
     monde.surApproche = (lieu) => this.proposer(lieu);
@@ -112,23 +114,81 @@ export class Jeu {
     this.monde.promenade = false;
     this.monde.cadrer('titre');
     this.montrer(
-      ecrans.titre(
-        () => {
-          void this.passer(async () => {
-            if (this.audio.bloque) {
-              await new Promise<void>((ok) => this.montrer(ecrans.sonCoupe(() => this.audio.bloque || ok())));
-            }
-            void this.audio.reveiller();
-            this.audio.toucher();
-            void this.audio.dire({ silence: 250 }, 'bonjour', { silence: 250 }, 'qui');
+      menu.titre(
+        this.enfant,
+        {
+          jouer: () => this.ouvrir(async () => {
             if (this.minuteur.fini) return this.tempsFini();
+            const joueur = await this.verifier();
+            if (joueur) return this.accueillir(joueur);
+            void this.audio.dire({ silence: 250 }, 'bonjour', { silence: 250 }, 'qui');
             await this.profils();
-          }, () => void this.titre());
+          }),
+          joueurs: () => this.ouvrir(async () => {
+            void this.audio.dire({ silence: 250 }, 'qui');
+            await this.profils();
+          }),
+          heros: () => this.ouvrir(async () => {
+            const joueur = await this.verifier();
+            if (joueur) this.atelier(joueur);
+            else await this.titre();
+          }),
+          reglages: () => this.ouvrir(async () => this.montrer(menu.reglages(this.audio, () => (this.audio.taire(), void this.titre())))),
+          parent: () => this.parent(() => void this.revenirAuTitre()),
         },
-        () => this.parent(() => void this.titre()),
         boutonMinuteur(this.minuteur, () => this.reglerLeTemps(() => void this.titre())),
       ),
     );
+  }
+
+  /** Quitte l'accueil. C'est le premier toucher : il réveille aussi le son. */
+  private ouvrir(action: () => Promise<void>): void {
+    void this.passer(async () => {
+      if (this.audio.bloque) {
+        await new Promise<void>((ok) => this.montrer(ecrans.sonCoupe(() => this.audio.bloque || ok())));
+      }
+      void this.audio.reveiller();
+      this.audio.toucher();
+      await action();
+    }, () => void this.titre());
+  }
+
+  /** Le joueur de l'accueil, s'il existe encore : un parent a pu supprimer son profil. */
+  private async verifier(): Promise<Enfant | null> {
+    const { enfant } = this;
+    this.enfant = enfant && ((await api.enfants()).find((e) => e.id === enfant.id) ?? null);
+    return this.enfant;
+  }
+
+  private async revenirAuTitre(): Promise<void> {
+    await this.verifier().catch(console.warn);
+    await this.titre();
+  }
+
+  private atelier(joueur: Enfant): void {
+    this.monde.cadrer('atelier');
+    const essayer = (avatar: string) => void this.monde.habiller(avatar).catch(console.warn);
+    this.montrer(
+      menu.atelier(joueur.avatar, this.audio, {
+        essayer,
+        valider: (avatar) =>
+          void this.passer(async () => {
+            this.audio.reussite();
+            if (avatar !== joueur.avatar) await api.habiller(joueur.id, avatar);
+            this.enfant = { ...joueur, avatar };
+            await this.titre();
+          }, () => {
+            essayer(joueur.avatar);
+            void this.titre();
+          }),
+        retour: () => {
+          this.audio.taire();
+          essayer(joueur.avatar);
+          void this.titre();
+        },
+      }),
+    );
+    void this.audio.dire({ silence: 250 }, 'atelier');
   }
 
   private async profils(): Promise<void> {
@@ -161,6 +221,7 @@ export class Jeu {
   /** Droit dans la région en cours : moins d'écrans, plus de lecture. */
   private async accueillir(enfant: Enfant): Promise<void> {
     this.enfant = enfant;
+    retenirJoueur(enfant);
     this.debutSeance = Date.now();
     // Sans serveur, mieux vaut réessayer que montrer une aventure en retard. S'il
     // répond mais échoue à ranger un progrès, l'enfant peut jouer quand même.

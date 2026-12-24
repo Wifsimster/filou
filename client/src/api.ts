@@ -215,6 +215,7 @@ export const poster = (chemin: string, corps?: unknown) => appeler<void>('POST',
 export const api = {
   enfants: () => appeler<Enfant[]>('GET', '/enfants'),
   creerEnfant: (prenom: string, avatar: string) => appeler<Enfant>('POST', '/enfants', { prenom, avatar }),
+  habiller: (id: number, avatar: string) => appeler<void>('PUT', `/enfants/${id}/avatar`, { avatar }),
   supprimerEnfant: (id: number) => appeler<void>('DELETE', `/enfants/${id}`),
   aventure: (id: number) => appeler<Aventure>('GET', `/enfants/${id}/aventure`),
   quete: (id: number, etape: string) => appeler<Epreuve[]>('GET', `/enfants/${id}/quetes/${etape}`),

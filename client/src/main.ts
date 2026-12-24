@@ -7,13 +7,14 @@ import { fleche, h } from './interface/dom';
 import { logo } from './interface/ecrans';
 import { Manette } from './interface/manette';
 import { Jeu } from './jeu';
+import { dernierJoueur } from './joueur';
 import { Monde } from './monde/monde';
 import { Coloriage } from './rendu/coloriage';
 import { Moteur } from './rendu/moteur';
 import { Audio } from './son/audio';
 import { suivreLaVersion } from './version';
 
-/** Le décor de l'écran titre : une prairie à moitié coloriée. */
+/** Le décor de l'accueil au premier jour : une prairie à moitié coloriée. */
 const VITRINE: RegionVue = {
   id: 'prairie',
   nom: '',
@@ -46,15 +47,16 @@ async function demarrer(): Promise<void> {
   const racine = document.querySelector<HTMLElement>('#interface')!;
   racine.replaceChildren(h('section.ecran.titre.attente', {}, logo()));
   // Les pierres sont gravées avec la police : elle doit être là avant.
-  await Promise.all([document.fonts.load('700 80px Andika', 'é'), document.fonts.load('400 40px "Playwrite FR Trad"')]);
+  const [joueur] = await Promise.all([dernierJoueur(), document.fonts.load('700 80px Andika', 'é'), document.fonts.load('400 40px "Playwrite FR Trad"')]);
 
   const moteur = new Moteur(toile);
   moteur.surPerte = relancer;
   await moteur.demarrer();
   const monde = new Monde(moteur, new Coloriage(), toile);
-  await monde.entrer(VITRINE, 'menthe');
+  // L'accueil montre le monde tel que l'enfant l'a laissé.
+  await monde.entrer(joueur?.regions.findLast((r) => r.ouverte) ?? VITRINE, joueur?.enfant.avatar ?? 'menthe');
   toile.classList.add('visible');
-  const jeu = new Jeu(racine, moteur, monde, new Audio());
+  const jeu = new Jeu(racine, moteur, monde, new Audio(), joueur?.enfant);
   await jeu.titre();
   new Manette(document.body, monde);
   suivreLaVersion(racine);

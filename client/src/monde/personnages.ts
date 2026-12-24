@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { allure } from '../heros';
 import { enCouleur } from '../rendu/peinture';
 import { uniform, type ShaderNodeObject } from '../rendu/tsl';
 
@@ -179,38 +180,21 @@ export abstract class Personnage {
 
 // ───────────────────────── L'enfant ─────────────────────────
 
-interface Allure {
-  coiffure: 1 | 2 | 3;
-  teintes: Teintes;
-}
-
-/** Les héros au choix. L'identifiant est enregistré dans le profil. */
-export const HEROS: Record<string, Allure> = {
-  menthe: { coiffure: 1, teintes: { peau: '#f4c9a4', cheveux: '#6b4430', tunique: '#4aa39a', echarpe: '#f0693f' } },
-  mirabelle: { coiffure: 2, teintes: { peau: '#f7d3b4', cheveux: '#c9713a', tunique: '#f2b544', echarpe: '#4a8fb8' } },
-  cannelle: { coiffure: 3, teintes: { peau: '#9c6644', cheveux: '#33231f', tunique: '#e5674e', echarpe: '#f5c04d' } },
-  myrtille: { coiffure: 2, teintes: { peau: '#d9a074', cheveux: '#2c2530', tunique: '#6f74c4', echarpe: '#f28a5b' } },
-  tilleul: { coiffure: 1, teintes: { peau: '#f6d0ae', cheveux: '#e4b25c', tunique: '#86a94c', echarpe: '#c65b7c' } },
-  prune: { coiffure: 3, teintes: { peau: '#6e4431', cheveux: '#241b1d', tunique: '#b06bb0', echarpe: '#63bfa9' } },
-};
-
 export class Enfant extends Personnage {
   /** 1 : le bras levé, au moment de lancer une formule. */
   geste = 0;
 
   static async creer(avatar: string): Promise<Enfant> {
     const e = new Enfant();
-    const allure = HEROS[avatar] ?? HEROS.menthe!;
-    const coiffure = `cheveux_${allure.coiffure}`;
+    const { coiffure, teintes } = allure(avatar);
     const modele = await charger('enfant');
     // Les coiffures sont soudées à la tête, mais une seule est gardée.
     const parties: Modele['parties'] = new Map(modele.parties);
-    const cheveux = parties.get(coiffure)!;
+    const cheveux = parties.get(`cheveux_${coiffure}`)!;
     for (const i of [1, 2, 3]) parties.delete(`cheveux_${i}`);
     const tete = parties.get('tete')!;
     parties.set('tete', { pivot: tete.pivot, morceaux: [...tete.morceaux, ...cheveux.morceaux] });
-    const { tunique, cheveux: poils } = allure.teintes as { tunique: string; cheveux: string };
-    e.assembler({ parties }, { ...allure.teintes, ourlet: nuance(tunique, -0.13), sourcil: nuance(poils, -0.07) });
+    e.assembler({ parties }, { ...teintes, ourlet: nuance(teintes.tunique, -0.13), sourcil: nuance(teintes.cheveux, -0.07) });
     return e;
   }
 
@@ -246,9 +230,10 @@ export class Filou extends Personnage {
   private penche = 0;
   private battement = 0;
 
-  static async creer(): Promise<Filou> {
+  /** Son foulard se choisit avec l'allure du héros. */
+  static async creer(avatar: string): Promise<Filou> {
     const f = new Filou();
-    f.assembler(await charger('filou'), {});
+    f.assembler(await charger('filou'), { echarpe: allure(avatar).teintes.foulard });
     return f;
   }
 
