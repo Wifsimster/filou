@@ -69,7 +69,7 @@ export class Robot {
     return epreuves;
   }
 
-  private async resoudre(e: Epreuve, rater: boolean): Promise<void> {
+  async resoudre(e: Epreuve, rater: boolean): Promise<void> {
     const { page } = this;
     switch (e.genre) {
       case 'pierre':

@@ -8,7 +8,9 @@ Lancer, tester, régénérer les voix : voir `README.md`. Suivi : `tasks/`.
 
 - Ne jamais valider une lecture que le jeu vient de dire à voix haute.
 - Tout texte montré à l'enfant est déchiffrable à son étape, ou dit à voix haute.
-- Mauvaises réponses visuellement proches ; ni vies, ni chronomètre, ni score négatif.
+- Mauvaises réponses visuellement proches ; ni vies, ni réponse chronométrée, ni
+  score négatif. Le minuteur du parent (`interface/minuteur.ts`) mesure la partie : il
+  ne coupe jamais un exercice, et la quête reprend où elle en était.
 - Seul le premier essai compte. La découverte d'une lettre n'est pas notée.
 - Chaque exercice porte un énoncé écrit pour le parent (`epreuves/enonces.ts`) :
   une phrase, en petit, qui ne donne jamais la réponse.
