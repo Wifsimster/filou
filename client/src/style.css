@@ -258,11 +258,13 @@ img {
 
 .titre .grand-bouton {
   flex: none;
+  width: calc(124 * var(--u));
+  height: calc(124 * var(--u));
 }
 
 .logo {
-  /* 290 px : la place du bouton et du lien en dessous ; 1.72 : la forme du logo. */
-  width: min(88vw, 94vh, 760px, (100dvh - 290px) * 1.72);
+  /* 310 : la place du bouton et du menu en dessous ; 1.72 : la forme du logo. */
+  width: min(100%, 94vh, 700 * var(--u), (100dvh - 310 * var(--u)) * 1.72);
   line-height: 0;
 }
 
@@ -490,20 +492,39 @@ img {
 
 /* ───────────── Accueil ───────────── */
 
+/* L'accueil grandit avec l'écran : sur une grande télé, des boutons de tablette se perdraient. */
+.titre {
+  --u: clamp(0.72px, min(100vw / 1200, 100dvh / 760), 1.7px);
+  gap: calc(20 * var(--u));
+}
+
+/* Le héros prend la gauche, le menu la droite. */
+@media (min-aspect-ratio: 5 / 4) {
+  .titre {
+    padding-left: 25vw;
+  }
+}
+
+@media (orientation: portrait) {
+  .titre {
+    --u: clamp(0.72px, 100vw / 720, 1.7px);
+  }
+}
+
 /* Le visage, le prénom, la flèche : continuer l'aventure en un toucher. */
 .grand-bouton.continuer {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(14 * var(--u));
   width: auto;
-  height: 112px;
-  padding: 0 26px 0 12px;
-  font-size: 38px;
+  height: calc(112 * var(--u));
+  padding: 0 calc(26 * var(--u)) 0 calc(12 * var(--u));
+  font-size: calc(38 * var(--u));
   font-weight: 700;
   color: #fff;
   -webkit-text-stroke: 6px var(--encre);
   paint-order: stroke fill;
-  border-radius: 56px 50px 58px 48px / 52px 58px 50px 56px;
+  border-radius: calc(56 * var(--u)) calc(50 * var(--u)) calc(58 * var(--u)) calc(48 * var(--u)) / calc(52 * var(--u)) calc(58 * var(--u)) calc(50 * var(--u)) calc(56 * var(--u));
 }
 
 .continuer .portrait {
@@ -514,41 +535,86 @@ img {
 }
 
 .continuer .portrait svg {
-  width: 78px;
-  height: 78px;
+  width: calc(78 * var(--u));
+  height: calc(78 * var(--u));
 }
 
 .titre .continuer > svg {
-  width: 56px;
+  width: calc(56 * var(--u));
 }
 
-.quai {
-  gap: 14px;
+/* Une planchette de bois clair : à gauche les affaires de l'enfant, à droite celles du parent. */
+.planchette {
+  display: flex;
+  max-width: 100%;
+  padding: calc(8 * var(--u)) calc(10 * var(--u));
+  background: rgb(255 253 246 / 0.95);
+  border: 3px solid var(--encre);
+  border-radius: var(--main-a);
+  box-shadow: var(--ombre);
+  animation: arriver-du-bas 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 }
 
-.quai .lien-parent {
-  margin-top: 0;
+.casiers {
+  display: flex;
+  min-width: 0;
 }
 
-.quai .rond:hover,
+.du-parent {
+  margin-left: calc(8 * var(--u));
+  padding-left: calc(8 * var(--u));
+  border-left: 2.5px dashed rgb(59 53 71 / 0.3);
+}
+
+.casier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  width: calc(104 * var(--u));
+  min-width: 0;
+  padding: calc(8 * var(--u)) 2px calc(6 * var(--u));
+  font-size: max(14px, 15 * var(--u));
+  line-height: 1.15;
+  text-align: center;
+  border-radius: calc(18 * var(--u));
+  transition: background 0.15s;
+}
+
+.casier > :first-child {
+  width: calc(50 * var(--u));
+  height: calc(50 * var(--u));
+  transition: transform 0.15s;
+}
+
+.casier .petit-cadran {
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  margin: calc(5 * var(--u));
+}
+
+/* La touche de la manette, sur le coin de l'image : le nom reste lisible. */
+.manette .casier[data-touche]::before {
+  top: 0;
+  right: calc(12 * var(--u));
+  bottom: auto;
+}
+
+.casier:hover,
+.casier:focus-visible {
+  background: rgb(245 192 77 / 0.35);
+}
+
+.casier:hover > :first-child {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+.casier:active > :first-child {
+  transform: translateY(3px);
+}
+
 .titre .grand-bouton:hover {
   transform: scale(1.06) rotate(-2deg);
-}
-
-.quai > * {
-  animation: arriver-du-bas 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
-}
-
-.quai > :nth-child(2) {
-  animation-delay: 0.07s;
-}
-
-.quai > :nth-child(3) {
-  animation-delay: 0.14s;
-}
-
-.quai > :nth-child(n + 4) {
-  animation-delay: 0.21s;
 }
 
 @keyframes arriver-du-bas {
@@ -2201,12 +2267,6 @@ body > .cadran {
 
 .petit-cadran .bouton {
   display: none;
-}
-
-.lien-minuteur {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .grand-cadran {

@@ -206,7 +206,7 @@ async function appeler<T>(methode: string, chemin: string, corps?: unknown): Pro
     body: corps === undefined ? undefined : brut ? corps : JSON.stringify(corps),
   });
   if (!reponse.ok) throw new ErreurServeur(await reponse.text(), reponse.status < 500);
-  return (reponse.status === 204 ? undefined : await reponse.json()) as T;
+  return (reponse.status === 202 || reponse.status === 204 ? undefined : await reponse.json()) as T;
 }
 
 /** Pour les progrès, qui passent par `Envois`. */
@@ -231,4 +231,7 @@ export const api = {
   enregistrerSon: (id: string, audio: Blob) => appeler<void>('PUT', `/sons/${id}`, audio),
   effacerSon: (id: string) => appeler<void>('DELETE', `/sons/${id}`),
   version: () => appeler<Version>('GET', '/version'),
+  /** Dans la fenêtre Windows seulement : installer la version prête, ou fermer le jeu. */
+  relancer: () => appeler<void>('POST', '/relance'),
+  arreter: () => appeler<void>('POST', '/arret'),
 };

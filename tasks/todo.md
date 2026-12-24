@@ -244,3 +244,20 @@ Un monde bonus, à part du chemin : il n'est jamais obligatoire et ne bloque rie
   d'image : le tirage des exercices change leur longueur.
 - Les progrès de l'espace parent sont inventés pour le film, et jamais enregistrés.
 - La vidéo reste hors de git : trente mégaoctets à chaque essai.
+
+# La mise à jour dès l'ouverture, et un bouton pour arrêter
+
+- [x] A. Une version reçue pendant l'accueil s'installe aussitôt, jamais en pleine partie
+- [x] B. « Arrêter le jeu » sur l'accueil, dans la fenêtre Windows seulement
+- [x] C. Un seul menu, du téléphone à la télévision, qui ne couvre plus le héros
+- [x] D. Tests, et répétition avec de vrais exécutables
+
+## Bilan
+
+- C'est la page qui demande la relance : elle seule sait si l'accueil est encore là.
+- Une version qui ne s'installe pas ne fait pas tourner la fenêtre en rond : le lanceur
+  attend une heure avant de chercher à nouveau.
+- Chaque image du menu a son nom, en petit, pour le parent. L'enfant se guide à l'image.
+- Tout l'accueil se mesure en `--u`, qui suit l'écran : une seule règle à changer.
+- Ni bouton ni relance dans un navigateur : il a sa croix, et le serveur peut servir
+  une tablette.

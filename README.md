@@ -103,6 +103,8 @@ grand bouton : un toucher, et il retrouve son chemin.
   l'image, et se voit aussitôt.
 - Les réglages valent pour l'appareil : musique, voix, bruitages, finesse de
   l'image, plein écran. La voix baisse mais ne se coupe pas.
+- Le menu range à gauche ce qui est à l'enfant, à droite ce qui est au parent. Dans
+  la fenêtre Windows, sa porte arrête le jeu.
 
 ## Une partie qui a une fin
 
@@ -150,8 +152,9 @@ et copier son dossier `donnees` dans `%LOCALAPPDATA%\Filou` avant d'ouvrir `filo
 
 Filou se met à jour tout seul. Il regarde à l'ouverture, puis toutes les six
 heures, si une version plus récente est publiée ici, et la télécharge pendant que
-l'enfant joue. Elle s'installe à l'ouverture suivante, en une ou deux secondes :
-la fenêtre ne se ferme jamais toute seule.
+l'enfant joue. Si elle arrive dans les deux minutes qui suivent l'ouverture et que
+personne n'a encore quitté l'accueil, le jeu se relance aussitôt avec elle. Sinon
+elle s'installe à l'ouverture suivante : une partie n'est jamais coupée.
 
 - Une version qui s'arrête en erreur dans ses dix premières minutes est écartée,
   et la précédente reprend sa place.

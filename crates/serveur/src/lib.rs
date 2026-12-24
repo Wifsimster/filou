@@ -129,6 +129,7 @@ pub async fn servir(ecoute: TcpListener, donnees: &Path, edition: Edition) -> Re
         base: Mutex::new(Base::ouvrir(&donnees.join(base::FICHIER))?),
         dossier_sons,
         veille: Default::default(),
+        edition,
     });
 
     tracing::info!("Filou {} est prêt : http://{}", maj::version(), ecoute.local_addr()?);
@@ -162,6 +163,7 @@ mod tests {
             base: Mutex::new(Base::en_memoire().unwrap()),
             dossier_sons,
             veille: Default::default(),
+            edition: Edition::Serveur,
         }))
     }
 
@@ -276,6 +278,7 @@ mod tests {
             base,
             dossier_sons: dossier.clone(),
             veille: Default::default(),
+            edition: Edition::Serveur,
         });
         let app = application(jeu.clone());
         let (_, version) = appeler(&app, "GET", "/api/version", None).await;
@@ -292,6 +295,15 @@ mod tests {
             jeu.base().copier(&copie).unwrap();
         }
         assert_eq!(Base::ouvrir(&copie).unwrap().enfants().unwrap()[0].prenom, "Zoé");
+    }
+
+    /// Une tablette ne doit pas pouvoir éteindre le serveur de la maison.
+    #[tokio::test]
+    async fn un_serveur_sans_fenetre_ne_s_arrete_pas() {
+        let app = jeu_de_test("arret");
+        for chemin in ["/api/arret", "/api/relance"] {
+            assert_eq!(appeler(&app, "POST", chemin, None).await.0, StatusCode::BAD_REQUEST);
+        }
     }
 
     #[tokio::test]

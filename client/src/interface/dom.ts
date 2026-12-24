@@ -28,6 +28,11 @@ export function rond(code: string, nom: string, action: () => void, classe = '',
   return h<HTMLButtonElement>(`button.rond${classe}`, { type: 'button', 'aria-label': nom, 'data-touche': touche, onclick: action }, image(code));
 }
 
+/** Une image et son nom : un choix de l'accueil. `complet` : ce qu'entend un lecteur d'écran, nom compris. */
+export function casier(dessin: HTMLElement, nom: string, action: () => void, complet = nom, touche?: string): HTMLButtonElement {
+  return h<HTMLButtonElement>('button.casier', { type: 'button', 'aria-label': complet, 'data-touche': touche, onclick: action }, dessin, h('span', {}, nom));
+}
+
 const FLECHE = 'M7 4.5c1.2-.8 12.6 6 12.8 7.4.2 1.3-11.2 8-12.6 7.4C5.9 18.700 5.900 5.200 7 4.500z';
 
 export function fleche(): SVGSVGElement {
@@ -58,6 +63,9 @@ export function fenetre(nom: string, classe: string, fermer: () => void, ...cont
     ),
   );
 }
+
+/** Dans la fenêtre de l'application Windows, et pas dans un navigateur. */
+export const dansLaFenetre = () => !!(window as { chrome?: { webview?: unknown } }).chrome?.webview;
 
 export const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 

@@ -7,8 +7,9 @@
 //! place de l'ancienne. Elle est à l'essai : si elle tombe, l'ancienne revient.
 //!
 //! L'application Windows suit le même chemin, à une chose près : sa fenêtre ne se
-//! ferme jamais toute seule. La nouvelle version s'installe au lancement suivant,
-//! par l'ancien lanceur, qui reste là pour la surveiller.
+//! ferme que si la page le demande, à l'ouverture du jeu, tant que personne n'a
+//! touché à rien. Sinon la nouvelle version s'installe au lancement suivant, par
+//! l'ancien lanceur, qui reste là pour la surveiller.
 //!
 //! L'exécutable garde son nom et sa place : le pare-feu, qui autorise la
 //! tablette, et les raccourcis le reconnaissent toujours.
@@ -20,7 +21,7 @@ use std::error::Error;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
@@ -111,6 +112,8 @@ pub fn est_lanceur() -> bool {
 pub struct Veille {
     visite: Mutex<Option<Instant>>,
     prete: Mutex<Option<String>>,
+    relance: Mutex<bool>,
+    sonnette: Condvar,
 }
 
 impl Veille {
@@ -127,6 +130,25 @@ impl Veille {
     /// La version déjà téléchargée, qui attend son moment.
     pub fn prete(&self) -> Option<String> {
         self.prete.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    /// La page est encore sur son accueil : installer la version prête sans attendre.
+    /// `false` s'il n'y en a pas.
+    pub fn demander_la_relance(&self) -> bool {
+        let prete = self.prete().is_some();
+        if prete {
+            *self.relance.lock().unwrap_or_else(PoisonError::into_inner) = true;
+            self.sonnette.notify_all();
+        }
+        prete
+    }
+
+    /// Dort jusqu'à une demande de relance, ou jusqu'au bout de `duree`.
+    fn attendre_une_relance(&self, duree: Duration) -> bool {
+        let relance = self.relance.lock().unwrap_or_else(PoisonError::into_inner);
+        let (mut relance, _) =
+            self.sonnette.wait_timeout_while(relance, duree, |r| !*r).unwrap_or_else(PoisonError::into_inner);
+        std::mem::take(&mut *relance)
     }
 
     fn annoncer(&self, version: String) {
@@ -170,28 +192,46 @@ fn surveiller(source: &str, jeu: &Jeu, edition: Edition, donnees: &Path) {
             let moment = if edition == Edition::Serveur { "quand personne ne jouera" } else { "au prochain lancement" };
             tracing::info!("la version {nouvelle} s'installera {moment}");
             jeu.veille.annoncer(nouvelle);
-            if edition == Edition::Serveur { ceder_la_place(jeu, donnees) } else { Ok(()) }
+            if edition == Edition::Application {
+                return Ok(());
+            }
+            while !jeu.veille.calme() {
+                thread::sleep(Duration::from_secs(30));
+            }
+            ceder_la_place(jeu, donnees)
         });
-        thread::sleep(match fait {
+        let pause = match fait {
             Ok(()) => PERIODE,
             Err(e) => {
                 tracing::warn!("mise à jour remise à plus tard : {e}");
                 PERIODE_APRES_ECHEC
             }
-        });
+        };
+        if jeu.veille.attendre_une_relance(pause)
+            && let Err(e) = ceder_la_place(jeu, donnees)
+        {
+            tracing::warn!("la nouvelle version attendra le prochain lancement : {e}");
+        }
     }
 }
 
-/// Attend le calme, met les progrès à l'abri et s'arrête. Ne revient que si la
-/// copie des progrès a échoué.
+/// Met les progrès à l'abri et s'arrête : le lanceur installe la suite. Ne revient
+/// que si la copie des progrès a échoué.
 fn ceder_la_place(jeu: &Jeu, donnees: &Path) -> Result<(), Box<dyn Error>> {
-    while !jeu.veille.calme() {
-        thread::sleep(Duration::from_secs(30));
-    }
     // Tenue jusqu'à l'arrêt : aucune écriture ne peut être coupée en deux.
     let base = jeu.base();
     mettre_a_l_abri(&base, donnees)?;
     std::process::exit(CODE_RELANCE);
+}
+
+/// Ferme le jeu, comme la croix de sa fenêtre : le lanceur s'arrête avec lui.
+pub fn arreter(jeu: Arc<Jeu>) {
+    thread::spawn(move || {
+        // Le temps que la page reçoive la réponse.
+        thread::sleep(Duration::from_millis(200));
+        let _base = jeu.base();
+        std::process::exit(0);
+    });
 }
 
 fn mettre_a_l_abri(base: &Base, donnees: &Path) -> Result<(), Box<dyn Error>> {
@@ -443,6 +483,18 @@ mod tests {
             });
         });
         source
+    }
+
+    #[test]
+    fn ne_relance_que_si_une_version_est_prete() {
+        let veille = Veille::default();
+        assert!(!veille.demander_la_relance());
+        assert!(!veille.attendre_une_relance(Duration::ZERO));
+        veille.annoncer("0.1.13".into());
+        assert!(!veille.attendre_une_relance(Duration::ZERO), "la page n'a rien demandé");
+        assert!(veille.demander_la_relance());
+        assert!(veille.attendre_une_relance(Duration::from_mins(1)));
+        assert!(!veille.attendre_une_relance(Duration::ZERO), "une demande ne sert qu'une fois");
     }
 
     #[test]

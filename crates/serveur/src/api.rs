@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::aventure::{self, LivreVu, RegionVue};
 use crate::base::{Base, Confusion, Enfant, Journee, MesureFluence, Rate, Resultat as ResultatEpreuve};
-use crate::maj::{self, Veille};
+use crate::maj::{self, Edition, Veille};
 
 pub struct Jeu {
     pub contenu: &'static Contenu,
@@ -29,6 +29,7 @@ pub struct Jeu {
     pub base: Mutex<Base>,
     pub dossier_sons: PathBuf,
     pub veille: Veille,
+    pub edition: Edition,
 }
 
 impl Jeu {
@@ -99,6 +100,8 @@ pub fn routes(jeu: Arc<Jeu>) -> Router {
         .route("/sons", get(sons))
         .route("/sons/{id}", get(ecouter_son).put(enregistrer_son).delete(effacer_son))
         .route("/version", get(version))
+        .route("/relance", post(relancer))
+        .route("/arret", post(arreter))
         .fallback(|| async { Erreur::Introuvable })
         .with_state(jeu)
 }
@@ -112,6 +115,22 @@ struct Version {
 
 async fn version(State(jeu): Partage) -> Json<Version> {
     Json(Version { version: maj::version(), prete: jeu.veille.prete() })
+}
+
+/// Seule la fenêtre se ferme ou se relance : un serveur sert peut-être une tablette.
+fn dans_la_fenetre(jeu: &Jeu) -> Result<(), Erreur> {
+    if jeu.edition == Edition::Application { Ok(()) } else { Err(Erreur::Refusee("ce serveur n'a pas de fenêtre")) }
+}
+
+async fn relancer(State(jeu): Partage) -> Fait {
+    dans_la_fenetre(&jeu)?;
+    if jeu.veille.demander_la_relance() { Ok(StatusCode::ACCEPTED) } else { Err(Erreur::Refusee("aucune version prête")) }
+}
+
+async fn arreter(State(jeu): Partage) -> Fait {
+    dans_la_fenetre(&jeu)?;
+    maj::arreter(jeu);
+    Ok(StatusCode::ACCEPTED)
 }
 
 fn maintenant() -> i64 {

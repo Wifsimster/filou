@@ -283,6 +283,48 @@ test("l'accueil retient le joueur, son héros habillé et les réglages, à la m
   await expect(page.getByRole('button', { name: 'Nouvel enfant' }).or(page.getByRole('textbox', { name: 'Prénom' }))).toBeVisible();
 });
 
+test('dans la fenêtre Windows, le jeu se relance pour une nouvelle version, et un bouton l’arrête', async ({ page }) => {
+  let prete: string | null = null;
+  const demandes: string[] = [];
+  await page.route('**/api/version', (r) => r.fulfill({ json: { version: 'dev', prete } }));
+  // Le vrai serveur refuse : il n'a pas de fenêtre.
+  await page.route(/\/api\/(relance|arret)$/, (r) => {
+    demandes.push(new URL(r.request().url()).pathname);
+    return r.fulfill({ status: 202 });
+  });
+  const robot = new Robot(page);
+  const arreter = page.getByRole('button', { name: 'Arrêter le jeu' });
+
+  // Dans un navigateur, ni bouton ni relance.
+  prete = '9.9.9';
+  await robot.ouvrir(LEGER);
+  await expect(page.getByRole('button', { name: 'Réglages' })).toBeVisible();
+  await expect(arreter).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  expect(demandes).toEqual([]);
+
+  await page.addInitScript(() => Object.assign(((window as { chrome?: object }).chrome ??= {}), { webview: {} }));
+  prete = null;
+  await robot.ouvrir(LEGER);
+  await arreter.click();
+  await expect.poll(() => demandes).toEqual(['/api/arret']);
+  await expect(page.locator('.titre.attente')).toBeVisible();
+
+  // La version arrive pendant que l'accueil attend.
+  await robot.ouvrir(LEGER);
+  await expect(arreter).toBeVisible();
+  prete = '9.9.9';
+  await expect.poll(() => demandes).toEqual(['/api/arret', '/api/relance']);
+
+  // L'enfant est déjà parti jouer : elle attendra.
+  prete = null;
+  await robot.ouvrir(LEGER);
+  await robot.entrer('Noé');
+  prete = '9.9.9';
+  await page.waitForTimeout(2500);
+  expect(demandes).toHaveLength(2);
+});
+
 test('le minuteur du parent arrête la partie sans couper un exercice, et la quête reprend', async ({ page, request }) => {
   await creer(request, 'Eva');
   const robot = new Robot(page);

@@ -4,7 +4,7 @@ import type { Enfant } from '../api';
 import { PALETTES, auHasard, choix, ecrire, type Choix, type Coiffure, type Piece } from '../heros';
 import { choisirFinesse, finesse, type Finesse } from '../rendu/moteur';
 import { VOIX_MINIMALE, type Audio } from '../son/audio';
-import { fleche, h, image, rond } from './dom';
+import { casier, dansLaFenetre, fleche, h, image, rond } from './dom';
 import { logo } from './ecrans';
 import { portrait } from './portrait';
 
@@ -14,6 +14,7 @@ interface Actions {
   heros: () => void;
   reglages: () => void;
   parent: () => void;
+  arreter: () => void;
 }
 
 /** Le grand bouton porte le visage du dernier joueur : un toucher, et il retrouve son chemin. */
@@ -29,17 +30,31 @@ export function titre(joueur: Enfant | null, actions: Actions, minuteur: HTMLEle
       joueur && h('span', {}, joueur.prenom),
       fleche(),
     ),
+    // Un petit nom sous chaque image, pour le parent : l'enfant, lui, se guide à l'image.
     h(
-      'nav.rangee.quai',
+      'nav.planchette',
       { 'aria-label': 'Menu' },
-      joueur && rond('1F455', 'Habiller mon héros', actions.heros, '', 'X'),
-      joueur && rond('1F465', 'Changer de joueur', actions.joueurs, '', 'Y'),
-      rond('1F39A', 'Réglages', actions.reglages, '', '☰'),
-      minuteur,
-      h('button.lien-parent', { type: 'button', onclick: actions.parent }, 'Espace parent'),
+      h(
+        'div.casiers',
+        {},
+        joueur && casier(image('1F455'), 'Héros', actions.heros, 'Habiller mon héros', 'X'),
+        joueur && casier(image('1F465'), 'Joueurs', actions.joueurs, 'Joueurs : changer de joueur', 'Y'),
+        casier(image('1F39A'), 'Réglages', actions.reglages, 'Réglages', '☰'),
+      ),
+      h(
+        'div.casiers.du-parent',
+        {},
+        minuteur,
+        casier(image('2699'), 'Parent', actions.parent, 'Espace parent'),
+        // Un navigateur a déjà sa croix. Sans touche de manette : un appui de trop fermerait le jeu.
+        dansLaFenetre() && casier(image('1F6AA'), 'Arrêter', actions.arreter, 'Arrêter le jeu'),
+      ),
     ),
   );
 }
+
+/** Le logo seul, le temps que la fenêtre se ferme. */
+export const rideau = () => h('section.ecran.titre.attente', {}, logo());
 
 // ───────────────────────── L'atelier du héros ─────────────────────────
 
@@ -119,7 +134,7 @@ const FINESSES: [Finesse, string][] = [
 ];
 
 /** Dans la fenêtre Windows, le plein écran de la page ne remplit que la fenêtre. */
-const pleinEcranPossible = () => document.fullscreenEnabled && !(window as { chrome?: { webview?: unknown } }).chrome?.webview;
+const pleinEcranPossible = () => document.fullscreenEnabled && !dansLaFenetre();
 
 /** Un volume par crans : au doigt, à la souris ou à la manette, c'est le même geste. */
 function volume(icone: string, nom: string, depart: number, minimum: number, regler: (v: number) => void): HTMLElement {
