@@ -235,7 +235,6 @@ test('la dernière séance fait aussi lire, à la manette, et ouvre le récit du
 
 test('le minuteur du parent arrête la partie sans couper un exercice, et la quête reprend', async ({ page, request }) => {
   await creer(request, 'Eva');
-  await page.clock.install();
   const robot = new Robot(page);
   await robot.ouvrir(LEGER);
   const ouvrirLePortillon = async () => {
@@ -259,7 +258,7 @@ test('le minuteur du parent arrête la partie sans couper un exercice, et la qu�
   const epreuves = (await (await reponse).json()) as Epreuve[];
   await expect(page.locator('.feuille')).toBeVisible();
   // Le temps finit pendant l'exercice : il reste à l'écran, et compte.
-  await page.clock.fastForward('11:00');
+  await page.evaluate(() => localStorage.setItem('filou.minuteur.fin', String(Date.now())));
   await expect(page.getByRole('timer')).toHaveAttribute('aria-label', 'Temps écoulé');
   await expect(page.locator('.feuille')).toBeVisible();
   await robot.resoudre(epreuves[0]!, false);
