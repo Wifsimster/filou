@@ -5,7 +5,7 @@
  * l'exercice commencé se termine toujours.
  */
 
-import { h } from './dom';
+import { casier, h } from './dom';
 
 const DUREE = 'filou.minuteur.duree';
 /** L'heure de fin est gardée : recharger la page ne rend pas du temps. */
@@ -77,7 +77,7 @@ const enMots = (minutes: number) => (minutes ? `${minutes} min` : 'Sans minuteur
 export function boutonMinuteur(minuteur: Minuteur, ouvrir: () => void): HTMLElement {
   const petit = cadran('.petit-cadran');
   regler(petit, minuteur.duree);
-  return h('button.lien-parent.lien-minuteur', { type: 'button', 'aria-label': `Durée de la partie : ${enMots(minuteur.duree)}`, onclick: ouvrir }, petit, enMots(minuteur.duree));
+  return casier(petit, minuteur.duree ? enMots(minuteur.duree) : 'Minuteur', ouvrir, `Minuteur, durée de la partie : ${enMots(minuteur.duree)}`);
 }
 
 /** Le réglage, à la minute près. */

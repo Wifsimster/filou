@@ -21,6 +21,8 @@ import type { Audio, Parole } from './son/audio';
 const DUREE_SEANCE = 15 * 60_000;
 /** Un enfant n'attend pas le serveur plus longtemps : le jeu continue avec ce qu'il sait. */
 const PATIENCE = 2000;
+/** La fenêtre se ferme bien plus vite, copie des progrès comprise. */
+const FERMETURE = 15_000;
 
 export class Jeu {
   private aventure: Aventure | null = null;
@@ -135,10 +137,29 @@ export class Jeu {
           }),
           reglages: () => this.ouvrir(async () => this.montrer(menu.reglages(this.audio, () => (this.audio.taire(), void this.titre())))),
           parent: () => this.parent(() => void this.revenirAuTitre()),
+          arreter: () => this.baisserLeRideau(api.arreter),
         },
         boutonMinuteur(this.minuteur, () => this.reglerLeTemps(() => void this.titre())),
       ),
     );
+  }
+
+  /** Une nouvelle version est prête : l'installer, si personne n'a encore quitté l'accueil. */
+  relancer(): void {
+    if (this.racine.querySelector('.ecran.titre')) this.baisserLeRideau(api.relancer);
+  }
+
+  /** Le serveur ferme la fenêtre. S'il ne le fait pas, l'accueil revient. */
+  private baisserLeRideau(fermer: () => Promise<void>): void {
+    void this.passer(async () => {
+      this.audio.taire();
+      this.montrer(menu.rideau());
+      // Ce qui n'est pas arrivé reste sur l'appareil, pour la prochaine fois.
+      await this.envois.solder().catch(console.warn);
+      await fermer();
+      await attendre(FERMETURE);
+      throw new Error('la fenêtre est restée ouverte');
+    }, () => void this.titre());
   }
 
   /** Quitte l'accueil. C'est le premier toucher : il réveille aussi le son. */
