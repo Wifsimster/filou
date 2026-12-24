@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import type { Aventure, Enfant, Livre } from '../src/api';
+import type { Aventure, Enfant, Epreuve, Livre } from '../src/api';
 import { ManetteDeTest } from './manette';
 import { Robot } from './robot';
 
@@ -231,6 +231,53 @@ test('la dernière séance fait aussi lire, à la manette, et ouvre le récit du
   await robot.retour();
   const apres = (await (await request.get(`/api/enfants/${enfant.id}/aventure`)).json()) as Aventure;
   expect(apres.bonus.recit_ouvert).toBe(true);
+});
+
+test('le minuteur du parent arrête la partie sans couper un exercice, et la quête reprend', async ({ page, request }) => {
+  await creer(request, 'Eva');
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  const ouvrirLePortillon = async () => {
+    const [a, b] = /(\d+)\s*×\s*(\d+)/.exec(await page.locator('.portillon').innerText())!.slice(1).map(Number) as [number, number];
+    await page.locator('.portillon input').fill(String(a * b));
+    await page.keyboard.press('Enter');
+  };
+  await page.getByRole('button', { name: 'Durée de la partie' }).click();
+  await ouvrirLePortillon();
+  await page.getByRole('button', { name: '10 min' }).click();
+  await page.getByRole('button', { name: 'Une minute de plus' }).click();
+  await expect(page.locator('.duree')).toHaveText('11 min');
+  await page.getByRole('button', { name: 'Valider' }).click();
+  await expect(page.getByRole('button', { name: 'Durée de la partie : 11 min' })).toBeVisible();
+
+  await robot.entrer('Eva');
+  await expect(page.getByRole('timer')).toHaveAttribute('aria-label', /Encore 1[01] min/);
+  await robot.marcher();
+  const reponse = page.waitForResponse((r) => /\/quetes\/1-1$/.test(r.url()));
+  await page.locator('.appel').click();
+  const epreuves = (await (await reponse).json()) as Epreuve[];
+  await expect(page.locator('.feuille')).toBeVisible();
+  // Le temps finit pendant l'exercice : il reste à l'écran, et compte.
+  await page.evaluate(() => localStorage.setItem('filou.minuteur.fin', String(Date.now())));
+  await expect(page.getByRole('timer')).toHaveAttribute('aria-label', 'Temps écoulé');
+  await expect(page.locator('.feuille')).toBeVisible();
+  await robot.resoudre(epreuves[0]!, false);
+  await expect(page.locator('.temps-fini')).toBeVisible({ timeout: 60_000 });
+
+  // L'enfant seul ne peut pas relancer, même en rechargeant la page.
+  await robot.ouvrir(LEGER);
+  await page.getByRole('button', { name: 'Jouer' }).click();
+  await expect(page.locator('.temps-fini')).toBeVisible();
+  await page.getByRole('button', { name: 'Parent' }).click();
+  await ouvrirLePortillon();
+  await page.getByRole('button', { name: 'Sans minuteur' }).click();
+  await page.getByRole('button', { name: 'Valider' }).click();
+  await robot.entrer('Eva');
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await robot.marcher();
+  await page.locator('.appel').click();
+  await expect(page.locator('.feuille header .points i')).toHaveCount(epreuves.length - 1);
+  await expect(page.locator('.feuille')).toHaveAttribute('data-genre', epreuves[1]!.genre);
 });
 
 test('un stick bousculé pendant le récit ne ferme pas le livre', async ({ page, request }) => {

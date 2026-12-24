@@ -201,3 +201,17 @@ Un monde bonus, à part du chemin : il n'est jamais obligatoire et ne bloque rie
 - L'étoile d'une région finie était invisible sur la carte depuis toujours : la règle
   qui cache le dessin au crayon cachait aussi la sienne.
 - Pas vérifié par un orthophoniste, ni avec un enfant.
+
+# Le minuteur du parent, façon Time Timer
+
+- [x] A. Durée réglée à la minute sur l'écran titre, derrière la multiplication, retenue
+- [x] B. Un disque rouge qui fond, visible en jeu, caché aux écrans du parent
+- [x] C. À zéro : l'exercice finit, le jeu s'arrête, seul le parent remet du temps
+- [x] D. La quête interrompue reprend où elle en était
+- [x] E. Voix, tests, partie jouée à l'écran, captures
+
+## Bilan
+
+- La règle « pas de chronomètre » vise les réponses : elle le dit maintenant. Le
+  minuteur ne presse aucun exercice et n'en coupe aucun.
+- Le cadran vaut une heure, comme le vrai : cinq minutes ont toujours la même taille.

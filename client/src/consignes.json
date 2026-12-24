@@ -84,5 +84,7 @@
   "livre_sons": "Voici tous les sons que tu as trouvés.",
   "panne": "Oh ! Quelque chose ne marche pas. Appelle un adulte.",
   "pause": "Tu as beaucoup lu ! C'est l'heure de reposer tes yeux. Le monde t'attendra.",
+  "minuteur": "Regarde le disque rouge. Quand il a disparu, la partie est finie.",
+  "temps_fini": "Le temps est fini ! Tu as bien joué. Le monde t'attendra.",
   "tout_fini": "Tu as rendu toutes les couleurs au monde. Tu sais lire !"
 }

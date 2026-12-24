@@ -65,6 +65,7 @@ function dessins(e: Epreuve): string[] {
 
 /**
  * Joue une suite d'épreuves. `abandon` se résout si l'enfant ferme la feuille.
+ * `assez` dit, après chaque épreuve, s'il est l'heure d'arrêter.
  * Renvoie `true` si tout a été joué.
  */
 export async function derouler(
@@ -73,6 +74,7 @@ export async function derouler(
   abandon: Promise<void>,
   surResultat: (e: Epreuve, r: Resultat) => void,
   surProgres: (fait: number, total: number) => void,
+  assez: () => boolean = () => false,
 ): Promise<boolean> {
   let parti = false;
   void abandon.then(() => (parti = true));
@@ -88,7 +90,7 @@ export async function derouler(
     if (!r) return false;
     if (r.note) surResultat(e, r);
     surProgres(i + 1, epreuves.length);
-    if (parti && i + 1 < epreuves.length) return false;
+    if ((parti || assez()) && i + 1 < epreuves.length) return false;
   }
   f.avancement(epreuves.length, epreuves.length);
   return true;

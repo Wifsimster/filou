@@ -86,10 +86,25 @@ Les règles, vérifiées par les tests quand c'est possible :
   page de livre écoutée, ou une phrase déjà entendue en épreuve, ne compte pas ;
 - le dessin d'une page n'apparaît qu'une fois la page lue ;
 - tout texte à lire est entièrement déchiffrable à cette étape ;
-- ni vies, ni chronomètre, ni score négatif ; une erreur éclaire la lettre mal
+- ni vies, ni réponse chronométrée, ni score négatif ; une erreur éclaire la lettre mal
   lue, la suivante montre la fusion des sons lentement ;
 - chaque son revient à intervalles croissants ;
-- une pause est proposée après quinze minutes.
+- une pause est proposée après quinze minutes, sauf si le parent a réglé le minuteur.
+
+## Une partie qui a une fin
+
+![Le réglage du minuteur, et le disque rouge pendant une épreuve](docs/minuteur.jpg)
+
+Sur l'écran titre, le parent choisit la durée de la partie, à la minute près,
+jusqu'à une heure. Un petit disque rouge fond alors dans un coin, façon Time
+Timer : l'enfant voit le temps qui reste sans savoir lire l'heure.
+
+- Le temps part quand l'enfant choisit son personnage, et la durée est retenue
+  pour les parties suivantes.
+- À zéro, l'exercice ou l'histoire en cours se termine, puis le jeu s'arrête. La
+  quête reprendra au même endroit.
+- Pour rejouer le même jour, le parent remet du temps, derrière la petite
+  multiplication. Le lendemain, une nouvelle partie démarre avec la même durée.
 
 ## L'espace parent
 

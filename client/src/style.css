@@ -1922,6 +1922,118 @@ img {
   font-size: 22px;
 }
 
+/* ───────────── Minuteur ───────────── */
+
+/* Un cadran d'une heure, douze repères, et le temps qui reste en rouge. */
+.cadran {
+  --angle: 0deg;
+  position: relative;
+  width: 88px;
+  aspect-ratio: 1;
+  border: 3px solid var(--encre);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 60%, transparent 60.5%),
+    repeating-conic-gradient(from -2deg, var(--encre) 0 4deg, #fff 4deg 30deg);
+  box-shadow: var(--ombre);
+}
+
+body > .cadran {
+  position: fixed;
+  left: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.cadran .rouge {
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  background: conic-gradient(from calc(-1 * var(--angle)), #dd3b30 var(--angle), transparent 0);
+}
+
+.cadran .bouton {
+  position: absolute;
+  inset: 41%;
+  border: 2px solid var(--encre);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.petit-cadran {
+  width: 34px;
+  border-width: 2px;
+  box-shadow: none;
+}
+
+.petit-cadran .bouton {
+  display: none;
+}
+
+.lien-minuteur {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grand-cadran {
+  width: clamp(110px, 24vh, 230px);
+}
+
+.portillon.reglage-minuteur {
+  max-width: 640px;
+  max-height: 100%;
+  overflow-y: auto;
+  gap: 10px;
+  padding: 18px 34px;
+}
+
+.reglage-minuteur > * {
+  flex: none;
+}
+
+/* Le portillon taille ses champs pour deux chiffres. */
+.portillon.reglage-minuteur input {
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: #dd3b30;
+}
+
+.reglage-minuteur .rangee:has(.duree) button {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.reglage-minuteur .aide {
+  text-align: center;
+}
+
+.reglage-minuteur .durees {
+  gap: 8px;
+}
+
+.duree {
+  min-width: 190px;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Un ordinateur portable ou un téléphone couché : tout tient sans défiler. */
+@media (max-height: 700px) {
+  .grand-cadran {
+    width: 90px;
+  }
+
+  .portillon.reglage-minuteur {
+    gap: 6px;
+    padding: 8px 34px;
+  }
+}
+
 /* ───────────── Portrait : la feuille passe en bas ───────────── */
 
 @media (orientation: portrait) {
@@ -1938,6 +2050,12 @@ img {
 
   .recit > .fermer {
     top: calc(35.5vh + 16px);
+  }
+
+  /* En bas, la feuille le cacherait. */
+  body > .cadran {
+    top: 104px;
+    bottom: auto;
   }
 
   .mot.grand {

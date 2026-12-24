@@ -18,13 +18,13 @@ export function logo(): HTMLElement {
   return titre;
 }
 
-export function titre(jouer: () => void, parent: () => void): HTMLElement {
+export function titre(jouer: () => void, parent: () => void, minuteur: HTMLElement): HTMLElement {
   return h(
     'section.ecran.titre',
     {},
     logo(),
     h('button.grand-bouton', { type: 'button', 'aria-label': 'Jouer', 'data-touche': 'A', onclick: jouer }, fleche()),
-    h('button.lien-parent', { type: 'button', onclick: parent }, 'Espace parent'),
+    h('div.rangee', {}, minuteur, h('button.lien-parent', { type: 'button', onclick: parent }, 'Espace parent')),
   );
 }
 
@@ -224,6 +224,21 @@ export function livreDesSons(cgp: CgpProgres[], audio: Audio, fermer: () => void
           }),
         )
       : h('p.vide', {}, image('1F43E')),
+  );
+}
+
+/** Le temps choisi par le parent est écoulé : lui seul peut en redonner. */
+export function tempsFini(sortir: () => void, parent: () => void): HTMLElement {
+  return h(
+    'section.voile.pause.temps-fini',
+    {},
+    h(
+      'div.repos',
+      { role: 'dialog', 'aria-label': 'Le temps est fini' },
+      h('div.dodo', {}, image('1F98A'), image('1F319')),
+      h('button.oui', { type: 'button', 'aria-label': "Retour à l'écran titre", 'data-touche': 'A', onclick: sortir }, image('1F3E0')),
+      h('button.lien-parent', { type: 'button', onclick: parent }, 'Parent : remettre du temps'),
+    ),
   );
 }
 

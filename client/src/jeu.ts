@@ -8,12 +8,14 @@ import { attendre, h } from './interface/dom';
 import * as ecrans from './interface/ecrans';
 import * as livres from './interface/livres';
 import { vibrer } from './interface/manette';
+import { Minuteur, boutonMinuteur, reglageMinuteur } from './interface/minuteur';
 import { espaceParent, portillon } from './interface/parent';
 import type { Lieu, Monde } from './monde/monde';
 import type { Moteur } from './rendu/moteur';
-import type { Audio } from './son/audio';
+import { garder, reprendre } from './reprise';
+import type { Audio, Parole } from './son/audio';
 
-/** Au-delà, le jeu propose de s'arrêter. */
+/** Au-delà, le jeu propose de s'arrêter, si le parent n'a pas réglé de minuteur. */
 const DUREE_SEANCE = 15 * 60_000;
 /** Un enfant n'attend pas le serveur plus longtemps : le jeu continue avec ce qu'il sait. */
 const PATIENCE = 2000;
@@ -27,6 +29,7 @@ export class Jeu {
   /** Un changement d'écran est en cours : les autres touchers attendent. */
   private occupe = false;
   private readonly envois = new Envois();
+  private readonly minuteur = new Minuteur();
   /** Les histoires que le jeu a lues à voix haute : elles ne prouvent plus rien. */
   private readonly entendues = new Set<string>();
 
@@ -39,11 +42,47 @@ export class Jeu {
     monde.surPas = () => audio.pas();
     monde.surApproche = (lieu) => this.proposer(lieu);
     monde.surEntree = (lieu) => this.entrer(lieu);
+    // Hors de la racine : il reste en place quand les écrans changent.
+    document.body.append(this.minuteur.element);
+    setInterval(() => this.surveiller(), 1000);
+    this.surveiller();
     moteur.chaqueImage(() => this.propose && this.tableau?.placer(monde.aLEcran(this.propose)));
   }
 
   private montrer(...elements: HTMLElement[]): void {
     this.racine.replaceChildren(...elements);
+    this.montrerLeTemps();
+  }
+
+  /** Le disque fond en jeu, et la fin du temps arrête la promenade. Une épreuve, elle, se termine d'abord. */
+  private surveiller(): void {
+    this.montrerLeTemps();
+    if (this.enJeu() && !this.occupe && this.minuteur.fini) void this.passer(() => this.tempsFini(), () => void this.titre());
+  }
+
+  private montrerLeTemps(): void {
+    this.minuteur.dessiner();
+    this.minuteur.element.hidden ||= !this.enJeu();
+  }
+
+  /** Dans une partie, et pas devant le titre, les profils ou l'espace parent. */
+  private enJeu(): boolean {
+    return !!this.enfant && !this.racine.querySelector('.ecran:not(.carte), .portillon, .parent, .temps-fini');
+  }
+
+  private async tempsFini(): Promise<void> {
+    this.monde.promenade = false;
+    this.propose = null;
+    const titre = () => void this.titre();
+    this.montrer(ecrans.tempsFini(titre, () => this.reglerLeTemps(titre)));
+    void this.audio.dire({ silence: 400 }, 'temps_fini');
+  }
+
+  /** Derrière la multiplication : c'est le parent qui décide. */
+  private reglerLeTemps(retour: () => void): void {
+    if (this.occupe) return;
+    this.audio.taire();
+    this.montrer(portillon(() => this.montrer(reglageMinuteur(this.minuteur, retour)), retour));
   }
 
   /**
@@ -82,10 +121,12 @@ export class Jeu {
             void this.audio.reveiller();
             this.audio.toucher();
             void this.audio.dire({ silence: 250 }, 'bonjour', { silence: 250 }, 'qui');
+            if (this.minuteur.fini) return this.tempsFini();
             await this.profils();
           }, () => void this.titre());
         },
         () => this.parent(() => void this.titre()),
+        boutonMinuteur(this.minuteur, () => this.reglerLeTemps(() => void this.titre())),
       ),
     );
   }
@@ -129,6 +170,7 @@ export class Jeu {
     });
     const aventure = await this.actualiser();
     const enCours = aventure.regions.findLast((r) => r.ouverte)!;
+    this.minuteur.lancer();
     await this.region(enCours, true);
   }
 
@@ -203,13 +245,15 @@ export class Jeu {
     void rideau.offsetWidth;
     rideau.classList.add('leve');
     setTimeout(() => rideau.remove(), 950);
-    if (neuve) void this.presenter(r).catch(console.warn);
-    else if (reprise) void this.audio.dire({ silence: 500 }, 'retour');
+    // Au début de la partie, l'enfant apprend à lire le disque rouge.
+    const temps: Parole[] = reprise && this.minuteur.reste !== null ? [{ silence: 300 }, 'minuteur'] : [];
+    if (neuve) void this.presenter(r, temps).catch(console.warn);
+    else if (reprise) void this.audio.dire({ silence: 500 }, 'retour', ...temps);
   }
 
-  private async presenter(r: RegionVue): Promise<void> {
+  private async presenter(r: RegionVue, suite: Parole[]): Promise<void> {
     const { intro } = await api.recit(r.id);
-    const entier = await this.audio.dire({ silence: 500 }, { texte: intro });
+    const entier = await this.audio.dire({ silence: 500 }, { texte: intro }, ...suite);
     if (entier && r.id === 'prairie') void this.audio.dire({ silence: 300 }, 'suis_moi', { silence: 400 }, 'touche_pierre');
   }
 
@@ -269,7 +313,7 @@ export class Jeu {
     this.montrer(feuille.element);
     const { id } = this.enfant!;
     const noter = (e: Epreuve, r: Resultat) => this.envois.reponse(id, r.juste ? e.competences : [], r.ecarts);
-    const finie = await derouler(epreuves, feuille, abandon, noter, surProgres);
+    const finie = await derouler(epreuves, feuille, abandon, noter, surProgres, () => this.minuteur.fini);
     feuille.fermer();
     this.audio.taire();
     return finie;
@@ -288,22 +332,29 @@ export class Jeu {
     this.audio.taire();
     this.monde.commencer(lieu);
     this.montrer();
-    const epreuves = await api.quete(this.enfant!.id, etape);
+    const { id } = this.enfant!;
+    const epreuves = reprendre(id, etape) ?? (await api.quete(id, etape));
     let chuts = 0;
+    let faites = 0;
     const finie = await this.jouer(epreuves, (fait, total) => {
+      faites = fait;
       this.monde.colorier(fait / total);
       const liberes = Math.floor((fait / total) * 3 + 0.001);
       if (liberes > chuts) this.audio.chut();
       chuts = liberes;
     });
-    if (!finie) return void (await this.revenir());
-    this.envois.quete(this.enfant!.id, etape);
+    if (!finie) {
+      if (this.minuteur.fini) garder(id, etape, epreuves.slice(faites));
+      return void (await this.revenir());
+    }
+    this.envois.quete(id, etape);
     const gagne = this.aventure!.livres.find((l) => l.etape === etape && !l.lu);
     // Le livre arrive pendant la fête. Sans lui, la quête reste une victoire.
     const livre = gagne && api.livre(etape).catch((e: unknown) => (console.warn(e), null));
     await this.feter(lieu, 'quete_finie');
     const contenu = await livre;
-    if (gagne && contenu && (await this.offrir(gagne))) await this.lire(gagne, contenu);
+    // Un livre de plus, ce serait du temps de plus : il attendra dans la bibliothèque.
+    if (gagne && contenu && !this.minuteur.fini && (await this.offrir(gagne))) await this.lire(gagne, contenu);
     if (!(await this.revenir())) return;
     if (this.monde.prochain()?.genre === 'recit') void this.audio.dire('recit_ouvert');
     else if (this.ici().quetes.some((q) => !q.faite && !q.prete) && !this.monde.prochain()) void this.audio.dire('vent_attend');
@@ -418,8 +469,13 @@ export class Jeu {
     ]);
   }
 
-  /** Après un long moment, propose une pause. `true` si l'enfant la prend. */
+  /** Arrête quand le minuteur est fini ; sans lui, propose une pause après un long moment. `true` si on s'arrête. */
   private async assez(): Promise<boolean> {
+    if (this.minuteur.fini) {
+      await this.tempsFini();
+      return true;
+    }
+    if (this.minuteur.reste !== null) return false;
     if (Date.now() - this.debutSeance < DUREE_SEANCE) return false;
     this.debutSeance = Date.now();
     void this.audio.dire('pause');
