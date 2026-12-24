@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <title>Filou, bande-annonce</title>
+  <style>
+    @font-face { font-family: Andika; font-weight: 400; src: url(/node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2) }
+    @font-face { font-family: Andika; font-weight: 700; src: url(/node_modules/@fontsource/andika/files/andika-latin-700-normal.woff2) }
+    * { box-sizing: border-box; margin: 0 }
+    body { width: 1080px; height: 1350px; overflow: hidden; background: #fbf5e6; font-family: Andika; color: #3b3547 }
+    canvas, #textes { position: absolute; inset: 0 }
+    .phrase { position: absolute; left: 50px; right: 50px; text-align: center; font-weight: 700; line-height: 1.14; letter-spacing: -.012em }
+    .phrase span { display: inline-block; white-space: pre; margin-right: .26em; -webkit-text-stroke: 22px #fbf5e6; paint-order: stroke fill }
+    .phrase span:last-child { margin-right: 0 }
+    .phrase b { color: #d9532b }
+    .legende { position: absolute; left: 50%; top: 34px; white-space: nowrap; font-weight: 700; font-size: 54px; line-height: 1; padding: 19px 38px 23px; background: #fffdf6; border: 5px solid #3b3547; border-radius: 30px; box-shadow: 0 9px 0 #3b3547 }
+    .legende.bas { top: auto; bottom: 112px }
+    .carton { position: absolute; left: 60px; right: 60px; bottom: 78px; padding: 34px 30px 44px; text-align: center; background: #fffdf6; border: 5px solid #3b3547; border-radius: 40px; box-shadow: 0 11px 0 #3b3547 }
+    .carton h2 { font-size: 78px; line-height: 1.1; letter-spacing: -.015em }
+    .carton h2.promesse { font-size: 66px; line-height: 1.25; white-space: nowrap }
+    .carton p { font-size: 46px; line-height: 1.25; margin: 12px 0 28px }
+    .carton strong { display: inline-block; font-size: 54px; line-height: 1; background: #3b3547; color: #fffdf6; border-radius: 24px; padding: 20px 36px 24px }
+    .logo { position: absolute; left: 130px; width: 820px }
+    .logo svg { width: 100%; height: auto; display: block }
+  </style>
+  <body>
+    <canvas id="dessous" width="1080" height="1350"></canvas>
+    <canvas id="dessus" width="1080" height="1350"></canvas>
+    <div id="textes"></div>
+    <script type="module" src="./film.js"></script>
+  </body>
+</html>

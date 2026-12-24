@@ -230,3 +230,17 @@ Un monde bonus, à part du chemin : il n'est jamais obligatoire et ne bloque rie
   et une version plus ancienne du jeu montre un héros tout fait au lieu d'échouer.
 - Les volumes vont par crans, pas par glissière : la manette ne sait pas glisser.
 - Le minuteur reste sur l'accueil, à un toucher : c'est au lancement que le parent y pense.
+
+# La vidéo de présentation
+
+- [x] A. Filmer le vrai jeu, image par image, avec une horloge virtuelle
+- [x] B. Monter en 4:5 pour X, compréhensible sans le son
+- [x] C. Musique, bruitages et voix du jeu, calés sur l'image
+- [x] D. Une seule commande : `node outils/video/film.mjs`
+
+## Bilan
+
+- Les coupes visent un événement du jeu (« la réussite tombe à 0,66 s »), pas un numéro
+  d'image : le tirage des exercices change leur longueur.
+- Les progrès de l'espace parent sont inventés pour le film, et jamais enregistrés.
+- La vidéo reste hors de git : trente mégaoctets à chaque essai.
