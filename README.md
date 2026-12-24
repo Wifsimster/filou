@@ -228,7 +228,7 @@ ou une adresse `https://`.
 | `crates/serveur/` | l'API, la base SQLite, le client embarqué, la mise à jour |
 | `crates/application/` | la fenêtre Windows (Tauri) et son installateur |
 | `client/` | le monde en 3D (Three.js), les épreuves, l'interface |
-| `outils/` | la fabrication des personnages, des images, des icônes et des voix |
+| `outils/` | la fabrication des personnages, des images, des icônes, des voix et de la vidéo |
 
 Une autre classe est un autre dossier de contenu. Le moteur suit des
 *compétences* (correspondance, fluence, compréhension), pas des « lettres du CP ».
@@ -285,6 +285,16 @@ proposées ensemble.
 ```sh
 node outils/images.mjs      # images des mots ; un SVG de outils/images remplace OpenMoji
 node outils/icones.mjs      # icônes de l'application
+```
+
+La vidéo de présentation, au format 4:5 de X, est filmée dans le vrai jeu, image par
+image, puis montée avec sa musique et sa voix. Il faut ffmpeg et une carte graphique ;
+compter six minutes. Elle arrive dans `client/captures/video`, hors de git.
+
+```sh
+node outils/video/film.mjs                  # tourner et monter
+node outils/video/film.mjs monter           # après un changement dans montage.js, film.js ou son.js
+node outils/video/film.mjs apercu 0 6 45    # quelques instants, en images
 ```
 
 Chaque changement du jeu fusionné sur `main` publie une version, que les
