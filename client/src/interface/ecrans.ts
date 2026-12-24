@@ -1,7 +1,7 @@
-/** Les écrans de l'enfant : titre, profils, carte, monde, livre des sons, pause. */
+/** Les écrans de l'enfant : profils, carte, monde, livre des sons, pause. */
 
 import type { Aventure, CgpProgres, Enfant, RegionVue } from '../api';
-import { HEROS } from '../monde/personnages';
+import { HEROS } from '../heros';
 import type { Audio } from '../son/audio';
 import { animer, fenetre, fleche, h, image, rond } from './dom';
 import dessin from './logo.svg?raw';
@@ -16,16 +16,6 @@ export function logo(): HTMLElement {
   const titre = h('h1.logo', { 'aria-label': 'Filou' });
   titre.innerHTML = dessin;
   return titre;
-}
-
-export function titre(jouer: () => void, parent: () => void, minuteur: HTMLElement): HTMLElement {
-  return h(
-    'section.ecran.titre',
-    {},
-    logo(),
-    h('button.grand-bouton', { type: 'button', 'aria-label': 'Jouer', 'data-touche': 'A', onclick: jouer }, fleche()),
-    h('div.rangee', {}, minuteur, h('button.lien-parent', { type: 'button', onclick: parent }, 'Espace parent')),
-  );
 }
 
 /** Le navigateur garde le son coupé tant qu'on n'a touché que la manette. */

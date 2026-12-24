@@ -24,7 +24,11 @@ export class Robot {
 
   /** De l'écran titre à la région en cours, en créant le profil au besoin. */
   async entrer(prenom: string): Promise<void> {
-    await this.page.getByRole('button', { name: 'Jouer' }).click();
+    const jouer = this.page.getByRole('button', { name: 'Jouer' });
+    // L'accueil a retenu le dernier joueur : il retrouve son chemin sans se choisir.
+    const retenu = (await jouer.getAttribute('aria-label'))!.endsWith(prenom);
+    await jouer.click();
+    if (retenu) return this.arriver();
     const profil = this.page.getByRole('button', { name: prenom });
     const champ = this.page.getByRole('textbox', { name: 'Prénom' });
     const nouveau = this.page.getByRole('button', { name: 'Nouvel enfant' });

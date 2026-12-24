@@ -233,6 +233,56 @@ test('la dernière séance fait aussi lire, à la manette, et ouvre le récit du
   expect(apres.bonus.recit_ouvert).toBe(true);
 });
 
+test("l'accueil retient le joueur, son héros habillé et les réglages, à la manette aussi", async ({ page, request }) => {
+  const enfant = await creer(request, 'Mia');
+  const manette = new ManetteDeTest(page);
+  await manette.installer();
+  const robot = new Robot(page);
+  await robot.ouvrir(LEGER);
+  // Le premier jour, il n'y a encore personne à habiller.
+  await expect(page.getByRole('button', { name: 'Habiller mon héros' })).toHaveCount(0);
+  await robot.entrer('Mia');
+
+  await robot.ouvrir(LEGER);
+  await expect(page.getByRole('button', { name: 'Jouer, Mia' })).toBeVisible();
+  await page.getByRole('button', { name: 'Habiller mon héros' }).click();
+  // Prune a la troisième coiffure : rien ne change tant que l'enfant ne touche à rien.
+  await expect(page.getByRole('button', { name: 'Coiffure 3' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await page.getByRole('button', { name: 'Habiller mon héros' }).click();
+  await page.getByRole('button', { name: 'Coiffure 2' }).click();
+  await page.getByRole('button', { name: 'Tunique 7' }).click();
+  const envoi = page.waitForRequest((r) => r.url().endsWith(`/enfants/${enfant.id}/avatar`));
+  await page.getByRole('button', { name: 'Garder ce héros' }).click();
+  const { avatar } = (await envoi).postDataJSON() as { avatar: string };
+  expect(avatar).toMatch(/^perso-2-\d\d6\d\d$/);
+  await expect(page.getByRole('button', { name: 'Jouer, Mia' })).toBeVisible();
+
+  // Les réglages, sans souris.
+  await manette.brancher();
+  await manette.presser('menu');
+  await expect(page.getByRole('dialog', { name: 'Réglages' })).toBeVisible();
+  await manette.choisir(page.getByRole('button', { name: 'Musique : moins fort' }));
+  await expect(page.getByRole('meter', { name: 'Musique' })).toHaveAttribute('aria-valuenow', '2');
+  await manette.presser('B');
+
+  await robot.ouvrir(LEGER);
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByRole('meter', { name: 'Musique' })).toHaveAttribute('aria-valuenow', '2');
+  // La voix ne se coupe pas : un enfant qui ne lit pas encore serait perdu.
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Voix : moins fort' }).click();
+  await expect(page.getByRole('button', { name: 'Voix : moins fort' })).toBeDisabled();
+  await expect(page.getByRole('meter', { name: 'Voix' })).toHaveAttribute('aria-valuenow', '1');
+  await page.getByRole('button', { name: 'Fermer' }).click();
+
+  const enfants = (await (await request.get('/api/enfants')).json()) as Enfant[];
+  expect(enfants.find((e) => e.id === enfant.id)!.avatar).toBe(avatar);
+  // Un profil supprimé ne laisse pas l'enfant devant une porte fermée.
+  await request.delete(`/api/enfants/${enfant.id}`);
+  await page.getByRole('button', { name: 'Jouer, Mia' }).click();
+  await expect(page.getByRole('button', { name: 'Nouvel enfant' }).or(page.getByRole('textbox', { name: 'Prénom' }))).toBeVisible();
+});
+
 test('le minuteur du parent arrête la partie sans couper un exercice, et la quête reprend', async ({ page, request }) => {
   await creer(request, 'Eva');
   const robot = new Robot(page);

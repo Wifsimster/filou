@@ -1,6 +1,6 @@
 /** Le visage d'un personnage, dessiné avec les mêmes couleurs que son modèle. */
 
-import { HEROS } from '../monde/personnages';
+import { allure } from '../heros';
 
 const COIFFURES: Record<1 | 2 | 3, { derriere: string; devant: string }> = {
   1: {
@@ -20,7 +20,7 @@ const COIFFURES: Record<1 | 2 | 3, { derriere: string; devant: string }> = {
 };
 
 export function portrait(avatar: string): HTMLElement {
-  const { coiffure, teintes: t } = HEROS[avatar] ?? HEROS.menthe!;
+  const { coiffure, teintes: t } = allure(avatar);
   const c = COIFFURES[coiffure];
   const span = document.createElement('span');
   span.className = 'portrait';

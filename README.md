@@ -91,6 +91,19 @@ Les règles, vérifiées par les tests quand c'est possible :
 - chaque son revient à intervalles croissants ;
 - une pause est proposée après quinze minutes, sauf si le parent a réglé le minuteur.
 
+## Un accueil à soi
+
+![L'accueil, l'atelier du héros, les réglages, et le héros dans le monde](docs/accueil.jpg)
+
+L'accueil montre le monde tel que l'enfant l'a laissé. Son visage est sur le
+grand bouton : un toucher, et il retrouve son chemin.
+
+- L'atelier habille le héros : trois coiffures, la peau, les cheveux, la tunique,
+  l'écharpe, et le foulard de Filou. Le dé choisit au hasard. Tout se fait à
+  l'image, et se voit aussitôt.
+- Les réglages valent pour l'appareil : musique, voix, bruitages, finesse de
+  l'image, plein écran. La voix baisse mais ne se coupe pas.
+
 ## Une partie qui a une fin
 
 ![Le réglage du minuteur, et le disque rouge pendant une épreuve](docs/minuteur.jpg)

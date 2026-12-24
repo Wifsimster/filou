@@ -15,7 +15,7 @@ import { decor, grandLivre, type Decor } from './reperes';
 import { Sentier, Terrain } from './terrain';
 import { arbres, centreHerbe, fleurs, herbe, pasDuHeros, rochers } from './vegetation';
 
-export type Cadrage = 'marche' | 'epreuve' | 'fete' | 'titre';
+export type Cadrage = 'marche' | 'epreuve' | 'fete' | 'titre' | 'atelier';
 
 /** Un lieu où il se passe quelque chose : une quête, ou le grand récit. */
 export type Lieu = { genre: 'quete'; numero: number } | { genre: 'recit' };
@@ -47,6 +47,7 @@ export class Monde {
   private terrain!: Terrain;
   private enfant!: Enfant;
   private filou!: Filou;
+  private essayage = 0;
   private filouEnRoute = false;
   private pierres!: Pierres;
   private decor!: Decor;
@@ -107,7 +108,7 @@ export class Monde {
     const fin = this.placeRecit();
     livre.position.set(fin.x, terrain.hauteur(fin.x, fin.y - 1.7), fin.y - 1.7);
 
-    [this.enfant, this.filou] = await Promise.all([Enfant.creer(avatar), Filou.creer()]);
+    [this.enfant, this.filou] = await Promise.all([Enfant.creer(avatar), Filou.creer(avatar)]);
     this.chuts = await Promise.all(region.quetes.map((_, i) => this.creerChuts(i)));
 
     this.scene = new THREE.Group();
@@ -146,8 +147,17 @@ export class Monde {
 
   /** Libère la mémoire graphique de la région quittée. */
   private quitter(): void {
+    this.essayage++;
     this.moteur.scene.remove(this.scene);
-    this.scene.traverse((o) => {
+    this.liberer(this.scene);
+    this.terrain?.liberer();
+    this.chuts = [];
+    this.destination = null;
+    this.lieuProche = null;
+  }
+
+  private liberer(objet: THREE.Object3D): void {
+    objet.traverse((o) => {
       // Prévenir le moteur de rendu, qui garderait sinon une trace de chaque objet.
       o.dispose();
       if (!(o instanceof THREE.Mesh)) return;
@@ -157,10 +167,24 @@ export class Monde {
       m.alphaMap?.dispose();
       m.dispose();
     });
-    this.terrain?.liberer();
-    this.chuts = [];
-    this.destination = null;
-    this.lieuProche = null;
+  }
+
+  /** Change l'allure du héros et le foulard de Filou, sans toucher au décor. */
+  async habiller(avatar: string): Promise<void> {
+    const tour = ++this.essayage;
+    const [enfant, filou] = await Promise.all([Enfant.creer(avatar), Filou.creer(avatar)]);
+    // Une autre couleur a été touchée entre-temps, ou la région a changé.
+    if (tour !== this.essayage) return [enfant, filou].forEach((p) => this.liberer(p.objet));
+    for (const [neuf, ancien] of [[enfant, this.enfant], [filou, this.filou]] as const) {
+      neuf.objet.position.copy(ancien.objet.position);
+      neuf.objet.rotation.copy(ancien.objet.rotation);
+      this.scene.remove(ancien.objet);
+      this.liberer(ancien.objet);
+      this.scene.add(neuf.objet);
+    }
+    this.enfant = enfant;
+    this.filou = filou;
+    enfant.sauter(0.18);
   }
 
   private cote(quete: number): number {
@@ -589,6 +613,12 @@ export class Monde {
       recul.set(0.5, 0.7, portrait ? 9.5 : 8);
       // Le bouton « jouer » occupe le milieu.
       if (!portrait) decale.set(0.15, 0);
+    } else if (this.cadrage === 'atelier') {
+      // Le héros en pied ; les palettes prennent la droite, ou le bas.
+      vise.set(h.x - 0.35, h.y + 0.62, h.z);
+      recul.set(0.2, 0.7, portrait ? 5.4 : 4.4);
+      if (portrait) decale.set(0, 0.27);
+      else decale.set(0.25, 0);
     } else {
       vise.set(h.x * 0.8 + this.terrain.sentier.x(h.z - 6) * 0.2, h.y + 1.75, h.z - 4);
       recul.set(0.3, 2.5, portrait ? 13.4 : 11.6);

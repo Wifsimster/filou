@@ -199,6 +199,22 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn un_enfant_change_l_allure_de_son_heros() {
+        let app = jeu_de_test("allure");
+        appeler(&app, "POST", "/api/enfants", zoe()).await;
+        let allure = |a: &str| Some(json!({"avatar": a}));
+        let (statut, _) = appeler(&app, "PUT", "/api/enfants/1/avatar", allure("perso-2-31045")).await;
+        assert_eq!(statut, StatusCode::NO_CONTENT);
+        let (statut, _) = appeler(&app, "PUT", "/api/enfants/1/avatar", allure("../x")).await;
+        assert_eq!(statut, StatusCode::BAD_REQUEST);
+        let (statut, _) = appeler(&app, "PUT", "/api/enfants/9/avatar", allure("prune")).await;
+        assert_eq!(statut, StatusCode::NOT_FOUND);
+        let (_, aventure) = appeler(&app, "GET", "/api/enfants/1/aventure", None).await;
+        assert_eq!(aventure["enfant"]["avatar"], "perso-2-31045");
+        assert_eq!(aventure["enfant"]["prenom"], "Zoé");
+    }
+
+    #[tokio::test]
     async fn une_partie_du_debut_a_la_deuxieme_quete() {
         let app = jeu_de_test("partie");
         let (statut, enfant) = appeler(&app, "POST", "/api/enfants", zoe()).await;
