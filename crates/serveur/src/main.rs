@@ -3,6 +3,7 @@
 
 use std::error::Error;
 
+use filou_serveur::ecran::Afficheur;
 use filou_serveur::maj::{self, Edition};
 
 fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
@@ -27,5 +28,6 @@ async fn servir() -> Result<(), Box<dyn Error + Send + Sync>> {
             std::process::exit(maj::CODE_ADRESSE);
         }
     };
-    filou_serveur::servir(ecoute, &filou_serveur::donnees("donnees"), Edition::Serveur).await
+    // Sans fenêtre : le navigateur a son plein écran, et le serveur n'occupe aucun écran.
+    filou_serveur::servir(ecoute, &filou_serveur::donnees("donnees"), Edition::Serveur, Afficheur::default()).await
 }

@@ -11,6 +11,7 @@
 mod api;
 mod aventure;
 mod base;
+pub mod ecran;
 pub mod maj;
 
 use std::error::Error;
@@ -31,6 +32,7 @@ use tower_http::compression::predicate::{DefaultPredicate, NotForContentType, Pr
 
 use crate::api::Jeu;
 use crate::base::Base;
+use crate::ecran::Afficheur;
 use crate::maj::Edition;
 
 #[derive(RustEmbed)]
@@ -117,8 +119,14 @@ pub fn donnees(habituelles: impl Into<PathBuf>) -> PathBuf {
     std::env::var_os("FILOU_DONNEES").map_or_else(|| habituelles.into(), PathBuf::from)
 }
 
-/// Répond aux demandes jusqu'à l'arrêt.
-pub async fn servir(ecoute: TcpListener, donnees: &Path, edition: Edition) -> Result<(), Box<dyn Error + Send + Sync>> {
+/// Répond aux demandes jusqu'à l'arrêt. `afficheur` est la fenêtre de l'application,
+/// quand il y en a une : elle seule sait occuper l'écran.
+pub async fn servir(
+    ecoute: TcpListener,
+    donnees: &Path,
+    edition: Edition,
+    afficheur: Afficheur,
+) -> Result<(), Box<dyn Error + Send + Sync>> {
     let dossier_sons = donnees.join("sons");
     std::fs::create_dir_all(&dossier_sons)?;
 
@@ -130,6 +138,7 @@ pub async fn servir(ecoute: TcpListener, donnees: &Path, edition: Edition) -> Re
         dossier_sons,
         veille: Default::default(),
         edition,
+        afficheur,
     });
 
     tracing::info!("Filou {} est prêt : http://{}", maj::version(), ecoute.local_addr()?);
@@ -164,6 +173,7 @@ mod tests {
             dossier_sons,
             veille: Default::default(),
             edition: Edition::Serveur,
+            afficheur: Afficheur::default(),
         }))
     }
 
@@ -279,6 +289,7 @@ mod tests {
             dossier_sons: dossier.clone(),
             veille: Default::default(),
             edition: Edition::Serveur,
+            afficheur: Afficheur::default(),
         });
         let app = application(jeu.clone());
         let (_, version) = appeler(&app, "GET", "/api/version", None).await;
@@ -304,6 +315,8 @@ mod tests {
         for chemin in ["/api/arret", "/api/relance"] {
             assert_eq!(appeler(&app, "POST", chemin, None).await.0, StatusCode::BAD_REQUEST);
         }
+        let plein = Some(json!({"ecran": "plein-ecran"}));
+        assert_eq!(appeler(&app, "PUT", "/api/ecran", plein).await.0, StatusCode::BAD_REQUEST);
     }
 
     #[tokio::test]

@@ -102,7 +102,10 @@ grand bouton : un toucher, et il retrouve son chemin.
   l'écharpe, et le foulard de Filou. Le dé choisit au hasard. Tout se fait à
   l'image, et se voit aussitôt.
 - Les réglages valent pour l'appareil : musique, voix, bruitages, finesse de
-  l'image, plein écran. La voix baisse mais ne se coupe pas.
+  l'image, place sur l'écran. La voix baisse mais ne se coupe pas.
+- L'écran va de la fenêtre au plein écran. Dans la fenêtre Windows, « sans
+  bordure » enlève la barre de titre sans rien cacher d'autre, et le choix est
+  retrouvé au lancement suivant ; dans un navigateur, c'est son plein écran.
 - Le menu range à gauche ce qui est à l'enfant, à droite ce qui est au parent. Dans
   la fenêtre Windows, sa porte arrête le jeu.
 
@@ -147,6 +150,9 @@ désinstalle le jeu ; pour tout effacer, supprimer ce dossier.
 
 Pour passer de l'exécutable seul à l'application en gardant les progrès : le fermer,
 et copier son dossier `donnees` dans `%LOCALAPPDATA%\Filou` avant d'ouvrir `filou.msi`.
+
+Les réglages donnent sa place à la fenêtre : telle quelle, sans bordure, ou en
+plein écran. Sans sa barre de titre, le jeu se ferme par la porte de l'accueil.
 
 ### Les mises à jour
 

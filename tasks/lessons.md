@@ -55,3 +55,8 @@
   animations après dix minutes de jeu, pas seulement au démarrage.
 - Un seuil unique entre « avancer » et « s'arrêter » fait trembler quand on le
   frôle. En prévoir deux.
+- Une fenêtre Windows sans décoration garde `WS_CAPTION` dans son style : tao
+  enlève la barre de titre en répondant à `WM_NCCALCSIZE`, pas en changeant le
+  style. Le vérifier sur une image de l'écran, jamais sur `GetWindowLong`.
+- PowerShell passe `$null` à une fonction Win32 comme une chaîne vide :
+  `FindWindowW(classe, $null)` ne trouve rien. Passer `[NullString]::Value`.

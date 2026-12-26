@@ -5,6 +5,7 @@ import { PALETTES, auHasard, choix, ecrire, type Choix, type Coiffure, type Piec
 import { choisirFinesse, finesse, type Finesse } from '../rendu/moteur';
 import { VOIX_MINIMALE, type Audio } from '../son/audio';
 import { casier, dansLaFenetre, fleche, h, image, rond } from './dom';
+import { choisirEcran, ecranActuel, ecranReglable, ecransPossibles } from './ecran';
 import { logo } from './ecrans';
 import { portrait } from './portrait';
 
@@ -133,9 +134,6 @@ const FINESSES: [Finesse, string][] = [
   ['haute', 'Fine'],
 ];
 
-/** Dans la fenêtre Windows, le plein écran de la page ne remplit que la fenêtre. */
-const pleinEcranPossible = () => document.fullscreenEnabled && !dansLaFenetre();
-
 /** Un volume par crans : au doigt, à la souris ou à la manette, c'est le même geste. */
 function volume(icone: string, nom: string, depart: number, minimum: number, regler: (v: number) => void): HTMLElement {
   let cran = Math.round(depart * CRANS);
@@ -195,11 +193,7 @@ export function reglages(audio: Audio, fermer: () => void): HTMLElement {
         audio.reussite();
       }),
       options('1F5BC', 'Image', FINESSES, depart, choisirFinesse),
-      pleinEcranPossible()
-        ? options('1F4FA', 'Écran', [['non', 'Fenêtre'], ['oui', 'Plein écran']], document.fullscreenElement ? 'oui' : 'non', (v) => {
-            void (v === 'oui' ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(console.warn);
-          })
-        : null,
+      ecranReglable() ? options('1F4FA', 'Écran', ecransPossibles(), ecranActuel(), (v) => void choisirEcran(v).catch(console.warn)) : null,
       h('p.aide', {}, 'Une image plus légère aide une tablette qui ralentit.'),
       h('button.principal', { type: 'button', 'data-touche': 'B', onclick: sortir }, 'Fermer'),
     ),
