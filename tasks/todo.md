@@ -261,3 +261,25 @@ Un monde bonus, à part du chemin : il n'est jamais obligatoire et ne bloque rie
 - Tout l'accueil se mesure en `--u`, qui suit l'écran : une seule règle à changer.
 - Ni bouton ni relance dans un navigateur : il a sa croix, et le serveur peut servir
   une tablette.
+
+# Le plein écran et la fenêtre sans bordure
+
+- [x] A. Trois choix dans les réglages : fenêtre, sans bordure, plein écran
+- [x] B. La page demande, la fenêtre Windows applique (`PUT /api/ecran`)
+- [x] C. Le choix se retrouve au prochain lancement
+- [x] D. Tests côté serveur et côté page, vérification dans la vraie fenêtre
+
+## Bilan
+
+- La page reste une simple page : elle demande sa place au serveur, comme elle
+  demande déjà l'arrêt et la relance. Aucun pont vers Tauri, donc rien à ouvrir
+  dans la politique de sécurité, et le jeu tourne toujours entier dans un
+  navigateur, où le plein écran reste celui de la page.
+- Le serveur ne connaît pas la fenêtre : il tient une fonction que l'application
+  lui donne (`ecran.rs`). Le serveur seul refuse la demande, comme pour l'arrêt.
+- Le choix est gardé sur l'appareil, et redemandé au chargement : la fenêtre
+  s'ouvre quand même avec sa barre, le temps que la page arrive.
+- Sans bordure, Windows garde `WS_CAPTION` dans le style de la fenêtre : la
+  barre de titre est bien partie, mais elle ne se vérifie qu'à l'image.
+- Vérifié dans la vraie fenêtre : les trois places, puis les réglages du jeu
+  pilotés contre le serveur de l'application, qui a déshabillé sa fenêtre.

@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::aventure::{self, LivreVu, RegionVue};
 use crate::base::{Base, Confusion, Enfant, Journee, MesureFluence, Rate, Resultat as ResultatEpreuve};
+use crate::ecran::{Afficheur, Ecran};
 use crate::maj::{self, Edition, Veille};
 
 pub struct Jeu {
@@ -30,6 +31,7 @@ pub struct Jeu {
     pub dossier_sons: PathBuf,
     pub veille: Veille,
     pub edition: Edition,
+    pub afficheur: Afficheur,
 }
 
 impl Jeu {
@@ -102,6 +104,7 @@ pub fn routes(jeu: Arc<Jeu>) -> Router {
         .route("/version", get(version))
         .route("/relance", post(relancer))
         .route("/arret", post(arreter))
+        .route("/ecran", put(occuper_l_ecran))
         .fallback(|| async { Erreur::Introuvable })
         .with_state(jeu)
 }
@@ -131,6 +134,19 @@ async fn arreter(State(jeu): Partage) -> Fait {
     dans_la_fenetre(&jeu)?;
     maj::arreter(jeu);
     Ok(StatusCode::ACCEPTED)
+}
+
+#[derive(Deserialize)]
+struct Place {
+    ecran: Ecran,
+}
+
+/// Le parent choisit la place du jeu dans les réglages. Un navigateur a son propre
+/// plein écran : cette demande n'est que pour la fenêtre.
+async fn occuper_l_ecran(State(jeu): Partage, Json(place): Json<Place>) -> Fait {
+    dans_la_fenetre(&jeu)?;
+    jeu.afficheur.regler(place.ecran).map_err(Erreur::Interne)?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 fn maintenant() -> i64 {

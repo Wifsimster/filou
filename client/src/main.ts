@@ -4,6 +4,7 @@ import '@fontsource/playwrite-fr-trad/latin-400.css';
 import './style.css';
 import type { RegionVue } from './api';
 import { fleche, h } from './interface/dom';
+import { retrouverLaPlace } from './interface/ecran';
 import { logo } from './interface/ecrans';
 import { Manette } from './interface/manette';
 import { Jeu } from './jeu';
@@ -43,6 +44,8 @@ function relancer(): void {
 }
 
 async function demarrer(): Promise<void> {
+  // Avant le monde : la fenêtre reprend sa place pendant que le jeu se charge.
+  void retrouverLaPlace().catch(console.warn);
   const toile = document.querySelector<HTMLCanvasElement>('#monde')!;
   const racine = document.querySelector<HTMLElement>('#interface')!;
   racine.replaceChildren(h('section.ecran.titre.attente', {}, logo()));

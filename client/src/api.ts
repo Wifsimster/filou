@@ -1,5 +1,8 @@
 /** Le dialogue avec le serveur. Les formes suivent celles de `crates/serveur`. */
 
+/** La place de la fenêtre Windows (`crates/serveur/src/ecran.rs`). */
+export type Ecran = 'fenetre' | 'sans-bordure' | 'plein-ecran';
+
 export interface Enfant {
   id: number;
   prenom: string;
@@ -231,7 +234,9 @@ export const api = {
   enregistrerSon: (id: string, audio: Blob) => appeler<void>('PUT', `/sons/${id}`, audio),
   effacerSon: (id: string) => appeler<void>('DELETE', `/sons/${id}`),
   version: () => appeler<Version>('GET', '/version'),
-  /** Dans la fenêtre Windows seulement : installer la version prête, ou fermer le jeu. */
+  /** Dans la fenêtre Windows seulement : installer la version prête, fermer le jeu,
+      ou lui donner sa place sur l'écran (`interface/ecran.ts`). */
   relancer: () => appeler<void>('POST', '/relance'),
   arreter: () => appeler<void>('POST', '/arret'),
+  ecran: (ecran: Ecran) => appeler<void>('PUT', '/ecran', { ecran }),
 };

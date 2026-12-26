@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use std::{env, panic, process, ptr, thread};
 
+use filou_serveur::ecran::{Afficheur, Ecran};
 use filou_serveur::maj::{self, Edition};
 use tauri::webview::{Color, PermissionKind, PermissionResponse};
-use tauri::{Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tokio::net::TcpListener;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     FindWindowW, IsIconic, MB_ICONERROR, MessageBoxW, SW_RESTORE, SetForegroundWindow, ShowWindow,
@@ -16,6 +17,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 /// Le nom que Windows donne à cette sorte de fenêtre, et à aucune autre.
 const FENETRE: &str = "fr.wifsimster.filou";
+/// La seule fenêtre du jeu, telle que Tauri la retrouve.
+const JEU: &str = "jeu";
 /// Le papier du jeu, avant que la page ne s'affiche.
 const PAPIER: Color = Color(251, 245, 230, 255);
 
@@ -121,9 +124,9 @@ fn jouer(dossier: &Path, donnees: PathBuf) -> tauri::Result<()> {
     let navigateur = dossier.join("navigateur");
     tauri::Builder::default()
         .setup(move |app| {
-            let page = page(demarrer_le_serveur(donnees)?)?;
+            let page = page(demarrer_le_serveur(donnees, afficheur(app.handle().clone()))?)?;
             let origine = page.origin();
-            WebviewWindowBuilder::new(app, "jeu", WebviewUrl::External(page))
+            WebviewWindowBuilder::new(app, JEU, WebviewUrl::External(page))
                 .window_classname(FENETRE)
                 .title("Filou")
                 .inner_size(1280.0, 800.0)
@@ -157,11 +160,34 @@ async fn ecouter() -> io::Result<TcpListener> {
     }
 }
 
-fn demarrer_le_serveur(donnees: PathBuf) -> Result<SocketAddr, Box<dyn Error>> {
+/// La page demande sa place dans les réglages ; la fenêtre n'est pas encore là quand
+/// le serveur démarre, alors elle se retrouve à chaque demande. Les méthodes de Tauri
+/// s'appellent depuis n'importe quel fil : il repasse tout seul par celui de la fenêtre.
+fn afficheur(poignee: AppHandle) -> Afficheur {
+    Afficheur::nouveau(move |ecran| {
+        let fenetre = poignee.get_webview_window(JEU).ok_or_else(|| "la fenêtre n'est pas ouverte".to_owned())?;
+        occuper(&fenetre, ecran).map_err(|e| e.to_string())
+    })
+}
+
+/// Sans bordure, le jeu reste une fenêtre, posée sur tout l'écran : la barre des
+/// tâches reste à portée et changer de fenêtre est immédiat. En plein écran, il ne
+/// laisse rien dépasser. Dans les deux cas, la porte de l'accueil arrête le jeu :
+/// la croix de Windows n'est plus là.
+fn occuper(fenetre: &WebviewWindow, ecran: Ecran) -> tauri::Result<()> {
+    fenetre.set_fullscreen(ecran == Ecran::PleinEcran)?;
+    fenetre.set_decorations(ecran == Ecran::Fenetre)?;
+    if ecran == Ecran::SansBordure {
+        fenetre.maximize()?;
+    }
+    Ok(())
+}
+
+fn demarrer_le_serveur(donnees: PathBuf, afficheur: Afficheur) -> Result<SocketAddr, Box<dyn Error>> {
     let ecoute = tauri::async_runtime::block_on(ecouter())?;
     let adresse = ecoute.local_addr()?;
     tauri::async_runtime::spawn(async move {
-        if let Err(e) = filou_serveur::servir(ecoute, &donnees, Edition::Application).await {
+        if let Err(e) = filou_serveur::servir(ecoute, &donnees, Edition::Application, afficheur).await {
             tracing::error!("{e}");
             process::exit(1);
         }

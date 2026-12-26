@@ -286,26 +286,47 @@ test("l'accueil retient le joueur, son héros habillé et les réglages, à la m
 test('dans la fenêtre Windows, le jeu se relance pour une nouvelle version, et un bouton l’arrête', async ({ page }) => {
   let prete: string | null = null;
   const demandes: string[] = [];
+  const ecrans: string[] = [];
   await page.route('**/api/version', (r) => r.fulfill({ json: { version: 'dev', prete } }));
   // Le vrai serveur refuse : il n'a pas de fenêtre.
   await page.route(/\/api\/(relance|arret)$/, (r) => {
     demandes.push(new URL(r.request().url()).pathname);
     return r.fulfill({ status: 202 });
   });
+  await page.route('**/api/ecran', (r) => {
+    ecrans.push((r.request().postDataJSON() as { ecran: string }).ecran);
+    return r.fulfill({ status: 204 });
+  });
   const robot = new Robot(page);
   const arreter = page.getByRole('button', { name: 'Arrêter le jeu' });
+  const reglages = page.getByRole('button', { name: 'Réglages' });
+  const sansBordure = page.getByRole('button', { name: 'Sans bordure' });
 
-  // Dans un navigateur, ni bouton ni relance.
+  // Dans un navigateur, ni bouton ni relance ; le plein écran est celui de la page.
   prete = '9.9.9';
   await robot.ouvrir(LEGER);
-  await expect(page.getByRole('button', { name: 'Réglages' })).toBeVisible();
+  await expect(reglages).toBeVisible();
   await expect(arreter).toHaveCount(0);
+  await reglages.click();
+  await expect(page.getByRole('button', { name: 'Plein écran' })).toBeVisible();
+  await expect(sansBordure).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fermer' }).click();
   await page.waitForTimeout(2500);
-  expect(demandes).toEqual([]);
+  expect([demandes, ecrans]).toEqual([[], []]);
 
   await page.addInitScript(() => Object.assign(((window as { chrome?: object }).chrome ??= {}), { webview: {} }));
   prete = null;
   await robot.ouvrir(LEGER);
+
+  // La fenêtre se déshabille, et retrouve sa place toute seule au lancement d'après.
+  await reglages.click();
+  await sansBordure.click();
+  await expect(sansBordure).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => ecrans).toEqual(['sans-bordure']);
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await robot.ouvrir(LEGER);
+  await expect.poll(() => ecrans).toEqual(['sans-bordure', 'sans-bordure']);
+
   await arreter.click();
   await expect.poll(() => demandes).toEqual(['/api/arret']);
   await expect(page.locator('.titre.attente')).toBeVisible();
