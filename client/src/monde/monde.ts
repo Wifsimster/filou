@@ -611,8 +611,8 @@ export class Monde {
     } else if (this.cadrage === 'titre') {
       vise.set(h.x + 0.4, h.y + 1.55, h.z - 2);
       recul.set(0.5, 0.7, portrait ? 9.5 : 8);
-      // Le bouton « jouer » occupe le milieu.
-      if (!portrait) decale.set(0.15, 0);
+      // Le menu tient le milieu : le héros se range sur le bord gauche.
+      if (!portrait) decale.set(0.2, 0);
     } else if (this.cadrage === 'atelier') {
       // Le héros en pied ; les palettes prennent la droite, ou le bas.
       vise.set(h.x - 0.35, h.y + 0.62, h.z);

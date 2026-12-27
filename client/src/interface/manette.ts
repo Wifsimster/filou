@@ -3,6 +3,8 @@
  *
  * Un bouton de l'écran qui porte `data-touche` répond à la touche du même nom,
  * et une pastille l'affiche (voir style.css) : rien d'autre à apprendre.
+ *
+ * Au clavier, Échap fait le seul geste qu'un adulte attend : revenir en arrière.
  */
 
 import type { Monde } from '../monde/monde';
@@ -21,6 +23,10 @@ const PREMIERE_REPETITION = 420;
 const REPETITION = 190;
 
 const CHOIX = 'button:enabled:is(.carte, .bulle, .tuile, .profil, .son, .tome), .a-toucher .graphe';
+/** Ce qu'Échap presse : la croix, la flèche de retour, ou à défaut la touche B. */
+const ECHAP = 'button.fermer, button.retour, button[data-touche="B"]';
+/** Dans le monde, B ouvre un livre : c'est la carte qui ramène d'un cran. */
+const ECHAP_MONDE = '[data-touche="☰"]';
 /** Un bouton qui a sa propre touche ne se choisit pas au stick : A ne ferme rien par accident. */
 const ACTIFS = "button:enabled:not([data-touche]), button:enabled[data-touche='A'], input:enabled, .a-toucher .graphe";
 
@@ -81,6 +87,18 @@ export class Manette {
     });
     // Le doigt ou la souris reprennent la main : les pastilles s'effacent.
     addEventListener('pointerdown', () => document.body.classList.remove('manette'), { capture: true });
+    addEventListener('keydown', (e) => e.key === 'Escape' && this.echapper());
+  }
+
+  /**
+   * Échap referme l'écran du dessus. Dans un navigateur en plein écran, il en
+   * sort d'abord : le jeu ne bouge pas pour ce premier appui.
+   */
+  private echapper(): void {
+    if (document.fullscreenElement) return;
+    const page = this.page();
+    const ou = page.querySelector('.tableau') ? ECHAP_MONDE : ECHAP;
+    page.querySelector<HTMLElement>(`:is(${ou}):not(:disabled, [hidden])`)?.click();
   }
 
   private readonly lire = (t: number): void => {

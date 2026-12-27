@@ -60,3 +60,6 @@
   style. Le vérifier sur une image de l'écran, jamais sur `GetWindowLong`.
 - PowerShell passe `$null` à une fonction Win32 comme une chaîne vide :
   `FindWindowW(classe, $null)` ne trouve rien. Passer `[NullString]::Value`.
+- Un toucher sur l'accueil ne change pas l'écran tout de suite : `ouvrir()` attend
+  le son et le serveur. Dans un test, attendre l'écran voulu avant la touche
+  suivante, sinon elle tombe sur celui d'avant et le test passe pour rien.

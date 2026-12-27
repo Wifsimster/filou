@@ -7,6 +7,7 @@ import { VOIX_MINIMALE, type Audio } from '../son/audio';
 import { casier, dansLaFenetre, fleche, h, image, rond } from './dom';
 import { choisirEcran, ecranActuel, ecranReglable, ecransPossibles } from './ecran';
 import { logo } from './ecrans';
+import { icone } from './icones';
 import { portrait } from './portrait';
 
 interface Actions {
@@ -38,17 +39,17 @@ export function titre(joueur: Enfant | null, actions: Actions, minuteur: HTMLEle
       h(
         'div.casiers',
         {},
-        joueur && casier(image('1F455'), 'Héros', actions.heros, 'Habiller mon héros', 'X'),
-        joueur && casier(image('1F465'), 'Joueurs', actions.joueurs, 'Joueurs : changer de joueur', 'Y'),
-        casier(image('1F39A'), 'Réglages', actions.reglages, 'Réglages', '☰'),
+        joueur && casier(icone('heros'), 'Héros', actions.heros, 'Habiller mon héros', 'X'),
+        joueur && casier(icone('joueurs'), 'Joueurs', actions.joueurs, 'Joueurs : changer de joueur', 'Y'),
+        casier(icone('reglages'), 'Réglages', actions.reglages, 'Réglages', '☰'),
       ),
       h(
         'div.casiers.du-parent',
         {},
         minuteur,
-        casier(image('2699'), 'Parent', actions.parent, 'Espace parent'),
+        casier(icone('parent'), 'Parent', actions.parent, 'Espace parent'),
         // Un navigateur a déjà sa croix. Sans touche de manette : un appui de trop fermerait le jeu.
-        dansLaFenetre() && casier(image('1F6AA'), 'Arrêter', actions.arreter, 'Arrêter le jeu'),
+        dansLaFenetre() && casier(icone('arreter'), 'Arrêter', actions.arreter, 'Arrêter le jeu'),
       ),
     ),
   );
@@ -112,7 +113,7 @@ export function atelier(
       'div.penderie',
       {},
       coiffures,
-      ...ETAGERES.map(([, icone, nom], n) => h('div.etagere', { role: 'group', 'aria-label': nom }, image(icone), ...pastilles[n]!)),
+      ...ETAGERES.map(([, code, nom], n) => h('div.etagere', { role: 'group', 'aria-label': nom }, image(code), ...pastilles[n]!)),
       h(
         'div.rangee',
         {},
@@ -135,7 +136,7 @@ const FINESSES: [Finesse, string][] = [
 ];
 
 /** Un volume par crans : au doigt, à la souris ou à la manette, c'est le même geste. */
-function volume(icone: string, nom: string, depart: number, minimum: number, regler: (v: number) => void): HTMLElement {
+function volume(code: string, nom: string, depart: number, minimum: number, regler: (v: number) => void): HTMLElement {
   let cran = Math.round(depart * CRANS);
   const barres = Array.from({ length: CRANS }, () => h('i'));
   const bouton = (signe: string, titre: string, pas: number) =>
@@ -157,11 +158,11 @@ function volume(icone: string, nom: string, depart: number, minimum: number, reg
     regler(n / CRANS);
   };
   dessiner();
-  return h('div.reglage', {}, image(icone), h('span', {}, nom), h('div.commande', {}, moins, jauge, plus));
+  return h('div.reglage', {}, image(code), h('span', {}, nom), h('div.commande', {}, moins, jauge, plus));
 }
 
 /** Un choix parmi quelques mots, écrits pour un adulte. */
-function options<T extends string>(icone: string, nom: string, choix: [T, string][], actuel: T, choisir: (v: T) => void): HTMLElement {
+function options<T extends string>(code: string, nom: string, choix: [T, string][], actuel: T, choisir: (v: T) => void): HTMLElement {
   const boutons = choix.map(([valeur, texte]) =>
     h('button.secondaire.petit', { type: 'button', 'aria-pressed': String(valeur === actuel), onclick: () => aller(valeur) }, texte),
   );
@@ -169,7 +170,7 @@ function options<T extends string>(icone: string, nom: string, choix: [T, string
     boutons.forEach((b, i) => b.setAttribute('aria-pressed', String(choix[i]![0] === v)));
     choisir(v);
   };
-  return h('div.reglage', { role: 'group', 'aria-label': nom }, image(icone), h('span', {}, nom), h('div.commande', {}, ...boutons));
+  return h('div.reglage', { role: 'group', 'aria-label': nom }, image(code), h('span', {}, nom), h('div.commande', {}, ...boutons));
 }
 
 /** Les réglages de cet appareil. Chaque son se fait entendre dès qu'on le change. */

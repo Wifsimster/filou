@@ -22,6 +22,7 @@ crayon, que la couleur remplit son par son.
 | Fichier | Usage |
 |---|---|
 | `client/src/interface/logo.svg` | le logo, et sa source : il se modifie directement |
+| `client/src/interface/icones.ts` | les dessins du menu d'accueil, aux couleurs ci-dessous |
 | `client/public/icone.svg` | l'icône : Filou dans la boucle que peint sa queue |
 | `client/public/icone-*.png`, `apple-touch-icon.png` | les icônes des tablettes, fabriquées par `node outils/icones.mjs` |
 | `docs/banniere.jpg` | l'image d'en-tête, au format 2:1 des aperçus de lien |
