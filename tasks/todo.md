@@ -283,3 +283,27 @@ Un monde bonus, à part du chemin : il n'est jamais obligatoire et ne bloque rie
   barre de titre est bien partie, mais elle ne se vérifie qu'à l'image.
 - Vérifié dans la vraie fenêtre : les trois places, puis les réglages du jeu
   pilotés contre le serveur de l'application, qui a déshabillé sa fenêtre.
+
+# Un accueil centré, dessiné à la main, et Échap partout
+
+- [x] A. Le menu au milieu de l'écran, le héros rangé sur le bord par la caméra
+- [x] B. Des dessins à nous pour le menu, au trait d'encre et à la gouache
+- [x] C. Une planchette lisible : jetons d'encre, et le coin du parent plus discret
+- [x] D. Un retour sur « Qui joue ? » : on en repart sans rien choisir
+- [x] E. Échap revient en arrière, sur tous les écrans
+
+## Bilan
+
+- L'accueil ne se décale plus de 25 % : c'est la caméra qui pousse le héros sur
+  le bord gauche (`decale` du cadrage « titre »). Une seule place à régler, et le
+  menu reste centré du téléphone à la télévision.
+- Les cinq images du menu sont dessinées dans `interface/icones.ts`, comme le
+  portrait : du SVG dans la page, rien à télécharger, et les couleurs de
+  `docs/identite.md`. Les émojis OpenMoji restaient étrangers au carnet.
+- Couleur pour l'enfant, encre pour le parent : le minuteur et la clé sont plus
+  petits et plus pâles. Aucune condition dans le code, une règle dans la feuille.
+- `casier` n'a pas bougé : il prend un dessin, qu'il vienne d'une image ou d'un
+  SVG. Le cadran du minuteur tient la place d'un jeton sans être redessiné.
+- Échap presse la croix ou la flèche de retour de l'écran du dessus. Dans le
+  monde, B ouvre un livre : c'est la carte qui ramène d'un cran. Dans un
+  navigateur en plein écran, le premier appui en sort, et le jeu ne bouge pas.

@@ -30,11 +30,13 @@ export function sonCoupe(reveiller: () => void): HTMLElement {
 
 export function profils(
   enfants: Enfant[],
-  actions: { choisir: (e: Enfant) => void; nouveau: () => void },
+  actions: { choisir: (e: Enfant) => void; nouveau: () => void; retour: () => void },
 ): HTMLElement {
   return h(
     'section.ecran.profils',
     {},
+    // On vient de l'accueil sans rien choisir : on doit pouvoir y repartir de même.
+    rond('1F3E0', 'Retour', actions.retour, '.retour', 'B'),
     h('h2.cursive', {}, 'Qui joue ?'),
     h(
       'div.rangee',

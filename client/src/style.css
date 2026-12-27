@@ -498,13 +498,8 @@ img {
   gap: calc(20 * var(--u));
 }
 
-/* Le héros prend la gauche, le menu la droite. */
-@media (min-aspect-ratio: 5 / 4) {
-  .titre {
-    padding-left: 25vw;
-  }
-}
-
+/* Le menu tient le milieu de l'écran. C'est la caméra qui range le héros sur le
+   bord gauche, pour lui laisser la place : voir le cadrage « titre » de monde.ts. */
 @media (orientation: portrait) {
   .titre {
     --u: clamp(0.72px, 100vw / 720, 1.7px);
@@ -543,74 +538,116 @@ img {
   width: calc(56 * var(--u));
 }
 
-/* Une planchette de bois clair : à gauche les affaires de l'enfant, à droite celles du parent. */
+/* Une planchette de papier posée sous le titre : à gauche les affaires de
+   l'enfant, à droite celles du parent. Le double filet rappelle le carnet. */
 .planchette {
   display: flex;
+  align-items: flex-end;
   max-width: 100%;
-  padding: calc(8 * var(--u)) calc(10 * var(--u));
-  background: rgb(255 253 246 / 0.95);
+  padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u));
+  background: linear-gradient(rgb(255 253 246 / 0.97), rgb(248 240 224 / 0.97));
   border: 3px solid var(--encre);
   border-radius: var(--main-a);
-  box-shadow: var(--ombre);
+  box-shadow:
+    var(--ombre),
+    inset 0 0 0 2px var(--page),
+    inset 0 0 0 3px rgb(59 53 71 / 0.18);
   animation: arriver-du-bas 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 }
 
 .casiers {
   display: flex;
+  align-items: flex-end;
   min-width: 0;
 }
 
+/* Un trait de crayon sépare ce qui est à l'enfant de ce qui est au parent. */
 .du-parent {
-  margin-left: calc(8 * var(--u));
-  padding-left: calc(8 * var(--u));
-  border-left: 2.5px dashed rgb(59 53 71 / 0.3);
+  margin-left: calc(10 * var(--u));
+  padding-left: calc(12 * var(--u));
+  border-left: 2.5px dashed rgb(59 53 71 / 0.28);
 }
 
 .casier {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(4 * var(--u));
-  width: calc(104 * var(--u));
+  gap: calc(7 * var(--u));
+  width: calc(100 * var(--u));
   min-width: 0;
-  padding: calc(8 * var(--u)) 2px calc(6 * var(--u));
+  padding: calc(8 * var(--u)) 2px calc(5 * var(--u));
   font-size: max(14px, 15 * var(--u));
+  font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  border-radius: calc(18 * var(--u));
+  border-radius: calc(20 * var(--u));
   transition: background 0.15s;
 }
 
+/* Chaque choix est un jeton de la même taille : l'image seule les distingue. */
 .casier > :first-child {
-  width: calc(50 * var(--u));
-  height: calc(50 * var(--u));
-  transition: transform 0.15s;
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
+  box-shadow: 0 calc(3 * var(--u)) 0 rgb(59 53 71 / 0.85);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
+/* Un rond de papier cerné d'encre, aux bords tracés à main levée. */
+.casier .icone {
+  padding: calc(9 * var(--u));
+  background: var(--page);
+  border: 3px solid var(--encre);
+  border-radius: 48% 52% 50% 50% / 52% 48% 53% 47%;
+}
+
+.casier .icone,
+.casier .icone svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Le cadran du minuteur est déjà un rond d'encre : il tient la place du jeton. */
 .casier .petit-cadran {
-  width: calc(40 * var(--u));
-  height: calc(40 * var(--u));
-  margin: calc(5 * var(--u));
+  margin: 0;
+  border-width: 3px;
 }
 
-/* La touche de la manette, sur le coin de l'image : le nom reste lisible. */
+/* Les outils du parent se font petits : l'enfant n'a pas à les regarder. */
+.du-parent .casier {
+  width: calc(86 * var(--u));
+  font-size: max(13px, 13.5 * var(--u));
+  font-weight: 400;
+  color: var(--encre-douce);
+}
+
+.du-parent .casier > :first-child {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  padding: calc(7 * var(--u));
+}
+
+/* La touche de la manette, sur le coin du jeton : le nom reste lisible. */
 .manette .casier[data-touche]::before {
-  top: 0;
-  right: calc(12 * var(--u));
+  top: calc(2 * var(--u));
+  right: calc(14 * var(--u));
   bottom: auto;
 }
 
 .casier:hover,
 .casier:focus-visible {
-  background: rgb(245 192 77 / 0.35);
+  background: rgb(245 192 77 / 0.4);
 }
 
 .casier:hover > :first-child {
-  transform: scale(1.1) rotate(-3deg);
+  transform: translateY(calc(-2 * var(--u))) rotate(-3deg);
+  box-shadow: 0 calc(5 * var(--u)) 0 rgb(59 53 71 / 0.85);
 }
 
 .casier:active > :first-child {
-  transform: translateY(3px);
+  transform: translateY(calc(3 * var(--u)));
+  box-shadow: none;
 }
 
 .titre .grand-bouton:hover {

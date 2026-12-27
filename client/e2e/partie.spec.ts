@@ -248,6 +248,8 @@ test("l'accueil retient le joueur, son héros habillé et les réglages, à la m
   await page.getByRole('button', { name: 'Habiller mon héros' }).click();
   // Prune a la troisième coiffure : rien ne change tant que l'enfant ne touche à rien.
   await expect(page.getByRole('button', { name: 'Coiffure 3' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Habiller mon héros' }).click();
   await page.getByRole('button', { name: 'Retour' }).click();
   await page.getByRole('button', { name: 'Habiller mon héros' }).click();
   await page.getByRole('button', { name: 'Coiffure 2' }).click();
@@ -256,6 +258,17 @@ test("l'accueil retient le joueur, son héros habillé et les réglages, à la m
   await page.getByRole('button', { name: 'Garder ce héros' }).click();
   const { avatar } = (await envoi).postDataJSON() as { avatar: string };
   expect(avatar).toMatch(/^perso-2-\d\d6\d\d$/);
+  await expect(page.getByRole('button', { name: 'Jouer, Mia' })).toBeVisible();
+
+  // La liste des joueurs se quitte sans rien choisir, au doigt comme à Échap.
+  const quiJoue = page.getByRole('heading', { name: 'Qui joue ?' });
+  await page.getByRole('button', { name: 'Joueurs' }).click();
+  await expect(quiJoue).toBeVisible();
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await expect(page.getByRole('button', { name: 'Jouer, Mia' })).toBeVisible();
+  await page.getByRole('button', { name: 'Joueurs' }).click();
+  await expect(quiJoue).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Jouer, Mia' })).toBeVisible();
 
   // Les réglages, sans souris.

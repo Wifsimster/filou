@@ -212,7 +212,8 @@ export class Jeu {
     void this.audio.dire({ silence: 250 }, 'atelier');
   }
 
-  private async profils(): Promise<void> {
+  /** `retour` : d'où l'on vient, pour que personne ne reste coincé devant la liste. */
+  private async profils(retour: () => void = () => void this.titre()): Promise<void> {
     this.monde.promenade = false;
     const enfants = await api.enfants();
     if (!enfants.length) return this.nouveau();
@@ -223,6 +224,10 @@ export class Jeu {
           void this.passer(() => this.accueillir(e), () => void this.titre());
         },
         nouveau: () => this.nouveau(),
+        retour: () => {
+          this.audio.taire();
+          retour();
+        },
       }),
     );
   }
@@ -279,13 +284,14 @@ export class Jeu {
     const aventure = await this.aJour();
     this.monde.promenade = false;
     void this.audio.dire({ silence: 250 }, 'carte');
+    // Le parent a pu supprimer ce profil : on repart alors du titre.
+    const revenir = () => void this.passer(() => this.carte(), () => void this.titre());
     this.montrer(
       ecrans.carte(aventure, {
         aller: (r) => void this.passer(() => this.region(r), () => void this.titre()),
         fermee: () => void this.audio.dire('fermee'),
-        profils: () => void this.passer(() => this.profils(), () => void this.titre()),
-        // Le parent a pu supprimer ce profil : on repart alors du titre.
-        parent: () => this.parent(() => void this.passer(() => this.carte(), () => void this.titre())),
+        profils: () => void this.passer(() => this.profils(revenir), () => void this.titre()),
+        parent: () => this.parent(revenir),
       }),
     );
   }
